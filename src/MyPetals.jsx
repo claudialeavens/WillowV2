@@ -22,9 +22,7 @@ export const MyPetals = ({ userId, flower, onContinue, pinnedOnly = false }) => 
   const [draft, setDraft] = useState(null);
   const [selected, setSelected] = useState(null);
   const [expandedPetals, setExpandedPetals] = useState({});
-  const [newAction, setNewAction] = useState(null);
   const dialog = useRef(null);
-  const addDialog = useRef(null);
   const { rotation } = usePetalPin();
   const { value: preferences, update: savePreferences, status: editStatus, loading: editsLoading } = useTrackingRecord('petalRecommendations', userId, { dismissed: [] }, `willow-petal-recommendations:${userId ?? 'guest'}`);
   useEffect(() => {
@@ -44,13 +42,12 @@ export const MyPetals = ({ userId, flower, onContinue, pinnedOnly = false }) => 
     return () => controller.abort();
   }, [archive.records, archive.loading, userId]);
   useEffect(() => { if (selected) dialog.current?.showModal(); }, [selected]);
-  useEffect(() => { if (newAction) addDialog.current?.showModal(); }, [!!newAction]);
   const archiveItems = useMemo(() => archiveRecommendations(archive.records, userId), [archive.records, userId]);
   const recommendations = applyPetalEdits([...(review.items ?? archiveItems), ...customPetalActions(preferences)], preferences);
   const dismissed = preferences?.dismissed ?? [];
   const visible = recommendations.filter(item => !dismissed.includes(item.id));
   return <>
-    <div className="personal-garden-toolbar" style={pinnedOnly ? { visibility: 'hidden' } : undefined} aria-hidden={pinnedOnly}><button type="button" disabled={pinnedOnly || editsLoading} onClick={() => setNewAction({ petal: PETAL_NAMES[0], text: '' })}><Plus aria-hidden="true" />Add action</button></div>
+    <div className="petal-stage-spacer" aria-hidden="true" />
 
     <div className={pinnedOnly ? `my-petals-garden stable-petal-garden explore-pinned-garden${visible.some(item => rotation?.paused && rotation.itemId === item.id) ? ' has-pinned-extension' : ''}` : 'my-petals-garden stable-petal-garden personal-flower-garden'}>
       {!pinnedOnly && <PersonalFlowerConnections layoutKey={`${JSON.stringify(expandedPetals)}:${visible.map(item => item.petal).sort().join('|')}`} />}
@@ -111,19 +108,6 @@ export const MyPetals = ({ userId, flower, onContinue, pinnedOnly = false }) => 
     <dialog ref={dialog} className="whole-self-dialog petal-source-dialog" aria-labelledby="petal-source-heading" onClose={() => setSelected(null)} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       {selected && <div className="whole-self-dialog-content"><button type="button" className="whole-self-close" aria-label="Close recommendation" onClick={() => dialog.current?.close()} autoFocus><X aria-hidden="true" /></button><h2 id="petal-source-heading">{selected.petal}</h2><p>{selected.text}</p><div className="petal-popup-pin"><PetalPinButton item={selected} showLabel /></div><PetalActionNote key={selected.id} item={selected} preferences={preferences} onSave={savePreferences} disabled={editsLoading} status={editStatus} /><p className="petal-source-label">{selected.role === 'assistant' ? 'Suggested by Willow' : selected.role === 'user' ? 'From your words' : selected.role === 'takeaway' ? 'From a conversation takeaway' : 'Saved by you'} · {selected.sourceTitle}</p>{selected.record && <details className="petal-source-conversation"><summary>Review source conversation</summary>{selected.record.summary?.takeaway && <p>{selected.record.summary.takeaway}</p>}{selected.record.messages?.filter(message => ['user', 'assistant'].includes(message.role)).map((message, index) => <div key={index}><strong>{message.role === 'user' ? 'You' : 'Willow'}</strong><p>{message.content}</p></div>)}</details>}<button type="button" className="tracking-continue" onClick={() => { dialog.current?.close(); onContinue(selected); }}>Work on this with Willow <ChevronRight aria-hidden="true" /></button></div>}
     </dialog>
-    {!pinnedOnly && <dialog ref={addDialog} className="whole-self-dialog personal-add-dialog" aria-labelledby="personal-add-heading" onClose={() => setNewAction(null)} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-      {newAction && <form className="whole-self-dialog-content petal-add-form" onSubmit={event => {
-        event.preventDefault();
-        if (!newAction.text.trim() || editsLoading) return;
-        const id = `custom:${createConversationId()}`;
-        savePreferences(current => addCustomPetalAction(current, newAction.petal, newAction.text, id));
-        addDialog.current?.close();
-      }}>
-        <h2 id="personal-add-heading">Add an action</h2>
-        <label>Petal<select value={newAction.petal} onChange={event => setNewAction(current => ({ ...current, petal: event.target.value }))}>{PETAL_NAMES.map(petal => <option key={petal}>{petal}</option>)}</select></label>
-        <label>Action<textarea value={newAction.text} onChange={event => setNewAction(current => ({ ...current, text: event.target.value }))} maxLength={500} required autoFocus /></label>
-        <div><button type="submit" disabled={editsLoading || !newAction.text.trim()}>Add</button><button type="button" onClick={() => addDialog.current?.close()}>Cancel</button></div>
-      </form>}
-    </dialog>}
+
   </>;
 };
