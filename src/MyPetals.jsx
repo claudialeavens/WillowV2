@@ -66,7 +66,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
   return <>
     <div className="petal-stage-spacer"><p className="tagline petal-return-message" hidden={pinnedOnly}><span>Return to what resonated with you from past conversations.</span></p></div>
 
-    <div ref={garden} className={pinnedOnly ? `my-petals-garden stable-petal-garden explore-pinned-garden${visible.some(item => rotation?.paused && rotation.itemId === item.id) ? ' has-pinned-extension' : ''}` : 'my-petals-garden stable-petal-garden personal-flower-garden'}>
+    <div ref={garden} className={`${exploration ? 'is-exploring ' : ''}${pinnedOnly ? `my-petals-garden stable-petal-garden explore-pinned-garden${visible.some(item => rotation?.paused && rotation.itemId === item.id) ? ' has-pinned-extension' : ''}` : 'my-petals-garden stable-petal-garden personal-flower-garden'}`}>
       <PersonalFlowerConnections explorationPetal={exploringPetal} layoutKey={`${exploringPetal ?? ''}:${hideSurroundingFlowers}:${pinnedOnly}:${rotation?.itemId}:${JSON.stringify(expandedPetals)}:${visible.map(item => item.petal).sort().join('|')}`} />
       <div className="my-petals-flower">{flower}</div>
       {exploration}

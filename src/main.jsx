@@ -748,11 +748,17 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
       const trigger = explorationTrigger.current;
       const target = trigger?.element?.isConnected ? trigger.element : document.querySelector(`.matters-petal-button[data-petal="${CSS.escape(trigger?.choice ?? '')}"]`);
       target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
   }, []);
   useEffect(() => {
     if (!explorationTarget) return;
     explorationClose.current?.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      const panel = explorationClose.current?.closest('.petal-exploration-panel');
+      const bounds = panel?.getBoundingClientRect();
+      if (bounds && (bounds.top < 16 || bounds.bottom > window.innerHeight - 16)) panel.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
     const onEscape = event => { if (event.key === 'Escape') closeExploration(); };
     window.addEventListener('keydown', onEscape);
     return () => window.removeEventListener('keydown', onEscape);
