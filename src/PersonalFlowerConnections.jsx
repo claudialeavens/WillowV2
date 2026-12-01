@@ -21,6 +21,15 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal }) => {
         const y1 = from.top + from.height / 2 - bounds.top;
         const x2 = (panel ? (to.left > from.left ? to.left : to.right) : to.left + to.width / 2) - bounds.left;
         const y2 = (panel ? Math.max(to.top + 64, Math.min(from.top + from.height / 2, to.bottom - 64)) : to.top + to.height / 2) - bounds.top;
+        const workPanel = garden.querySelector('.petal-exploration-panel');
+        const workBounds = workPanel?.getBoundingClientRect();
+        if (!panel && workBounds && to.right <= workBounds.left && from.left >= workBounds.right) {
+          // Keep the pinned stem visible above the central work window.
+          const left = workBounds.left - bounds.left - 16;
+          const right = workBounds.right - bounds.left + 16;
+          const top = workBounds.top - bounds.top - 30;
+          return [{ path: `M${x1},${y1} C${right},${y1} ${right},${top} ${(left + right) / 2},${top} C${left},${top} ${left},${y2} ${x2},${y2}`, x: (left + right) / 2, y: top, angle: 180 }];
+        }
         const mx = (x1 + x2) / 2;
         const my = (y1 + y2) / 2;
         return [{ path: `M${x1},${y1} Q${mx + (y2 - y1) * .13},${my - (x2 - x1) * .13} ${x2},${y2}`, x: mx, y: my, angle: Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI }];
