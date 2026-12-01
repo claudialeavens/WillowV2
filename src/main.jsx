@@ -730,7 +730,7 @@ const MattersPage = ({ onHome, onSelect, onManagingLife, onRecommendation, auth,
   const [petalView, setPetalView] = useState('explore');
   const flowerId = useId().replace(/:/g, '');
   const flower = (
-    <div className={`matters-wheel${petalView === 'explore' ? ' matters-wheel-explore' : ''}`} role="group" aria-label="Explore what matters to you">
+    <div className="matters-wheel matters-wheel-explore" role="group" aria-label="Explore what matters to you">
         <svg className="matters-petals" viewBox="0 0 500 500" aria-hidden="true">
           <defs>{['#e9c99c', '#b9c78c', '#edce7e', '#cbb4d3', '#e9b898', '#a5cfdc'].map((color, index) => <radialGradient key={color} id={`${flowerId}-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset="1" stopColor={color} /></radialGradient>)}</defs>
           {[0, 60, 120, 180, 240, 300].map((angle, index) => <path key={angle} className={`matters-petal matters-petal-${index}`} style={{ fill: `url(#${flowerId}-${index})` }} transform={`rotate(${angle} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
@@ -744,7 +744,7 @@ const MattersPage = ({ onHome, onSelect, onManagingLife, onRecommendation, auth,
           { choice: 'Managing everyday life', Icon: ListChecks },
         ].map(({ choice, Icon }, index) => (
           <button className="matters-petal-button" style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} key={choice} type="button" onClick={() => choice === 'Managing everyday life' ? onManagingLife() : onSelect(choice)}>
-            <span className="matters-petal-label"><Icon aria-hidden="true" /><span>{choice}</span>{petalView === 'explore' && <span className="matters-petal-explore">Explore <ChevronRight aria-hidden="true" /></span>}</span>
+            <span className="matters-petal-label"><Icon aria-hidden="true" /><span>{choice}</span><span className="matters-petal-explore">Explore <ChevronRight aria-hidden="true" /></span></span>
           </button>
         ))}
         <button type="button" className="matters-wheel-center" aria-haspopup="dialog" onClick={() => wholeSelfDialog.current?.showModal()}><Leaf aria-hidden="true" /><span>Nourishing<br />Your Whole<br />Self</span></button>
@@ -761,7 +761,7 @@ const MattersPage = ({ onHome, onSelect, onManagingLife, onRecommendation, auth,
         <button type="button" aria-pressed={petalView === 'explore'} onClick={() => setPetalView('explore')}><Leaf aria-hidden="true" />Explore petals</button>
         <button type="button" aria-pressed={petalView === 'mine'} onClick={() => setPetalView('mine')}><User aria-hidden="true" />My petals</button>
       </div>
-      {petalView === 'mine' ? <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} onContinue={onRecommendation} /> : <MyPetals key={`explore:${auth.user?.id ?? 'guest'}`} userId={auth.user?.id} flower={flower} onContinue={onRecommendation} pinnedOnly />}
+      <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} onContinue={onRecommendation} pinnedOnly={petalView === 'explore'} />
       <div className="matters-divider" aria-hidden="true"><Leaf /></div>
     </section>
     <dialog ref={wholeSelfDialog} className="whole-self-dialog" aria-labelledby="whole-self-heading" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
