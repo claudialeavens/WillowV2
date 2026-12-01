@@ -15,7 +15,7 @@ import { PersonalPetalFlower } from './PersonalPetalFlower';
 import { PersonalFlowerConnections } from './PersonalFlowerConnections';
 
 const ICONS = [Users, Sprout, Sun, Leaf, Heart, ListChecks];
-export const MyPetals = ({ userId, flower, onContinue, pinnedOnly = false }) => {
+export const MyPetals = ({ userId, flower, onContinue, onPinnedPetalChange, pinnedOnly = false }) => {
   const [archive, setArchive] = useState(() => ({ records: getLocalArchive(userId), loading: true, synced: false }));
   const [review, setReview] = useState({ items: null, state: 'loading', progress: '' });
   const [itemDraft, setItemDraft] = useState(null);
@@ -46,6 +46,8 @@ export const MyPetals = ({ userId, flower, onContinue, pinnedOnly = false }) => 
   const recommendations = applyPetalEdits([...(review.items ?? archiveItems), ...customPetalActions(preferences)], preferences);
   const dismissed = preferences?.dismissed ?? [];
   const visible = recommendations.filter(item => !dismissed.includes(item.id));
+  const pinnedPetal = rotation?.paused ? visible.find(item => item.id === rotation.itemId)?.petal ?? null : null;
+  useEffect(() => { onPinnedPetalChange?.(pinnedPetal); }, [pinnedPetal, onPinnedPetalChange]);
   return <>
     <div className="petal-stage-spacer"><p className="tagline petal-return-message" hidden={pinnedOnly}><span>Return to what resonated with you from our conversations.</span></p></div>
 

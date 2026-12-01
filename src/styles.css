@@ -3084,3 +3084,23 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   /* Reserve room for the return message to wrap, in either tab. */
   .matters-page .stable-petal-garden > .my-petals-flower { transform: translateY(calc(-.5rem - var(--flower-diameter) * .017)); }
 }
+
+/* The pinned bloom puts its action at the heart of the flower. */
+.matters-page .stable-petal-garden > .pinned-flower-section:not(.is-expanded) { max-width: 26rem; }
+.pinned-action-flower { background: radial-gradient(ellipse, #fffdf5ed 20%, #fffdf3aa 48%, #fffdf300 72%); }
+.pinned-flower-heading { position: absolute; top: 7%; left: 33%; width: 34%; height: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; color: #28532d; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1.1rem, 1.25vw, 1.45rem); font-weight: 700; line-height: 1.02; text-align: center; }
+.pinned-flower-heading > svg { width: 1.7rem; height: 1.7rem; flex-shrink: 0; transform: rotate(-18deg); stroke-width: 1.8; }
+.pinned-action-flower .pinned-action-center { inset: 29%; padding: .4rem; gap: .25rem; border-color: #e7cf80; background: radial-gradient(ellipse at 45% 35%, #fffef2 25%, #ffedac); box-shadow: 0 4px 16px #b19b5538; font-size: clamp(1.2rem, 1.45vw, 1.6rem); line-height: 1.04; color: #28532d; }
+.pinned-action-center > svg { width: 1.8rem; height: 1.8rem; flex-shrink: 0; stroke-width: 1.6; }
+.pinned-action-center > strong { display: -webkit-box; max-width: 9ch; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font-weight: 700; }
+.pinned-flower-explore { position: absolute; top: 72%; left: 38%; width: 24%; height: 14%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; padding: 0; border: 0; background: transparent; color: #28532d; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1.2rem, 1.3vw, 1.4rem); font-weight: 600; line-height: 1.02; cursor: pointer; }
+.pinned-flower-explore > svg { width: 1.35rem; height: 1.35rem; flex-shrink: 0; stroke-width: 2; }
+.pinned-flower-explore:hover { text-decoration: underline; text-underline-offset: .15em; }
+.pinned-flower-explore:focus-visible { outline: 2px solid #536c4d; outline-offset: 3px; border-radius: .6rem; }
+.matters-petal.is-pinned-origin { stroke: #63844d; stroke-width: 4; filter: drop-shadow(0 0 6px #e2bf62aa); }
+.matters-petal-button.is-pinned-origin .matters-petal-label { color: #305328; font-weight: 700; }
+.matters-petal-symbol { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; }
+.matters-page .matters-petal-label .matters-petal-symbol svg.matters-pinned-origin-mark { position: absolute; top: -.45rem; right: -.7rem; width: .8rem; height: .8rem; color: #466d35; stroke-width: 2; }
+@media (max-width: 1399px) {
+  .matters-page .stable-petal-garden > .pinned-flower-section:not(.is-expanded) { max-width: 28rem; }
+}

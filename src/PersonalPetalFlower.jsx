@@ -1,12 +1,14 @@
 import React, { useId } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Pin, Sprout } from 'lucide-react';
 import { shortPetalActionTitle } from './shortPetalActionTitle';
 import { FittedPetalLabel } from './FittedPetalLabel';
 
 export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, onOpen, onExpand, onExplore, pinnedOnly = false }) => {
   const gradientId = useId().replace(/:/g, '');
   const visible = items.slice(0, 6);
-  return <div className="personal-petal-flower" role="group" aria-label={`${petal} ${pinnedOnly ? 'pinned action' : 'personalised actions'}`}>
+  const pinnedItem = pinnedOnly ? visible[0] : null;
+  const pinnedTitle = pinnedItem ? shortPetalActionTitle(pinnedItem.text).split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : '';
+  return <div className={`personal-petal-flower${pinnedOnly ? ' pinned-action-flower' : ''}`} role="group" aria-label={`${petal} ${pinnedOnly ? 'pinned action' : 'personalised actions'}`}>
     <svg className="personal-flower-art" viewBox="0 0 500 500" aria-hidden="true">
       <defs>
         <radialGradient id={gradientId} cx="50%" cy="35%" r="75%">
@@ -18,15 +20,16 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, onOpen, onEx
         <path d="M40 335Q125 320 157 223M460 335Q375 320 343 223" fill="none" stroke="#849362" strokeWidth="3" />
         <path d="M88 310Q33 301 32 270Q72 265 88 310ZM113 280Q87 239 107 221Q135 244 113 280ZM412 310Q467 301 468 270Q428 265 412 310ZM387 280Q413 239 393 221Q365 244 387 280Z" fill="#a8b780" stroke="#8b9f69" />
       </g>
-      {[0, 60, 120, 180, 240, 300].map((angle, index) => <path key={angle} className={`personal-flower-petal${index >= visible.length + (pinnedOnly ? 1 : 0) ? ' is-growing' : ''}`} fill={`url(#${gradientId})`} transform={`rotate(${angle} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
+      {[0, 60, 120, 180, 240, 300].map((angle, index) => <path key={angle} className={`personal-flower-petal${!pinnedOnly && index >= visible.length ? ' is-growing' : ''}`} fill={`url(#${gradientId})`} transform={`rotate(${angle} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
     </svg>
-    {visible.map((item, index) => <button key={item.id} type="button" className="personal-action-petal" style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} aria-label={`Open action item: ${item.text}`} onClick={() => onOpen(item)}>
+    {!pinnedOnly && visible.map((item, index) => <button key={item.id} type="button" className="personal-action-petal" style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} aria-label={`Open action item: ${item.text}`} onClick={() => onOpen(item)}>
       <FittedPetalLabel text={shortPetalActionTitle(item.text)} index={index} badge={item.id === pinnedId ? 'Pinned' : null} />
     </button>)}
-    {pinnedOnly && visible[0] && <button type="button" className="personal-action-petal personal-explore-petal" style={{ '--petal-angle': '60deg', '--label-angle': '-60deg' }} aria-label={`Explore pinned action: ${visible[0].text}`} onClick={() => onExplore(visible[0])}><FittedPetalLabel text="Explore" index={1} icon={<ChevronRight aria-hidden="true" />} /></button>}
-    <button type="button" className="personal-flower-center" aria-label={pinnedOnly ? `Expand pinned ${petal} action` : `Open full ${petal} personalised list, ${items.length} ${items.length === 1 ? 'action' : 'actions'}`} onClick={onExpand}>
-      <Icon aria-hidden="true" /><strong>{petal}</strong>{pinnedOnly && <small>Pinned action</small>}
-    </button>
+    {pinnedItem ? <>
+      <div className="pinned-flower-heading"><Pin aria-hidden="true" /><span>Pinned<br />Action</span></div>
+      <button type="button" className="personal-flower-center pinned-action-center" aria-label={`Open action item: ${pinnedItem.text}`} onClick={() => onOpen(pinnedItem)}><Sprout aria-hidden="true" /><strong>{pinnedTitle}</strong></button>
+      <button type="button" className="pinned-flower-explore" aria-label={`Explore pinned action: ${pinnedItem.text}`} onClick={() => onExplore(pinnedItem)}><ChevronRight aria-hidden="true" /><span>Explore</span></button>
+    </> : <button type="button" className="personal-flower-center" aria-label={`Open full ${petal} personalised list, ${items.length} ${items.length === 1 ? 'action' : 'actions'}`} onClick={onExpand}><Icon aria-hidden="true" /><strong>{petal}</strong></button>}
     {items.length > 6 && <button type="button" className="personal-flower-more" onClick={onExpand}>View all {items.length} actions</button>}
   </div>;
 };
