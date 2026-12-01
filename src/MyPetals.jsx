@@ -11,6 +11,8 @@ import { PetalActionNote } from './PetalActionNote';
 import { ActionCompletion } from './ActionCompletion';
 import { SortablePetalList } from './SortablePetalList';
 import { PetalBranchArtwork } from './PetalBranchArtwork';
+import { PersonalPetalFlower } from './PersonalPetalFlower';
+import { PersonalFlowerConnections } from './PersonalFlowerConnections';
 
 const ICONS = [Users, Sprout, Sun, Leaf, Heart, ListChecks];
 export const MyPetals = ({ userId, flower, onContinue, pinnedOnly = false }) => {
@@ -46,7 +48,8 @@ export const MyPetals = ({ userId, flower, onContinue, pinnedOnly = false }) => 
   const visible = recommendations.filter(item => !dismissed.includes(item.id));
   return <>
     {!pinnedOnly && (archive.loading || review.state !== 'complete' || (userId && !archive.synced)) && <p className="my-petals-status" role="status">{archive.loading ? 'Loading your archive…' : review.state === 'loading' ? `Reviewing your archive for action items… ${review.progress}` : ''}{review.state === 'partial' && ' Full review is temporarily unavailable; showing extracted items. Reopen My petals to retry.'}{!archive.loading && userId && !archive.synced && ' Account history is unavailable; showing what is saved on this device.'}</p>}
-    <div className={pinnedOnly ? `my-petals-garden explore-pinned-garden${visible.some(item => rotation?.paused && rotation.itemId === item.id) ? ' has-pinned-extension' : ''}` : 'my-petals-garden'}>
+    <div className={pinnedOnly ? `my-petals-garden explore-pinned-garden${visible.some(item => rotation?.paused && rotation.itemId === item.id) ? ' has-pinned-extension' : ''}` : 'my-petals-garden personal-flower-garden'}>
+      {!pinnedOnly && <PersonalFlowerConnections layoutKey={JSON.stringify(expandedPetals)} />}
       <div className="my-petals-flower">{flower}</div>
       {PETAL_NAMES.map((petal, index) => {
         const Icon = ICONS[index];
@@ -64,7 +67,8 @@ export const MyPetals = ({ userId, flower, onContinue, pinnedOnly = false }) => 
           savePreferences(current => addCustomPetalAction(current, petal, draft.text, id));
           setDraft(null);
         };
-        return <section key={petal} className={`petal-recommendations petal-recommendations-${index}${expandedPetals[petal] ? ' is-expanded' : ''}`} aria-labelledby={`petal-recommendations-${index}`}>
+        return <section key={petal} className={`petal-recommendations petal-recommendations-${index}${!pinnedOnly ? ' personal-flower-section' : ''}${expandedPetals[petal] ? ' is-expanded' : ''}`} aria-labelledby={`petal-recommendations-${index}`}>
+          {!pinnedOnly && !expandedPetals[petal] && <PersonalPetalFlower petal={petal} items={items} Icon={Icon} pinnedId={rotation?.paused ? rotation.itemId : null} onOpen={setSelected} onAdd={() => { setItemDraft(null); setDraft({ petal, text: '' }); }} onExpand={() => setExpandedPetals(current => ({ ...current, [petal]: true }))} disabled={editsLoading} />}
           <div className="petal-branch-flower"><PetalBranchArtwork /><div className="petal-branch-center"><Icon aria-hidden="true" /><span>{petal}</span><small>{pinnedOnly ? 'Pinned action' : `${items.length} ${items.length === 1 ? 'action' : 'actions'}`}</small></div></div>
           <div className="petal-box-controls"><h2 id={`petal-recommendations-${index}`}>{petal}</h2><span className="petal-edit-controls" hidden={pinnedOnly}>{(items.length > 0 || adding) && <button type="button" className="petal-edit-button" aria-label={`${adding ? 'Save new action item for' : 'Add action item to'} ${petal}`} title={adding ? 'Save action item' : 'Add action item'} disabled={editsLoading || (adding && !draft.text.trim())} onClick={() => { if (adding) saveAction(); else { setItemDraft(null); setDraft({ petal, text: '' }); } }}>{adding ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</button>}{adding && <button type="button" className="petal-edit-button" aria-label={`Cancel new action item for ${petal}`} title="Cancel action item" onClick={cancelAdd}><X aria-hidden="true" /></button>}</span><button type="button" className="petal-window-size" aria-label={`${expandedPetals[petal] ? 'Collapse' : 'Expand'} ${petal} window`} title={expandedPetals[petal] ? 'Collapse window' : 'Expand window'} aria-expanded={!!expandedPetals[petal]} onClick={() => setExpandedPetals(current => ({ ...current, [petal]: !current[petal] }))}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 4H4v16h16v-7" />{expandedPetals[petal] ? <path d="m21 3-10 10m0-7v7h7" /> : <path d="M14 3h7v7m0-7L11 13" />}</svg></button></div>
           <SortablePetalList items={items} disabled={pinnedOnly || editsLoading || !!itemDraft || adding} onReorder={ids => savePreferences(current => setPetalActionOrder(current, petal, ids))} getClassName={item => [actionCompletionCount(preferences, item.id) > 0 ? 'is-completed' : '', rotation?.paused && rotation.itemId === item.id ? 'is-pinned' : ''].filter(Boolean).join(' ')}>
@@ -94,7 +98,7 @@ export const MyPetals = ({ userId, flower, onContinue, pinnedOnly = false }) => 
           }}>
             <label>New action item<textarea aria-label={`New action item for ${petal}`} value={draft.text} onChange={event => setDraft({ petal, text: event.target.value })} maxLength={500} required autoFocus /></label>
             <div><button type="submit" disabled={!draft.text.trim() || editsLoading}>Add</button><button type="button" onClick={cancelAdd}>Cancel</button></div>
-          </form> : items.length === 0 && <button type="button" className="petal-add-empty" disabled={editsLoading} onClick={() => { setItemDraft(null); setDraft({ petal, text: '' }); }}><Plus aria-hidden="true" />Add action item</button>}
+          </form> : items.length === 0 && (pinnedOnly || expandedPetals[petal]) && <button type="button" className="petal-add-empty" disabled={editsLoading} onClick={() => { setItemDraft(null); setDraft({ petal, text: '' }); }}><Plus aria-hidden="true" />Add action item</button>}
           {!pinnedOnly && (hiddenIds.length > 0 || adding || items.some(item => item.id === itemDraft?.id)) && <div className="petal-box-edit-status">{hiddenIds.length > 0 && <button type="button" onClick={() => savePreferences(current => ({ ...current, dismissed: (current?.dismissed ?? []).filter(id => !hiddenIds.includes(id)) }))}>Restore hidden items</button>}<p role="status">{editStatus}</p></div>}
         </section>;
       })}

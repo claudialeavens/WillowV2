@@ -2903,3 +2903,51 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   .petal-recommendations.is-expanded > .petal-add-empty,
   .petal-recommendations.is-expanded > .petal-box-edit-status { grid-column: 1; }
 }
+
+/* Personalised lists grow as satellite flowers from their matching main petal. */
+.my-petals-page .matters-content { width: min(88rem, calc(100% - 2rem)); }
+.personal-flower-garden { position: relative; isolation: isolate; grid-template-columns: minmax(0, 1fr) minmax(22rem, 1.15fr) minmax(0, 1fr); gap: 1rem 2.5rem; }
+.personal-flower-connections { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: -1; }
+.personal-flower-garden > .my-petals-flower { z-index: 1; }
+.personal-flower-section:not(.is-expanded) { position: relative; width: 100%; max-width: 26rem; justify-self: center; min-height: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.personal-flower-section:not(.is-expanded):has(ul:empty) { border: 0; background: transparent; }
+.personal-flower-section:not(.is-expanded)::before, .personal-flower-section:not(.is-expanded)::after { display: none; }
+.personal-flower-section:not(.is-expanded) > .petal-box-controls { position: absolute; z-index: 3; right: 0; top: 0; gap: .15rem; padding: .2rem; border-radius: 2rem; background: #fffdf3df; }
+.personal-flower-section:not(.is-expanded) > .petal-box-controls h2 { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.personal-flower-section:not(.is-expanded) > ul { display: none; }
+.personal-petal-flower { position: relative; width: 100%; aspect-ratio: 1; filter: drop-shadow(0 5px 7px #635e3420); }
+.personal-flower-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.personal-flower-pigment { stop-color: var(--petal-border); }
+.personal-flower-petal { stroke: #fffdf1; stroke-width: 2; }
+.personal-flower-petal.is-growing { opacity: .45; }
+.personal-action-petal { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; transform: rotate(var(--petal-angle)); clip-path: polygon(50% 50%, 32% 34%, 28% 19%, 35% 9%, 50% 3%, 65% 9%, 72% 19%, 68% 34%); color: #304b36; cursor: pointer; }
+.personal-action-petal:hover, .personal-action-petal:focus-visible { background: #fffdf460; outline: none; }
+.personal-action-petal:focus-visible .personal-action-label { text-decoration: underline; text-underline-offset: .15em; }
+.personal-action-label { position: absolute; top: 10%; left: 34%; width: 32%; height: 25%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; transform: rotate(var(--label-angle)); text-align: center; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(.95rem, 1.25vw, 1.15rem); font-weight: 600; line-height: 1.05; }
+.personal-action-label > span { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.personal-action-label > small { font-family: inherit; font-size: .7rem; font-weight: 600; line-height: 1.2; color: #4b6739; }
+.personal-action-label > svg { width: 1.2rem; height: 1.2rem; }
+.personal-add-petal:disabled { opacity: .4; cursor: default; }
+.personal-flower-center { position: absolute; inset: 34%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; padding: .3rem; border: 1px solid #e4d7a3; border-radius: 48% 52% 45% 55%; background: radial-gradient(ellipse, #fffdf1 40%, #f7e6aa); box-shadow: 0 2px 8px #9b864b22; color: #365032; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1rem, 1.5vw, 1.3rem); line-height: 1; text-align: center; cursor: pointer; }
+.personal-flower-center > svg { width: 1.2rem; height: 1.2rem; flex-shrink: 0; }
+.personal-flower-center strong { font-weight: 600; }
+.personal-flower-center small { font-size: .75em; line-height: 1.2; }
+.personal-flower-center:hover { box-shadow: 0 0 16px #e3c76766; }
+.personal-flower-center:focus-visible, .personal-flower-more:focus-visible { outline: 2px solid #536c4d; outline-offset: 3px; }
+.personal-flower-more { position: absolute; bottom: -.6rem; left: 50%; transform: translateX(-50%); padding: .3rem .65rem; border: 1px solid var(--petal-border); border-radius: 2rem; background: #fffdf2; color: #40583f; font: inherit; font-size: .85rem; white-space: nowrap; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+.personal-flower-section:not(.is-expanded) > .petal-add-form { position: relative; z-index: 4; margin-top: .75rem; padding: .8rem; border: 1px solid var(--petal-border); border-radius: 1rem; background: #fffdf3; }
+@media (max-width: 1050px) {
+  .personal-flower-garden { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
+  .personal-flower-connections { display: none; }
+  .personal-flower-section:not(.is-expanded) { max-width: 25rem; }
+  .personal-action-label { font-size: clamp(.95rem, 2.1vw, 1.2rem); }
+  .personal-flower-center { font-size: clamp(1rem, 2.4vw, 1.4rem); }
+}
+@media (max-width: 600px) {
+  .personal-flower-garden { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .personal-flower-garden > .my-petals-flower { grid-area: auto; width: min(100%, 26rem); }
+  .personal-flower-section:not(.is-expanded) { max-width: 25rem; }
+  .personal-action-label { font-size: clamp(1rem, 4.5vw, 1.2rem); }
+  .personal-flower-center { font-size: clamp(1.05rem, 5vw, 1.4rem); }
+  .personal-flower-section:not(.is-expanded)::before { display: block; content: ''; position: absolute; top: -2rem; left: 50%; height: 2rem; width: 1px; background: #8c9d70; }
+}
