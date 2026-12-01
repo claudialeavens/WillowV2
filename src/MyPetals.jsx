@@ -15,7 +15,7 @@ import { PersonalPetalFlower } from './PersonalPetalFlower';
 import { PersonalFlowerConnections } from './PersonalFlowerConnections';
 
 const ICONS = [Users, Sprout, Sun, Leaf, Heart, ListChecks];
-export const MyPetals = ({ userId, flower, onContinue, onPinnedPetalChange, pinnedOnly = false }) => {
+export const MyPetals = ({ userId, flower, exploration, onContinue, onPinnedPetalChange, pinnedOnly = false }) => {
   const [archive, setArchive] = useState(() => ({ records: getLocalArchive(userId), loading: true, synced: false }));
   const [review, setReview] = useState({ items: null, state: 'loading', progress: '' });
   const [itemDraft, setItemDraft] = useState(null);
@@ -54,6 +54,7 @@ export const MyPetals = ({ userId, flower, onContinue, onPinnedPetalChange, pinn
     <div className={pinnedOnly ? `my-petals-garden stable-petal-garden explore-pinned-garden${visible.some(item => rotation?.paused && rotation.itemId === item.id) ? ' has-pinned-extension' : ''}` : 'my-petals-garden stable-petal-garden personal-flower-garden'}>
       <PersonalFlowerConnections layoutKey={`${pinnedOnly}:${rotation?.itemId}:${JSON.stringify(expandedPetals)}:${visible.map(item => item.petal).sort().join('|')}`} />
       <div className="my-petals-flower">{flower}</div>
+      {exploration}
       {PETAL_NAMES.map((petal, index) => {
         const Icon = ICONS[index];
         const items = orderedPetalActions(visible, preferences, petal).filter(item => !pinnedOnly || (rotation?.paused && rotation.itemId === item.id));

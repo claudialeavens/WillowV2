@@ -3127,3 +3127,24 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .personal-flower-center.is-pinned-center { border-color: #fffbe8; background: radial-gradient(ellipse at 40% 30%, #fffef5 15%, #fff6c6 60%, #ffe69a); box-shadow: 0 0 0 1px #f3d37955, 0 0 18px #ffdf81bf, 0 0 32px #fff1b580, inset 0 0 18px #fffefa; }
 .personal-flower-center.is-pinned-center:hover { box-shadow: 0 0 0 1px #f3d37977, 0 0 22px #ffdf81cc, 0 0 36px #fff1b599, inset 0 0 18px #fffefa; }
 .has-pinned-action .petal-branch-art circle { fill: #fff3bc; stroke: #fffbe8; stroke-width: 2; filter: drop-shadow(0 0 8px #ffdf81bf); }
+
+/* Explore a pinned action alongside the anchored flower, on the same page. */
+.matters-page .stable-petal-garden > .petal-exploration-panel { grid-area: 1 / 3 / 4 / 4; align-self: start; position: relative; z-index: 3; box-sizing: border-box; width: 100%; max-height: max(20rem, min(58rem, calc(100svh - 23rem))); padding: 2.5rem 1.25rem 1.25rem; overflow-y: auto; overscroll-behavior: contain; border: 1px solid #fffdf0; border-radius: 1.75rem; background: #fffdf3eb; box-shadow: 0 12px 45px #58604426; backdrop-filter: blur(12px); text-align: left; }
+.matters-page .stable-petal-garden:has(.pinned-flower-section.petal-recommendations-1, .pinned-flower-section.petal-recommendations-2, .pinned-flower-section.petal-recommendations-3) > .petal-exploration-panel { grid-column: 1; }
+.petal-exploration-close { position: absolute; top: .5rem; right: .5rem; display: grid; place-items: center; width: 2rem; height: 2rem; padding: .4rem; border: 0; border-radius: 50%; background: #f2f0df; color: #405b3c; cursor: pointer; }
+.petal-exploration-close svg { width: 100%; height: 100%; }
+.petal-exploration-close:focus-visible { outline: 2px solid #536c4d; outline-offset: 2px; }
+.petal-exploration-panel .discovery-content { width: 100%; margin: 0; padding: 0; }
+.matters-page .petal-exploration-panel .discovery-content h1 { font-size: clamp(1.8rem, 2.2vw, 2.5rem); white-space: normal; line-height: 1.08; overflow-wrap: anywhere; }
+.petal-exploration-panel .discovery-eyebrow { justify-content: flex-start; font-size: .7rem; }
+.petal-exploration-panel .discovery-content h2 { font-size: 1.45rem; }
+.petal-exploration-panel .discovery-starting-points > button, .petal-exploration-panel .discovery-other { gap: .6rem; padding: .8rem; }
+.petal-exploration-panel .discovery-content button strong { font-size: .9rem; }
+.petal-exploration-panel .discovery-content button small { font-size: .8rem; }
+.petal-exploration-panel .tracking-navigation { display: flex; margin-bottom: .8rem; }
+.petal-exploration-panel .home-button.back-button { position: static; }
+.petal-exploration-panel .discovery-chat { margin-bottom: 0; }
+.petal-exploration-panel .pinned-inline-chat .break-chat-panel { min-height: 20rem; padding: .8rem; }
+@media (max-width: 1399px) {
+  .matters-page .stable-petal-garden > .petal-exploration-panel { position: fixed; top: auto; bottom: 1rem; right: 1rem; width: min(32rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); z-index: 10; }
+}

@@ -6,7 +6,7 @@ import { DiscoveryFormatError } from './customDiscovery';
 import { requestCustomDiscovery } from './requestCustomDiscovery';
 import { streamWillowMessage } from './openAIService';
 
-export const CustomMeaningDiscovery = ({ choice, userId, item, onConversationChanged, initialAnswers, onBack, onHome, onChat }) => {
+export const CustomMeaningDiscovery = ({ choice, userId, item, onConversationChanged, initialAnswers, onBack, onHome, onChat, embedded = false }) => {
   const [answers, setAnswers] = useState(initialAnswers);
   const [screens, setScreens] = useState({});
   const [customDrafts, setCustomDrafts] = useState({});
@@ -55,8 +55,9 @@ export const CustomMeaningDiscovery = ({ choice, userId, item, onConversationCha
   };
   const getChatContext = () => ({ need: choice, intent: answers[0].answer, answers: answers.slice(1).map(item => item.answer), guidedAnswers: answers, hopedOutcome: answers[3]?.answer ?? null, desiredTakeaway: answers[4]?.answer ?? null, approaches: screen?.approaches ?? [], activityTitle: active?.title ?? null, activitySteps: active?.steps ?? null, activityFactor: active?.factor ?? null, approach: active?.approach ?? null, stage: active ? 'reflect' : screen?.approaches ? 'orient' : 'discover' });
   const chat = message => onChat(message, getChatContext());
-  return <main className={`page discovery-page${chatActive ? ' pinned-chat-active' : ''}`}>
-    <nav className="tracking-navigation" aria-label="Page navigation"><button className="home-button back-button" type="button" aria-label="Go back" onClick={back}><ArrowLeft aria-hidden="true" /></button><button className="home-button" type="button" aria-label="Return to home page" onClick={onHome}><Home aria-hidden="true" /></button></nav>
+  const Container = embedded ? 'div' : 'main';
+  return <Container className={`${embedded ? 'embedded-discovery' : 'page'} discovery-page${chatActive ? ' pinned-chat-active' : ''}`}>
+    <nav className="tracking-navigation" aria-label="Page navigation"><button className="home-button back-button" type="button" aria-label="Go back" onClick={back}><ArrowLeft aria-hidden="true" /></button>{!embedded && <button className="home-button" type="button" aria-label="Return to home page" onClick={onHome}><Home aria-hidden="true" /></button>}</nav>
     <section className="discovery-content" aria-labelledby="custom-discovery-heading">
       <p className="discovery-eyebrow"><Leaf aria-hidden="true" /> Nourish &amp; Flourish</p>
       <h1 id="custom-discovery-heading" tabIndex={-1} ref={heading}>{active ? active.title : screen?.approaches ? 'Three ways to explore what fits.' : 'Let’s get a little closer.'}</h1>
@@ -74,5 +75,5 @@ export const CustomMeaningDiscovery = ({ choice, userId, item, onConversationCha
       </div>
       <DiscoveryChatZone choice={choice} item={item} userId={userId} getContext={getChatContext} onActiveChange={setChatActive} onHome={onHome} onConversationChanged={onConversationChanged} />
     </section>
-  </main>;
+  </Container>;
 };

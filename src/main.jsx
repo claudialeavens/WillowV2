@@ -735,10 +735,36 @@ const MATTERS_PETALS = [
   { choice: 'Managing everyday life', Icon: ListChecks },
 ];
 
-const MattersPage = ({ onHome, onSelect, onManagingLife, onRecommendation, auth, onSignIn }) => {
+const MattersPage = ({ onHome, onSelect, onManagingLife, onRecommendation, onConversationChanged, auth, onSignIn }) => {
   const wholeSelfDialog = useRef(null);
   const [petalView, setPetalView] = useState('explore');
   const [pinnedPetal, setPinnedPetal] = useState(null);
+  const [exploringItem, setExploringItem] = useState(null);
+  const explorationClose = useRef(null);
+  const explorationTrigger = useRef(null);
+  const closeExploration = useCallback(() => {
+    setExploringItem(null);
+    explorationTrigger.current?.focus({ preventScroll: true });
+  }, []);
+  useEffect(() => {
+    if (!exploringItem) return;
+    explorationClose.current?.focus({ preventScroll: true });
+    const onEscape = event => { if (event.key === 'Escape') closeExploration(); };
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, [exploringItem, closeExploration]);
+  const continueAction = (item, options) => {
+    if (petalView === 'explore' && options?.explorePinned) {
+      explorationTrigger.current = document.activeElement;
+      setExploringItem(item);
+    } else onRecommendation(item, options);
+  };
+  const exploration = exploringItem && <aside className="petal-exploration-panel" aria-label="Explore pinned action">
+    <button ref={explorationClose} type="button" className="petal-exploration-close" aria-label="Close pinned action exploration" onClick={closeExploration}><X aria-hidden="true" /></button>
+    <Suspense fallback={<p role="status">Opening your pinned action…</p>}>
+      <PinnedActionDiscovery embedded key={`${exploringItem.id}:${auth.user?.id ?? 'guest'}`} item={exploringItem} userId={auth.user?.id ?? null} onConversationChanged={onConversationChanged} onBack={closeExploration} onHome={closeExploration} />
+    </Suspense>
+  </aside>;
   const flowerId = useId().replace(/:/g, '');
   const flower = (
     <div className="matters-wheel matters-wheel-explore" role="group" aria-label="Explore what matters to you">
@@ -766,9 +792,9 @@ const MattersPage = ({ onHome, onSelect, onManagingLife, onRecommendation, auth,
       <p className="matters-question">Follow your curiosity, wherever it leads you.</p>
       <div className="petal-view-toggle" role="group" aria-label="Petal view">
         <button type="button" aria-pressed={petalView === 'explore'} onClick={() => setPetalView('explore')}><Leaf aria-hidden="true" />Explore petals</button>
-        <button type="button" aria-pressed={petalView === 'mine'} onClick={() => setPetalView('mine')}><User aria-hidden="true" />My petals</button>
+        <button type="button" aria-pressed={petalView === 'mine'} onClick={() => { setExploringItem(null); setPetalView('mine'); }}><User aria-hidden="true" />My petals</button>
       </div>
-      <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} onContinue={onRecommendation} onPinnedPetalChange={setPinnedPetal} pinnedOnly={petalView === 'explore'} />
+      <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} exploration={exploration} onContinue={continueAction} onPinnedPetalChange={setPinnedPetal} pinnedOnly={petalView === 'explore'} />
       <div className="matters-divider" aria-hidden="true"><Leaf /></div>
     </section>
     <dialog ref={wholeSelfDialog} className="whole-self-dialog" aria-labelledby="whole-self-heading" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
@@ -1429,6 +1455,7 @@ const App = () => {
   } else if (step === 7) {
     page = (
       <MattersPage
+        onConversationChanged={conversationChanged}
         onRecommendation={openPetalAction}
         onManagingLife={() => setStep(13)}
         onHome={goHome}
