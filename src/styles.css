@@ -3104,3 +3104,16 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 @media (max-width: 1399px) {
   .matters-page .stable-petal-garden > .pinned-flower-section:not(.is-expanded) { max-width: 28rem; }
 }
+
+/* Match About Willow's divider to the Nourish & Flourish column above it. */
+.intro-secondary-links { display: flex; align-items: flex-start; justify-content: center; flex-wrap: wrap; gap: 1rem 2rem; min-width: 0; }
+@media (min-width: 601px) {
+  .intro-secondary-actions { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr); gap: 2rem; }
+  .intro-secondary-links { justify-content: flex-end; }
+}
+@media (min-width: 601px) and (max-width: 760px) {
+  .intro-secondary-actions { width: min(100%, 38rem); }
+}
+@media (max-width: 600px) {
+  .intro-secondary-actions:has(.intro-resume-button) .intro-secondary-links { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+}
