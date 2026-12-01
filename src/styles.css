@@ -3097,7 +3097,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .pinned-flower-explore > svg { width: 1.35rem; height: 1.35rem; flex-shrink: 0; stroke-width: 2; }
 .pinned-flower-explore:hover { text-decoration: underline; text-underline-offset: .15em; }
 .pinned-flower-explore:focus-visible { outline: 2px solid #536c4d; outline-offset: 3px; border-radius: .6rem; }
-.matters-petal.is-pinned-origin { stroke: #63844d; stroke-width: 4; filter: drop-shadow(0 0 6px #e2bf62aa); }
+.matters-petal.is-pinned-origin { stroke: #fffdf0; stroke-width: 2.5; filter: drop-shadow(0 0 8px #fff6b8) drop-shadow(0 0 15px #fbd772b3); }
 .matters-petal-button.is-pinned-origin .matters-petal-label { color: #305328; font-weight: 700; }
 .matters-petal-symbol { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; }
 .matters-page .matters-petal-label .matters-petal-symbol svg.matters-pinned-origin-mark { position: absolute; top: -.45rem; right: -.7rem; width: .8rem; height: .8rem; color: #466d35; stroke-width: 2; }
@@ -3117,3 +3117,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 @media (max-width: 600px) {
   .intro-secondary-actions:has(.intro-resume-button) .intro-secondary-links { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 }
+
+/* A luminous warm highlight links the pinned bloom to its source petal. */
+.personal-flower-center.is-pinned-center { border-color: #fffbe8; background: radial-gradient(ellipse at 40% 30%, #fffef5 15%, #fff6c6 60%, #ffe69a); box-shadow: 0 0 0 1px #f3d37955, 0 0 18px #ffdf81bf, 0 0 32px #fff1b580, inset 0 0 18px #fffefa; }
+.personal-flower-center.is-pinned-center:hover { box-shadow: 0 0 0 1px #f3d37977, 0 0 22px #ffdf81cc, 0 0 36px #fff1b599, inset 0 0 18px #fffefa; }
+.has-pinned-action .petal-branch-art circle { fill: #fff3bc; stroke: #fffbe8; stroke-width: 2; filter: drop-shadow(0 0 8px #ffdf81bf); }

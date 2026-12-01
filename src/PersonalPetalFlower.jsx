@@ -7,6 +7,7 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, onOpen, onEx
   const gradientId = useId().replace(/:/g, '');
   const visible = items.slice(0, 6);
   const pinnedItem = pinnedOnly ? visible[0] : null;
+  const hasPinnedAction = items.some(item => item.id === pinnedId);
   const pinnedTitle = pinnedItem ? shortPetalActionTitle(pinnedItem.text).split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : '';
   return <div className={`personal-petal-flower${pinnedOnly ? ' pinned-action-flower' : ''}`} role="group" aria-label={`${petal} ${pinnedOnly ? 'pinned action' : 'personalised actions'}`}>
     <svg className="personal-flower-art" viewBox="0 0 500 500" aria-hidden="true">
@@ -27,9 +28,9 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, onOpen, onEx
     </button>)}
     {pinnedItem ? <>
       <div className="pinned-flower-heading"><Pin aria-hidden="true" /><span>Pinned<br />Action</span></div>
-      <button type="button" className="personal-flower-center pinned-action-center" aria-label={`Open action item: ${pinnedItem.text}`} onClick={() => onOpen(pinnedItem)}><Sprout aria-hidden="true" /><strong>{pinnedTitle}</strong></button>
+      <button type="button" className="personal-flower-center pinned-action-center is-pinned-center" aria-label={`Open action item: ${pinnedItem.text}`} onClick={() => onOpen(pinnedItem)}><Sprout aria-hidden="true" /><strong>{pinnedTitle}</strong></button>
       <button type="button" className="pinned-flower-explore" aria-label={`Explore pinned action: ${pinnedItem.text}`} onClick={() => onExplore(pinnedItem)}><ChevronRight aria-hidden="true" /><span>Explore</span></button>
-    </> : <button type="button" className="personal-flower-center" aria-label={`Open full ${petal} personalised list, ${items.length} ${items.length === 1 ? 'action' : 'actions'}`} onClick={onExpand}><Icon aria-hidden="true" /><strong>{petal}</strong></button>}
+    </> : <button type="button" className={`personal-flower-center${hasPinnedAction ? ' is-pinned-center' : ''}`} aria-label={`Open full ${petal} personalised list, ${items.length} ${items.length === 1 ? 'action' : 'actions'}`} onClick={onExpand}><Icon aria-hidden="true" /><strong>{petal}</strong></button>}
     {items.length > 6 && <button type="button" className="personal-flower-more" onClick={onExpand}>View all {items.length} actions</button>}
   </div>;
 };

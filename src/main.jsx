@@ -743,8 +743,11 @@ const MattersPage = ({ onHome, onSelect, onManagingLife, onRecommendation, auth,
   const flower = (
     <div className="matters-wheel matters-wheel-explore" role="group" aria-label="Explore what matters to you">
         <svg className="matters-petals" viewBox="0 0 500 500" aria-hidden="true">
-          <defs>{['#e9c99c', '#b9c78c', '#edce7e', '#cbb4d3', '#e9b898', '#a5cfdc'].map((color, index) => <radialGradient key={color} id={`${flowerId}-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset="1" stopColor={color} /></radialGradient>)}</defs>
-          {MATTERS_PETALS.map(({ choice }, index) => <path key={choice} className={`matters-petal matters-petal-${index}${pinnedPetal === choice ? ' is-pinned-origin' : ''}`} style={{ fill: `url(#${flowerId}-${index})` }} transform={`rotate(${index * 60} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
+          <defs>{['#e9c99c', '#b9c78c', '#edce7e', '#cbb4d3', '#e9b898', '#a5cfdc'].map((color, index) => <React.Fragment key={color}>
+            <radialGradient id={`${flowerId}-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset="1" stopColor={color} /></radialGradient>
+            <radialGradient id={`${flowerId}-bright-${index}`} cx="50%" cy="40%" r="70%"><stop offset="0" stopColor="#fffef0" /><stop offset=".6" stopColor="#fff0c3" /><stop offset="1" stopColor={color} /></radialGradient>
+          </React.Fragment>)}</defs>
+          {MATTERS_PETALS.map(({ choice }, index) => <path key={choice} className={`matters-petal matters-petal-${index}${pinnedPetal === choice ? ' is-pinned-origin' : ''}`} style={{ fill: `url(#${flowerId}-${pinnedPetal === choice ? 'bright-' : ''}${index})` }} transform={`rotate(${index * 60} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
         </svg>
         {MATTERS_PETALS.map(({ choice, Icon }, index) => (
           <button className={`matters-petal-button${pinnedPetal === choice ? ' is-pinned-origin' : ''}`} aria-label={pinnedPetal === choice ? `${choice} — source of your pinned action` : undefined} style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} key={choice} type="button" onClick={() => choice === 'Managing everyday life' ? onManagingLife() : onSelect(choice)}>
