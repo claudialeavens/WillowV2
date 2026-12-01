@@ -378,7 +378,7 @@ const WillowLogo = ({ showAboutLink = false, secondaryAction, children }) => {
           <div className="intro-secondary-links">{secondaryAction}</div>
         <div className="intro-about">
           <button type="button" onClick={() => setAboutOpen(true)}>
-            <Lightbulb aria-hidden="true" /><span>About Willow</span><ChevronRight aria-hidden="true" />
+            <Lightbulb aria-hidden="true" /><span>About Willow</span>
           </button>
         </div>
         </div>

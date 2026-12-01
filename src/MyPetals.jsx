@@ -49,7 +49,7 @@ export const MyPetals = ({ userId, flower, exploration, onContinue, onPinnedPeta
   const pinnedPetal = rotation?.paused ? visible.find(item => item.id === rotation.itemId)?.petal ?? null : null;
   useEffect(() => { onPinnedPetalChange?.(pinnedPetal); }, [pinnedPetal, onPinnedPetalChange]);
   return <>
-    <div className="petal-stage-spacer"><p className="tagline petal-return-message" hidden={pinnedOnly}><span>Return to what resonated with you from our conversations.</span></p></div>
+    <div className="petal-stage-spacer"><p className="tagline petal-return-message" hidden={pinnedOnly}><span>Return to what resonated with you from past conversations.</span></p></div>
 
     <div className={pinnedOnly ? `my-petals-garden stable-petal-garden explore-pinned-garden${visible.some(item => rotation?.paused && rotation.itemId === item.id) ? ' has-pinned-extension' : ''}` : 'my-petals-garden stable-petal-garden personal-flower-garden'}>
       <PersonalFlowerConnections layoutKey={`${pinnedOnly}:${rotation?.itemId}:${JSON.stringify(expandedPetals)}:${visible.map(item => item.petal).sort().join('|')}`} />
