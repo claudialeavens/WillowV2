@@ -763,7 +763,7 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
   };
   const continueAction = item => openExploration({ item, choice: item.petal });
   const highlightedPetal = explorationTarget?.choice ?? pinnedPetal;
-  const exploration = explorationTarget && <aside className="petal-exploration-panel" aria-label={explorationTarget.item ? 'Explore pinned action' : `Explore ${explorationTarget.choice}`}>
+  const exploration = explorationTarget && <aside className="petal-exploration-panel" data-exploration-petal={explorationTarget.item ? undefined : explorationTarget.choice} aria-label={explorationTarget.item ? 'Explore pinned action' : `Explore ${explorationTarget.choice}`}>
     <button ref={explorationClose} type="button" className="petal-exploration-close" aria-label="Close petal exploration" onClick={closeExploration}><X aria-hidden="true" /></button>
     <Suspense fallback={<p role="status">Opening your exploration…</p>}>
       {explorationTarget.item ? <PinnedActionDiscovery embedded key={`${explorationTarget.item.id}:${auth.user?.id ?? 'guest'}`} item={explorationTarget.item} userId={auth.user?.id ?? null} onConversationChanged={onConversationChanged} onBack={closeExploration} onHome={closeExploration} />
@@ -800,7 +800,7 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
         <button type="button" aria-pressed={petalView === 'explore'} onClick={() => { setExplorationTarget(null); setPetalView('explore'); }}><Leaf aria-hidden="true" />Explore petals</button>
         <button type="button" aria-pressed={petalView === 'mine'} onClick={() => { setExplorationTarget(null); setPetalView('mine'); }}><User aria-hidden="true" />My petals</button>
       </div>
-      <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} exploration={exploration} exploringActionId={explorationTarget?.item?.id} onContinue={continueAction} onPinnedPetalChange={setPinnedPetal} pinnedOnly={petalView === 'explore'} />
+      <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} exploration={exploration} exploringPetal={explorationTarget?.item ? null : explorationTarget?.choice} exploringActionId={explorationTarget?.item?.id} onContinue={continueAction} onPinnedPetalChange={setPinnedPetal} pinnedOnly={petalView === 'explore'} />
       <div className="matters-divider" aria-hidden="true"><Leaf /></div>
     </section>
     <dialog ref={wholeSelfDialog} className="whole-self-dialog" aria-labelledby="whole-self-heading" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>

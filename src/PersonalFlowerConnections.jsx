@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
-export const PersonalFlowerConnections = ({ layoutKey }) => {
+export const PersonalFlowerConnections = ({ layoutKey, explorationPetal }) => {
   const artwork = useRef(null);
   const [branches, setBranches] = useState([]);
   useLayoutEffect(() => {
@@ -11,14 +11,16 @@ export const PersonalFlowerConnections = ({ layoutKey }) => {
       const bounds = garden.getBoundingClientRect();
       const labels = garden.querySelectorAll('.my-petals-flower .matters-petal-label');
       const next = [...labels].flatMap((label, index) => {
-        const bloom = garden.querySelector(`.petal-recommendations-${index} .personal-petal-flower`);
+        const panel = explorationPetal === label.closest('button')?.dataset.petal
+          ? garden.querySelector('.petal-exploration-panel') : null;
+        const bloom = panel ?? garden.querySelector(`.petal-recommendations-${index} .personal-petal-flower`);
         if (!bloom) return [];
         const from = label.getBoundingClientRect();
         const to = bloom.getBoundingClientRect();
         const x1 = from.left + from.width / 2 - bounds.left;
         const y1 = from.top + from.height / 2 - bounds.top;
-        const x2 = to.left + to.width / 2 - bounds.left;
-        const y2 = to.top + to.height / 2 - bounds.top;
+        const x2 = (panel ? (to.left > from.left ? to.left : to.right) : to.left + to.width / 2) - bounds.left;
+        const y2 = (panel ? Math.max(to.top + 64, Math.min(from.top + from.height / 2, to.bottom - 64)) : to.top + to.height / 2) - bounds.top;
         const mx = (x1 + x2) / 2;
         const my = (y1 + y2) / 2;
         return [{ path: `M${x1},${y1} Q${mx + (y2 - y1) * .13},${my - (x2 - x1) * .13} ${x2},${y2}`, x: mx, y: my, angle: Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI }];
@@ -28,11 +30,11 @@ export const PersonalFlowerConnections = ({ layoutKey }) => {
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
     const observer = new ResizeObserver(schedule);
     observer.observe(garden);
-    garden.querySelectorAll('.my-petals-flower, .personal-flower-section').forEach(node => observer.observe(node));
+    garden.querySelectorAll('.my-petals-flower, .personal-flower-section, .petal-exploration-panel').forEach(node => observer.observe(node));
     window.addEventListener('resize', schedule);
     schedule();
     return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); };
-  }, [layoutKey]);
+  }, [layoutKey, explorationPetal]);
   return <svg ref={artwork} className="personal-flower-connections" aria-hidden="true">
     {branches.map((branch, index) => <g key={index}>
       <path d={branch.path} fill="none" stroke="#849362" strokeWidth="2.5" strokeLinecap="round" />

@@ -3155,3 +3155,9 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .petal-exploration-panel .managing-life-options button { gap: .65rem; padding: .85rem; }
 .petal-exploration-panel .managing-life-options strong { font-size: .95rem; }
 .petal-exploration-panel .managing-life-options small { font-size: .85rem; }
+
+/* Let each selected side petal branch directly into its questions panel. */
+@media (min-width: 1400px) {
+  .matters-page .stable-petal-garden > .petal-exploration-panel[data-exploration-petal="Managing everyday life"],
+  .matters-page .stable-petal-garden > .petal-exploration-panel[data-exploration-petal="Meaning & purpose"] { grid-column: 1; }
+}
