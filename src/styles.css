@@ -3048,3 +3048,17 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   .matters-page .stable-petal-garden { grid-template-columns: minmax(0, 1fr); }
   .matters-page .stable-petal-garden > .my-petals-flower { grid-area: 1 / 1; }
 }
+
+/* Keep pinned actions in the clear upper side spaces, away from the meadow. */
+@media (min-width: 1400px) {
+  .matters-page .stable-petal-garden > .pinned-flower-section:not(.is-expanded) { transform: translateY(3rem); }
+  .matters-page .stable-petal-garden > .pinned-flower-section.petal-recommendations-0:not(.is-expanded),
+  .matters-page .stable-petal-garden > .pinned-flower-section.petal-recommendations-4:not(.is-expanded),
+  .matters-page .stable-petal-garden > .pinned-flower-section.petal-recommendations-5:not(.is-expanded) { grid-area: 1 / 1; justify-self: end; }
+  .matters-page .stable-petal-garden > .pinned-flower-section.petal-recommendations-1:not(.is-expanded),
+  .matters-page .stable-petal-garden > .pinned-flower-section.petal-recommendations-2:not(.is-expanded),
+  .matters-page .stable-petal-garden > .pinned-flower-section.petal-recommendations-3:not(.is-expanded) { grid-area: 1 / 3; justify-self: start; }
+}
+@media (max-width: 1399px) {
+  .pinned-flower-section:not(.is-expanded) .personal-petal-flower { background: radial-gradient(ellipse, #fffdf5f5 20%, #fffdf3d9 48%, #fffdf300 72%); }
+}
