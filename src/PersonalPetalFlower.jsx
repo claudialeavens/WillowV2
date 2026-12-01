@@ -25,7 +25,7 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, onOpen, onEx
     </button>)}
     {pinnedOnly && visible[0] && <button type="button" className="personal-action-petal personal-explore-petal" style={{ '--petal-angle': '60deg', '--label-angle': '-60deg' }} aria-label={`Explore pinned action: ${visible[0].text}`} onClick={() => onExplore(visible[0])}><FittedPetalLabel text="Explore" index={1} icon={<ChevronRight aria-hidden="true" />} /></button>}
     <button type="button" className="personal-flower-center" aria-label={pinnedOnly ? `Expand pinned ${petal} action` : `Open full ${petal} personalised list, ${items.length} ${items.length === 1 ? 'action' : 'actions'}`} onClick={onExpand}>
-      <Icon aria-hidden="true" /><strong>{petal}</strong><small>{pinnedOnly ? 'Pinned action' : `${items.length} ${items.length === 1 ? 'action' : 'actions'}`}</small>
+      <Icon aria-hidden="true" /><strong>{petal}</strong>{pinnedOnly && <small>Pinned action</small>}
     </button>
     {items.length > 6 && <button type="button" className="personal-flower-more" onClick={onExpand}>View all {items.length} actions</button>}
   </div>;
