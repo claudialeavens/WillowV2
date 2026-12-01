@@ -3066,3 +3066,12 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .fitted-petal-label > .fitted-petal-title { display: block; width: 100%; flex: 0 0 auto; overflow: hidden; -webkit-line-clamp: unset; overflow-wrap: normal; word-break: normal; }
 .fitted-petal-label > small, .fitted-petal-label > svg { flex-shrink: 0; }
 .fitted-petal-label > svg { width: .85rem; height: .85rem; }
+
+/* Halve the visible gap to the flower tip, with the same lift in both tabs. */
+.matters-page .stable-petal-garden > .my-petals-flower {
+  --flower-diameter: min(46rem, calc(100vw - 2rem));
+  transform: translateY(calc(-4.875rem - var(--flower-diameter) * .017));
+}
+@media (max-width: 1399px) {
+  .matters-page .stable-petal-garden > .my-petals-flower { transform: translateY(calc(-2.25rem - var(--flower-diameter) * .017)); }
+}
