@@ -3077,10 +3077,15 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 }
 
 .petal-stage-spacer { position: relative; width: 100%; }
-.petal-return-message { position: absolute; top: -.5rem; left: 50%; transform: translateX(-50%); }
+/* Centre the message in the gap to the visible flower tip, without moving the stage. */
+.petal-return-message { position: absolute; top: calc(1.4375rem + min(46rem, calc(100vw - 2rem)) * .0135); left: 50%; transform: translate(-50%, -50%); }
 .petal-return-message::before, .petal-return-message::after { display: none; }
 .petal-return-message[hidden] { display: none; }
+@media (max-width: 1399px) {
+  .petal-return-message { top: calc(.125rem + min(46rem, calc(100vw - 2rem)) * .0135); }
+}
 @media (max-width: 700px) {
+  .petal-return-message { top: calc(1rem + min(46rem, calc(100vw - 2rem)) * .0135); }
   /* Reserve room for the return message to wrap, in either tab. */
   .matters-page .stable-petal-garden > .my-petals-flower { transform: translateY(calc(-.5rem - var(--flower-diameter) * .017)); }
 }
