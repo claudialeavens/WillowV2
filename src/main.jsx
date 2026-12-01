@@ -1,4 +1,4 @@
-import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import {
@@ -728,10 +728,12 @@ const GroundingPage = ({ onHome, onSelect, auth, onSignIn }) => (
 const MattersPage = ({ onHome, onSelect, onManagingLife, onRecommendation, auth, onSignIn }) => {
   const wholeSelfDialog = useRef(null);
   const [petalView, setPetalView] = useState('explore');
+  const flowerId = useId().replace(/:/g, '');
   const flower = (
     <div className={`matters-wheel${petalView === 'explore' ? ' matters-wheel-explore' : ''}`} role="group" aria-label="Explore what matters to you">
         <svg className="matters-petals" viewBox="0 0 500 500" aria-hidden="true">
-          {[0, 60, 120, 180, 240, 300].map((angle, index) => <path key={angle} className={`matters-petal matters-petal-${index}`} transform={`rotate(${angle} 250 250)`} d="M250 250 L155 94 Q126 50 172 25 Q250 -8 328 25 Q374 50 345 94 Z" />)}
+          <defs>{['#e9c99c', '#b9c78c', '#edce7e', '#cbb4d3', '#e9b898', '#a5cfdc'].map((color, index) => <radialGradient key={color} id={`${flowerId}-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset="1" stopColor={color} /></radialGradient>)}</defs>
+          {[0, 60, 120, 180, 240, 300].map((angle, index) => <path key={angle} className={`matters-petal matters-petal-${index}`} style={petalView === 'mine' ? { fill: `url(#${flowerId}-${index})` } : undefined} transform={`rotate(${angle} 250 250)`} d={petalView === 'mine' ? 'M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z' : 'M250 250 L155 94 Q126 50 172 25 Q250 -8 328 25 Q374 50 345 94 Z'} />)}
         </svg>
         {[
           { choice: 'Feeling connected', Icon: Users },
