@@ -52,10 +52,11 @@ export const MyPetals = ({ userId, flower, exploration, onContinue, onPinnedPeta
     <div className="petal-stage-spacer"><p className="tagline petal-return-message" hidden={pinnedOnly}><span>Return to what resonated with you from past conversations.</span></p></div>
 
     <div className={pinnedOnly ? `my-petals-garden stable-petal-garden explore-pinned-garden${visible.some(item => rotation?.paused && rotation.itemId === item.id) ? ' has-pinned-extension' : ''}` : 'my-petals-garden stable-petal-garden personal-flower-garden'}>
-      <PersonalFlowerConnections layoutKey={`${pinnedOnly}:${rotation?.itemId}:${JSON.stringify(expandedPetals)}:${visible.map(item => item.petal).sort().join('|')}`} />
+      {!exploration && <PersonalFlowerConnections layoutKey={`${pinnedOnly}:${rotation?.itemId}:${JSON.stringify(expandedPetals)}:${visible.map(item => item.petal).sort().join('|')}`} />}
       <div className="my-petals-flower">{flower}</div>
       {exploration}
       {PETAL_NAMES.map((petal, index) => {
+        if (exploration) return null;
         const Icon = ICONS[index];
         const items = orderedPetalActions(visible, preferences, petal).filter(item => !pinnedOnly || (rotation?.paused && rotation.itemId === item.id));
         const hiddenIds = recommendations.filter(item => item.petal === petal && dismissed.includes(item.id)).map(item => item.id);

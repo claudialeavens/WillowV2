@@ -735,34 +735,40 @@ const MATTERS_PETALS = [
   { choice: 'Managing everyday life', Icon: ListChecks },
 ];
 
-const MattersPage = ({ onHome, onSelect, onManagingLife, onRecommendation, onConversationChanged, auth, onSignIn }) => {
+const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
   const wholeSelfDialog = useRef(null);
   const [petalView, setPetalView] = useState('explore');
   const [pinnedPetal, setPinnedPetal] = useState(null);
-  const [exploringItem, setExploringItem] = useState(null);
+  const [explorationTarget, setExplorationTarget] = useState(null);
   const explorationClose = useRef(null);
   const explorationTrigger = useRef(null);
   const closeExploration = useCallback(() => {
-    setExploringItem(null);
-    explorationTrigger.current?.focus({ preventScroll: true });
+    setExplorationTarget(null);
+    requestAnimationFrame(() => {
+      const trigger = explorationTrigger.current;
+      const target = trigger?.element?.isConnected ? trigger.element : document.querySelector(`.matters-petal-button[data-petal="${CSS.escape(trigger?.choice ?? '')}"]`);
+      target?.focus({ preventScroll: true });
+    });
   }, []);
   useEffect(() => {
-    if (!exploringItem) return;
+    if (!explorationTarget) return;
     explorationClose.current?.focus({ preventScroll: true });
     const onEscape = event => { if (event.key === 'Escape') closeExploration(); };
     window.addEventListener('keydown', onEscape);
     return () => window.removeEventListener('keydown', onEscape);
-  }, [exploringItem, closeExploration]);
-  const continueAction = (item, options) => {
-    if (petalView === 'explore' && options?.explorePinned) {
-      explorationTrigger.current = document.activeElement;
-      setExploringItem(item);
-    } else onRecommendation(item, options);
+  }, [explorationTarget, closeExploration]);
+  const openExploration = target => {
+    explorationTrigger.current = { element: document.activeElement, choice: target.choice };
+    setExplorationTarget(target);
   };
-  const exploration = exploringItem && <aside className="petal-exploration-panel" aria-label="Explore pinned action">
-    <button ref={explorationClose} type="button" className="petal-exploration-close" aria-label="Close pinned action exploration" onClick={closeExploration}><X aria-hidden="true" /></button>
-    <Suspense fallback={<p role="status">Opening your pinned action…</p>}>
-      <PinnedActionDiscovery embedded key={`${exploringItem.id}:${auth.user?.id ?? 'guest'}`} item={exploringItem} userId={auth.user?.id ?? null} onConversationChanged={onConversationChanged} onBack={closeExploration} onHome={closeExploration} />
+  const continueAction = item => openExploration({ item, choice: item.petal });
+  const highlightedPetal = explorationTarget?.choice ?? pinnedPetal;
+  const exploration = explorationTarget && <aside className="petal-exploration-panel" aria-label={explorationTarget.item ? 'Explore pinned action' : `Explore ${explorationTarget.choice}`}>
+    <button ref={explorationClose} type="button" className="petal-exploration-close" aria-label="Close petal exploration" onClick={closeExploration}><X aria-hidden="true" /></button>
+    <Suspense fallback={<p role="status">Opening your exploration…</p>}>
+      {explorationTarget.item ? <PinnedActionDiscovery embedded key={`${explorationTarget.item.id}:${auth.user?.id ?? 'guest'}`} item={explorationTarget.item} userId={auth.user?.id ?? null} onConversationChanged={onConversationChanged} onBack={closeExploration} onHome={closeExploration} />
+        : explorationTarget.choice === 'Managing everyday life' ? <ManagingLifePage embedded userId={auth.user?.id} onConversationChanged={onConversationChanged} onBack={closeExploration} onHome={closeExploration} />
+        : <MeaningDiscovery embedded key={`${explorationTarget.choice}:${auth.user?.id ?? 'guest'}`} choice={explorationTarget.choice} userId={auth.user?.id} onConversationChanged={onConversationChanged} onBack={closeExploration} onHome={closeExploration} />}
     </Suspense>
   </aside>;
   const flowerId = useId().replace(/:/g, '');
@@ -773,10 +779,10 @@ const MattersPage = ({ onHome, onSelect, onManagingLife, onRecommendation, onCon
             <radialGradient id={`${flowerId}-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset="1" stopColor={color} /></radialGradient>
             <radialGradient id={`${flowerId}-bright-${index}`} cx="50%" cy="40%" r="70%"><stop offset="0" stopColor="#fffef0" /><stop offset=".6" stopColor="#fff0c3" /><stop offset="1" stopColor={color} /></radialGradient>
           </React.Fragment>)}</defs>
-          {MATTERS_PETALS.map(({ choice }, index) => <path key={choice} className={`matters-petal matters-petal-${index}${pinnedPetal === choice ? ' is-pinned-origin' : ''}`} style={{ fill: `url(#${flowerId}-${pinnedPetal === choice ? 'bright-' : ''}${index})` }} transform={`rotate(${index * 60} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
+          {MATTERS_PETALS.map(({ choice }, index) => <path key={choice} className={`matters-petal matters-petal-${index}${highlightedPetal === choice ? ' is-pinned-origin' : ''}`} style={{ fill: `url(#${flowerId}-${highlightedPetal === choice ? 'bright-' : ''}${index})` }} transform={`rotate(${index * 60} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
         </svg>
         {MATTERS_PETALS.map(({ choice, Icon }, index) => (
-          <button className={`matters-petal-button${pinnedPetal === choice ? ' is-pinned-origin' : ''}`} aria-label={pinnedPetal === choice ? `${choice} — source of your pinned action` : undefined} style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} key={choice} type="button" onClick={() => choice === 'Managing everyday life' ? onManagingLife() : onSelect(choice)}>
+          <button data-petal={choice} className={`matters-petal-button${highlightedPetal === choice ? ' is-pinned-origin' : ''}`} aria-label={explorationTarget?.choice === choice ? `${choice} — currently exploring` : pinnedPetal === choice ? `${choice} — source of your pinned action` : undefined} aria-pressed={explorationTarget?.choice === choice} style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} key={choice} type="button" onClick={() => openExploration({ choice })}>
             <span className="matters-petal-label"><span className="matters-petal-symbol"><Icon aria-hidden="true" />{pinnedPetal === choice && <Pin className="matters-pinned-origin-mark" aria-hidden="true" />}</span><span>{choice}</span><span className="matters-petal-explore">Explore <ChevronRight aria-hidden="true" /></span></span>
           </button>
         ))}
@@ -791,8 +797,8 @@ const MattersPage = ({ onHome, onSelect, onManagingLife, onRecommendation, onCon
       <h1 id="matters-heading">Move towards what matters</h1>
       <p className="matters-question">Follow your curiosity, wherever it leads you.</p>
       <div className="petal-view-toggle" role="group" aria-label="Petal view">
-        <button type="button" aria-pressed={petalView === 'explore'} onClick={() => setPetalView('explore')}><Leaf aria-hidden="true" />Explore petals</button>
-        <button type="button" aria-pressed={petalView === 'mine'} onClick={() => { setExploringItem(null); setPetalView('mine'); }}><User aria-hidden="true" />My petals</button>
+        <button type="button" aria-pressed={petalView === 'explore'} onClick={() => { setExplorationTarget(null); setPetalView('explore'); }}><Leaf aria-hidden="true" />Explore petals</button>
+        <button type="button" aria-pressed={petalView === 'mine'} onClick={() => { setExplorationTarget(null); setPetalView('mine'); }}><User aria-hidden="true" />My petals</button>
       </div>
       <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} exploration={exploration} onContinue={continueAction} onPinnedPetalChange={setPinnedPetal} pinnedOnly={petalView === 'explore'} />
       <div className="matters-divider" aria-hidden="true"><Leaf /></div>
@@ -817,17 +823,23 @@ const MANAGING_LIFE_OPTIONS = [
   { title: 'Stay focused', detail: 'Make progress without getting distracted.', Icon: Timer },
 ];
 
-const ManagingLifePage = ({ onHome, onBack, onSelect, auth, onSignIn }) => (
-  <main className="page managing-life-page">
-    <AccountButton auth={auth} onSignIn={onSignIn} />
-    <TrackingNavigation onBack={onBack} onHome={onHome} />
+const ManagingLifePage = ({ onHome, onBack, onSelect, auth, onSignIn, embedded = false, userId, onConversationChanged }) => {
+  const [selection, setSelection] = useState(null);
+  const Container = embedded ? 'div' : 'main';
+  if (embedded && selection) return <div className="embedded-discovery discovery-page"><section className="discovery-content">
+    <button className="discovery-text-button" type="button" onClick={() => setSelection(null)}>Back to choices</button>
+    <h1>{selection}</h1>
+    <div className="pinned-inline-chat"><BreakSupport key={selection} mode="core" userId={userId} initialMessage={selection} entryContext={{ activity: 'Managing life', selection }} onHome={onHome} onConversationChanged={onConversationChanged} /></div>
+  </section></div>;
+  return <Container className={embedded ? 'embedded-discovery managing-life-page' : 'page managing-life-page'}>
+    {!embedded && <><AccountButton auth={auth} onSignIn={onSignIn} /><TrackingNavigation onBack={onBack} onHome={onHome} /></>}
     <section className="managing-life-content" aria-labelledby="managing-life-heading">
       <h1 id="managing-life-heading">Take care of what needs doing</h1>
       <p className="managing-life-intro">Sometimes what you need most is simply to get organized, finish your work, make appointments, clear your inbox or get things off your mind. Accomplishing these things can itself contribute significantly to wellbeing.</p>
       <h2>What would help you right now?</h2>
       <div className="managing-life-options">
         {MANAGING_LIFE_OPTIONS.map(({ title, detail, Icon }) => (
-          <button type="button" key={title} onClick={() => onSelect(title)}>
+          <button type="button" key={title} onClick={() => embedded ? setSelection(title) : onSelect(title)}>
             <Icon aria-hidden="true" />
             <span><strong>{title}</strong><small>{detail}</small></span>
             <ChevronRight aria-hidden="true" />
@@ -835,8 +847,8 @@ const ManagingLifePage = ({ onHome, onBack, onSelect, auth, onSignIn }) => (
         ))}
       </div>
     </section>
-  </main>
-);
+  </Container>;
+};
 
 const TRACKING_OPTIONS = [
   { title: 'Nourishing what matters', detail: 'e.g., connection, joy, meaning and purpose', Icon: Heart },
@@ -1456,13 +1468,7 @@ const App = () => {
     page = (
       <MattersPage
         onConversationChanged={conversationChanged}
-        onRecommendation={openPetalAction}
-        onManagingLife={() => setStep(13)}
         onHome={goHome}
-        onSelect={(choice) => {
-          setDiscoveryChoice(choice);
-          setStep(12);
-        }}
         auth={auth}
         onSignIn={openAuth}
       />

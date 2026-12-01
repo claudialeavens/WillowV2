@@ -2,13 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, ChevronRight, Heart, Home, Leaf, Sparkles } from 'lucide-react';
 import { DISCOVERY_PATHS } from './meaningDiscovery';
 import { discoveryFollowUp, sessionOutcomeQuestion, sessionTakeawayQuestion, tailoredApproaches } from './discoveryQuestions';
+import { BreakSupport } from './BreakSupport';
 import { DiscoveryChatZone } from './DiscoveryChatZone';
 import { DiscoveryOther } from './DiscoveryOther';
 import { CustomMeaningDiscovery } from './CustomMeaningDiscovery';
 import { useTrackingRecord } from './useTrackingRecord';
 
-export const MeaningDiscovery = ({ choice, userId, onConversationChanged, onBack, onHome, onChat }) => {
+export const MeaningDiscovery = ({ choice, userId, onConversationChanged, onBack, onHome, onChat, embedded = false }) => {
   const path = DISCOVERY_PATHS[choice] ?? DISCOVERY_PATHS['Not sure yet'];
+  const [session, setSession] = useState(null);
   const [customDraft, setCustomDraft] = useState(null);
   const [customAnswers, setCustomAnswers] = useState(null);
   const [intentIndex, setIntentIndex] = useState(null);
@@ -52,7 +54,11 @@ export const MeaningDiscovery = ({ choice, userId, onConversationChanged, onBack
     setActive(activity);
   };
   const getChatContext = () => ({ need: choice, intent: intent?.title ?? null, answers: [need?.title, fit?.title, outcome?.title, takeaway?.title].filter(Boolean), hopedOutcome: outcome?.title ?? null, desiredTakeaway: takeaway?.title ?? null, approaches: approaches.map(({ id, approach, title, steps }) => ({ id, approach, title, steps })), approach: active?.approach ?? null, activityId: active?.id ?? null, activityTitle: active?.title ?? null, activitySteps: active?.steps ?? null, stage: active ? 'reflect' : recommendation ? 'orient' : 'discover' });
-  const chat = message => onChat(message, getChatContext());
+  const startChat = (message, discovery) => {
+    if (embedded) setSession({ message, discovery });
+    else onChat(message, discovery);
+  };
+  const chat = message => startChat(message, getChatContext());
 
   const customStage = outcome ? 4 : fit ? 3 : need ? 2 : intent ? 1 : 0;
   const customInitialValue = customDraft?.stage === customStage ? customDraft.text : '';
@@ -66,12 +72,17 @@ export const MeaningDiscovery = ({ choice, userId, onConversationChanged, onBack
     ].filter(item => item.answer);
     setCustomAnswers([...previous, { question: intent ? question.question : 'What feels closest today?', answer }]);
   };
-  if (customAnswers) return <CustomMeaningDiscovery userId={userId} onConversationChanged={onConversationChanged} choice={choice} initialAnswers={customAnswers} onBack={() => setCustomAnswers(null)} onHome={onHome} onChat={onChat} />;
+  if (session) return <div className="embedded-discovery discovery-page"><section className="discovery-content">
+    <h1>{path.heading}</h1>
+    <div className="pinned-inline-chat"><BreakSupport userId={userId} mode="core" initialMessage={session.message} entryContext={{ activity: 'Move towards what matters', selection: choice, discovery: session.discovery }} onHome={onHome} onConversationChanged={onConversationChanged} /></div>
+  </section></div>;
+  if (customAnswers) return <CustomMeaningDiscovery embedded={embedded} userId={userId} onConversationChanged={onConversationChanged} choice={choice} initialAnswers={customAnswers} onBack={() => setCustomAnswers(null)} onHome={onHome} onChat={startChat} />;
 
-  return <main className={`page discovery-page${chatActive ? ' pinned-chat-active' : ''}`}>
+  const Container = embedded ? 'div' : 'main';
+  return <Container className={`${embedded ? 'embedded-discovery' : 'page'} discovery-page${chatActive ? ' pinned-chat-active' : ''}`}>
     <nav className="tracking-navigation" aria-label="Page navigation">
       <button className="home-button back-button" type="button" aria-label="Go back" onClick={goBack}><ArrowLeft aria-hidden="true" /></button>
-      <button className="home-button" type="button" aria-label="Return to home page" onClick={onHome}><Home aria-hidden="true" /></button>
+      {!embedded && <button className="home-button" type="button" aria-label="Return to home page" onClick={onHome}><Home aria-hidden="true" /></button>}
     </nav>
     <section className="discovery-content" aria-labelledby="discovery-heading">
       <p className="discovery-eyebrow"><Leaf aria-hidden="true" /> Nourish &amp; Flourish</p>
@@ -124,5 +135,5 @@ export const MeaningDiscovery = ({ choice, userId, onConversationChanged, onBack
       </div>
       <DiscoveryChatZone choice={choice} userId={userId} getContext={getChatContext} onActiveChange={setChatActive} onHome={onHome} onConversationChanged={onConversationChanged} />
     </section>
-  </main>;
+  </Container>;
 };

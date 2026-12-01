@@ -3148,3 +3148,10 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 @media (max-width: 1399px) {
   .matters-page .stable-petal-garden > .petal-exploration-panel { position: fixed; top: auto; bottom: 1rem; right: 1rem; width: min(32rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); z-index: 10; }
 }
+
+.petal-exploration-panel .managing-life-content { box-sizing: border-box; width: 100%; margin: 0; padding: 0; border: 0; background: transparent; }
+.matters-page .petal-exploration-panel .managing-life-content h1 { font-size: clamp(1.8rem, 2.2vw, 2.5rem); line-height: 1.08; white-space: normal; }
+.petal-exploration-panel .managing-life-intro { font-size: .95rem; }
+.petal-exploration-panel .managing-life-options button { gap: .65rem; padding: .85rem; }
+.petal-exploration-panel .managing-life-options strong { font-size: .95rem; }
+.petal-exploration-panel .managing-life-options small { font-size: .85rem; }
