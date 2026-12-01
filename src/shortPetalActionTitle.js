@@ -25,5 +25,9 @@ export function shortPetalActionTitle(text) {
   }
   while (/\s+(?:and|or|with|to|for|of|in|on|at|how|&|a|an|the)$/i.test(label)) label = label.replace(/\s+\S+$/, '');
   if (!label) label = title.slice(0, 26) || 'Explore this action';
+  if (title && label !== title) {
+    while (label.length > 23 && label.includes(' ')) label = label.replace(/\s+\S+$/, '');
+    label = `${label.slice(0, 23).replace(/[.,;:]+$/, '')}...`;
+  }
   return label.charAt(0).toUpperCase() + label.slice(1);
 }

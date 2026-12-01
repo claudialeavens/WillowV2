@@ -18,3 +18,7 @@ test('fits long labels into a bounded word and character budget', () => {
     assert.ok(label.split(/\s+/).length <= 4);
   }
 });
+
+test('marks labels cut at the word budget with three dots', () => {
+  assert.ok(shortPetalActionTitle('Explore conversations about different possible futures').endsWith('...'));
+});
