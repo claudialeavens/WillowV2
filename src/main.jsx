@@ -51,6 +51,7 @@ import { BreakSupport } from './BreakSupport';
 import { getLatestConversation, recordActivity } from './conversationStore';
 import { Archive } from './Archive';
 import { MyPetals } from './MyPetals';
+import { FavouritePractices } from './FavouritePractices';
 import { AccountPetalInspiration } from './AccountPetalInspiration';
 import { PetalPinProvider } from './PetalPin';
 import './styles.css';
@@ -654,16 +655,18 @@ const BreakChoicePage = ({ onBack, onChat, onSilence, auth, onSignIn }) => (
         <div className="break-choice-intro">A little space for you, right now.<br />Choose what feels right.</div>
       </header>
       <div className="break-choice-actions">
-        <button type="button" onClick={onSilence}>
-          <span className="break-choice-badge rest"><Sun aria-hidden="true" /></span>
-          <span className="break-choice-label"><strong>Five minute rest</strong><small>A little space to reset</small></span>
-          <ArrowRight aria-hidden="true" />
-        </button>
-        <button type="button" onClick={onChat}>
-          <span className="break-choice-badge chat"><Leaf aria-hidden="true" /></span>
-          <span className="break-choice-label"><strong>Share what’s on your mind</strong><small>Clear what’s taking up space</small></span>
-          <ArrowRight aria-hidden="true" />
-        </button>
+        <FavouritePractices key={auth.user?.id ?? 'guest'} userId={auth.user?.id}>
+          <button type="button" onClick={onSilence}>
+            <span className="break-choice-badge rest"><Sun aria-hidden="true" /></span>
+            <span className="break-choice-label"><strong>Five minute rest</strong><small>A little space to reset</small></span>
+            <ArrowRight aria-hidden="true" />
+          </button>
+          <button type="button" onClick={onChat}>
+            <span className="break-choice-badge chat"><Leaf aria-hidden="true" /></span>
+            <span className="break-choice-label"><strong>Share what’s on your mind</strong><small>Clear what’s taking up space</small></span>
+            <ArrowRight aria-hidden="true" />
+          </button>
+        </FavouritePractices>
       </div>
     </section>
   </main>

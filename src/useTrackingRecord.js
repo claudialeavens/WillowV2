@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from './supabase';
 import { mergeWellbeingReminders } from './wellbeingReminder';
+import { isFavouritePractice } from './savedPracticeData';
 
 const queues = new Map();
 export const finishTrackingSaves = () => Promise.allSettled([...queues.values()]);
@@ -20,6 +21,8 @@ export const useTrackingRecord = (kind, userId, initialValue, legacyKey) => {
         ? (value?.notes === undefined || (value.notes !== null && typeof value.notes === 'object' && !Array.isArray(value.notes) && Object.values(value.notes).every(note => typeof note === 'string'))) && Array.isArray(value?.dismissed) && value.dismissed.every(id => typeof id === 'string') && (value.custom === undefined || (Array.isArray(value.custom) && value.custom.every(item => typeof item?.id === 'string' && typeof item?.text === 'string' && typeof item?.petal === 'string'))) && (value.edits === undefined || (value.edits !== null && typeof value.edits === 'object' && !Array.isArray(value.edits) && Object.values(value.edits).every(text => typeof text === 'string'))) && (value.completions === undefined || (value.completions !== null && typeof value.completions === 'object' && !Array.isArray(value.completions) && Object.values(value.completions).every(count => Number.isSafeInteger(count) && count >= 0))) && (value.order === undefined || (value.order !== null && typeof value.order === 'object' && !Array.isArray(value.order) && Object.values(value.order).every(ids => Array.isArray(ids) && ids.every(id => typeof id === 'string'))))
       : kind === 'petalRotation'
         ? typeof value?.paused === 'boolean' && (value.itemId === null || typeof value.itemId === 'string')
+      : kind === 'favouritePractices'
+        ? Array.isArray(value) && value.every(isFavouritePractice)
       : kind === 'dailyQuote'
         ? value === null || (typeof value?.day === 'string' && typeof value?.quoteId === 'string' && typeof value?.theme === 'string')
         : value === null || (typeof value?.text === 'string' && typeof value?.reason === 'string');

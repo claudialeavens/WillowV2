@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import { mergeWellbeingReminders } from '../src/wellbeingReminder.js';
+import { isFavouritePractice } from '../src/savedPracticeData.js';
 
 const source = (await readFile(new URL('../src/useTrackingRecord.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\n/gm, '').replaceAll('export const ', 'const ')
@@ -21,6 +22,7 @@ function device(account, entries = {}) {
   const context = {
     crypto: { randomUUID },
     mergeWellbeingReminders,
+    isFavouritePractice,
     localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     window: { addEventListener: (event, fn) => listeners.set(event, fn), removeEventListener: (event) => listeners.delete(event) },
     useRef: (initial) => { const i = cursor++; return slots[i] ??= { current: initial }; },
@@ -335,4 +337,21 @@ test('petal action notes survive account sync, editing, removal and offline relo
   const third = device(user);
   render(third); await settle();
   assert.equal(render(third).value.notes['archive:one'], '');
+});
+
+test('favourite practice links, embeds, and device-file references restore through account sync', async () => {
+  const user = account();
+  const first = device(user);
+  const kind = 'favouritePractices';
+  first.render(kind, user.id, []); await settle();
+  const saved = [
+    { id: 'link', label: 'Evening practice', kind: 'link', url: 'https://example.com/rest' },
+    { id: 'embed', label: 'Quiet moments', kind: 'html', html: '<p>A restful practice</p>' },
+    { id: 'audio', label: 'My audio', kind: 'file', filename: 'rest.mp3', mediaType: 'audio' },
+  ];
+  first.render(kind, user.id, []).update(saved); await settle();
+  const second = device(user);
+  second.render(kind, user.id, []); await settle();
+  assert.deepEqual(JSON.parse(JSON.stringify(second.render(kind, user.id, []).value)), saved);
+  assert.equal(user.writes, 1);
 });
