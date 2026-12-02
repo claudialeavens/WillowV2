@@ -1,6 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { ChevronRight, NotebookPen, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ChevronRight, NotebookPen } from 'lucide-react';
 import { getArchive, getLocalArchive } from './conversationStore';
 import { useTrackingRecord } from './useTrackingRecord';
 import { groupPetalNotes } from './savedPetalNotes';
@@ -28,23 +27,19 @@ const NoteCategories = ({ userId, onSelect }) => {
   </div>;
 };
 
-const NoteContents = ({ item, userId }) => {
+const NoteContents = ({ item, userId, onClose }) => {
   const { value: preferences, update, loading, status } = useTrackingRecord('petalRecommendations', userId, { dismissed: [] }, `willow-petal-recommendations:${userId ?? 'guest'}`);
-  return <><h2 id="menu-note-heading">{item.petal}</h2><p>{item.text}</p><PetalActionNote initialOpen item={item} preferences={preferences} onSave={update} disabled={loading} status={status} /></>;
+  return <PetalActionNote initialOpen workspaceOnly item={item} preferences={preferences} onSave={update} disabled={loading} status={status} onWorkspaceClose={onClose} />;
 };
 
 export const MenuNotes = ({ userId, onChoose }) => {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState(null);
-  const dialog = useRef(null);
-  useEffect(() => { if (selected) dialog.current?.showModal(); }, [selected]);
   return <>
     <details className="menu-notes" onToggle={event => { if (event.target === event.currentTarget) setOpen(event.currentTarget.open); }}>
       <summary><NotebookPen aria-hidden="true" />My Notes</summary>
       {open && <NoteCategories userId={userId} onSelect={item => onChoose(() => setSelected(item))} />}
     </details>
-    {createPortal(<dialog ref={dialog} className="whole-self-dialog menu-note-dialog" aria-labelledby="menu-note-heading" onClose={() => setSelected(null)} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-      {selected && <div className="whole-self-dialog-content"><button type="button" className="whole-self-close" aria-label="Close note" onClick={() => dialog.current?.close()} autoFocus><X aria-hidden="true" /></button><NoteContents key={selected.id} item={selected} userId={userId} /></div>}
-    </dialog>, document.body)}
+    {selected && <NoteContents key={selected.id} item={selected} userId={userId} onClose={() => setSelected(null)} />}
   </>;
 };
