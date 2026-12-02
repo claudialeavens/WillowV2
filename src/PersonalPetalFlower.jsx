@@ -3,7 +3,7 @@ import { ChevronRight, Pin, Sprout } from 'lucide-react';
 import { shortPetalActionTitle } from './shortPetalActionTitle';
 import { FittedPetalLabel } from './FittedPetalLabel';
 
-export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, onOpen, onExpand, onExplore, pinnedOnly = false }) => {
+export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, onOpen, onNotes, onExpand, onExplore, pinnedOnly = false }) => {
   const gradientId = useId().replace(/:/g, '');
   const visible = items.slice(0, 6);
   const pinnedItem = pinnedOnly ? visible[0] : null;
@@ -29,6 +29,7 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, onOpen, onEx
     {pinnedItem ? <>
       <div className="pinned-flower-heading"><Pin aria-hidden="true" /><span>Pinned<br />Action</span></div>
       <button type="button" className="personal-flower-center pinned-action-center is-pinned-center" aria-label={`Open action item: ${pinnedItem.text}`} onClick={() => onOpen(pinnedItem)}><Sprout aria-hidden="true" /><strong>{pinnedTitle}</strong></button>
+      <button type="button" className="pinned-flower-notes" aria-label={`My Notes: ${pinnedItem.text}`} onClick={() => onNotes(pinnedItem)}>My Notes</button>
       <button type="button" className="pinned-flower-explore" aria-label={`Explore pinned action: ${pinnedItem.text}`} onClick={() => onExplore(pinnedItem)}><ChevronRight aria-hidden="true" /><span>Explore</span></button>
     </> : <button type="button" className={`personal-flower-center${hasPinnedAction ? ' is-pinned-center' : ''}`} aria-label={`Open full ${petal} personalised list, ${items.length} ${items.length === 1 ? 'action' : 'actions'}`} onClick={onExpand}><Icon aria-hidden="true" /><strong>{petal}</strong></button>}
     {items.length > 6 && <button type="button" className="personal-flower-more" onClick={onExpand}>View all {items.length} actions</button>}

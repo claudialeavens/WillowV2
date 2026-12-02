@@ -1,11 +1,11 @@
 import React, { useId, useState } from 'react';
 
-export const PetalActionNote = ({ item, preferences, onSave, disabled, status }) => {
-  const [draft, setDraft] = useState(null);
-  const [expanded, setExpanded] = useState(false);
+export const PetalActionNote = ({ item, preferences, onSave, disabled, status, initialOpen = false }) => {
+  const note = preferences?.notes?.[item.id] ?? '';
+  const [draft, setDraft] = useState(initialOpen && !note ? '' : null);
+  const [expanded, setExpanded] = useState(initialOpen);
   const fieldId = useId();
   const noteId = useId();
-  const note = preferences?.notes?.[item.id] ?? '';
   return <div className="petal-action-note">
     {draft === null ? <>
       {note ? <>
