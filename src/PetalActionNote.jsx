@@ -18,7 +18,7 @@ export const PetalActionNote = ({ item, preferences, onSave, disabled, status, i
     </> : <form onSubmit={event => {
       event.preventDefault();
       if (disabled) return;
-      onSave(current => ({ ...current, notes: { ...(current?.notes ?? {}), [item.id]: draft.trim() } }));
+      onSave(current => ({ ...current, notes: { ...(current?.notes ?? {}), [item.id]: draft.trim() }, noteItems: { ...(current?.noteItems ?? {}), [item.id]: { id: item.id, text: item.text, petal: item.petal } } }));
       setDraft(null);
       setExpanded(false);
      

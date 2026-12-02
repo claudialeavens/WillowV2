@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { groupPetalNotes } from '../src/savedPetalNotes.js';
+import { reviewedPetalActionId } from '../src/archivePetalReview.js';
+
+test('notes are grouped by category, including hidden actions, with one-to-four-word previews', () => {
+  const preferences = {
+    dismissed: ['meaning'],
+    custom: [{ id: 'meaning', text: 'Envision future paths', petal: 'Meaning & purpose' }, { id: 'joy', text: 'Find time for music', petal: 'Joy & enjoyment' }],
+    notes: { meaning: 'Compare each possibility with what matters most to me.', joy: 'Music', empty: '  ' },
+  };
+  const groups = groupPetalNotes(preferences, [], {}, null);
+  assert.deepEqual(groups.map(group => group.petal), ['Joy & enjoyment', 'Meaning & purpose']);
+  assert.equal(groups[0].items[0].preview, 'Music');
+  assert.match(groups[1].items[0].preview, /\.\.\.$/);
+  assert.ok(groups.every(group => group.items.every(item => item.preview.split(/\s+/).length <= 4)));
+  assert.equal(groups[1].items[0].id, 'meaning');
+});
+
+test('notes resolve earlier reviewed action IDs and saved action metadata across browsers', () => {
+  const record = { id: 'conversation', user_id: null, messages: [] };
+  const action = { text: 'Try a quiet evening walk', petal: 'Peace of mind' };
+  const id = reviewedPetalActionId(record.id, action.text);
+  const preferences = { dismissed: [], notes: { [id]: 'A quiet route near home.' } };
+  assert.equal(groupPetalNotes(preferences, [record], { conversation: { items: [action] } }, null)[0].petal, 'Peace of mind');
+  const metadata = { ...preferences, noteItems: { [id]: { ...action, id } } };
+  assert.equal(groupPetalNotes(metadata, [], {}, null)[0].petal, 'Peace of mind');
+});
+
+test('legacy notes without cached actions remain available, without using another account’s records', () => {
+  const records = [{ id: 'foreign', user_id: 'another-person', title: 'Private title', summary: { selection: 'Joy & enjoyment' } }];
+  const groups = groupPetalNotes({ notes: { 'foreign:old': 'Quiet meditation' } }, records, {}, null);
+  assert.equal(groups[0].petal, 'Peace of mind');
+  assert.equal(groups[0].items[0].text, 'Saved note');
+});

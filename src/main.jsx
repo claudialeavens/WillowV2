@@ -50,6 +50,7 @@ import { setVoicePreviewActive } from './voicePreviewState';
 import { BreakSupport } from './BreakSupport';
 import { getLatestConversation, recordActivity } from './conversationStore';
 import { Archive } from './Archive';
+import { MenuNotes } from './MenuNotes';
 import { MyPetals } from './MyPetals';
 import { FavouritePractices } from './FavouritePractices';
 import { AccountPetalInspiration } from './AccountPetalInspiration';
@@ -275,7 +276,11 @@ const MainMenu = ({ onHome, onArchive, auth, onSignIn }) => {
   const choose = (action) => { stopSample(); menuRef.current.open = false; action(); };
   return <>
     <details className="main-menu" ref={menuRef} onToggle={(event) => {
-      if (event.target === event.currentTarget && !event.currentTarget.open) stopSample();
+      if (event.target === event.currentTarget && !event.currentTarget.open) {
+        stopSample();
+        const notes = event.currentTarget.querySelector('.menu-notes');
+        if (notes) notes.open = false;
+      }
     }}>
       <summary aria-label="Open Willow menu"><Menu aria-hidden="true" /></summary>
       <nav className="main-menu-items" aria-label="Willow navigation">
@@ -301,6 +306,7 @@ const MainMenu = ({ onHome, onArchive, auth, onSignIn }) => {
           {sampleVoice && <button type="button" onClick={stopSample}>Stop sample</button>}
           <p>AI-generated voice · Nova plays at 1.1×</p>
         </details>
+        <MenuNotes key={auth.user?.id ?? 'guest'} userId={auth.user?.id} onChoose={choose} />
         <button type="button" onClick={() => choose(onArchive)}><ArchiveIcon aria-hidden="true" />Archive</button>
         <button type="button" onClick={() => choose(() => setPrivacyOpen(true))}><ShieldCheck aria-hidden="true" />Privacy Policy</button>
         <button type="button" disabled={auth.loading} onClick={() => choose(auth.user ? auth.signOut : onSignIn)}>

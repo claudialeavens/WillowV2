@@ -4,6 +4,7 @@ import { archiveRecommendations, classifyPetal, PETAL_NAMES } from './petalRecom
 const VERSION = 1;
 const clean = text => String(text ?? '').replace(/\s+/g, ' ').trim();
 const keyFor = text => clean(text).toLowerCase().replace(/^(?:i will|i’ll|you could|you can|try to)\s+/, '').replace(/[^\p{L}\p{N}]/gu, '');
+export const reviewedPetalActionId = (recordId, text) => `${recordId}:${keyFor(text)}`;
 const fingerprint = text => {
   let hash = 2166136261;
   for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619);
@@ -62,7 +63,7 @@ export async function reviewArchivePetals(records, userId, { signal, onProgress 
     for (const item of extracted) {
       // Revalidate cached evidence against current account-owned source text.
       if (!sources.some(source => source.role === item.role && clean(source.content).includes(item.text))) continue;
-      results.push({ ...item, id: `${record.id}:${keyFor(item.text)}`, sourceId: record.id, sourceTitle: record.title || 'Saved conversation', record });
+      results.push({ ...item, id: reviewedPetalActionId(record.id, item.text), sourceId: record.id, sourceTitle: record.title || 'Saved conversation', record });
     }
     onProgress(++reviewed, owned.length);
   }
