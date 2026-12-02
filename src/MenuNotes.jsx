@@ -20,7 +20,7 @@ const NoteCategories = ({ userId, onSelect }) => {
   return <div className="menu-note-categories">
     {PETAL_NAMES.map(petal => ({ petal, items: groups.find(group => group.petal === petal)?.items ?? [] })).map(({ petal, items }) => <details className={`menu-note-category${items.length ? ' has-notes' : ''}`} key={petal}>
       <summary>{petal}<ChevronRight aria-hidden="true" /></summary>
-      {items.map(item => <button type="button" key={item.id} title={`${item.text}\n${item.note}`} onClick={() => onSelect(item)}>{item.preview}</button>)}
+      {items.map(item => <button type="button" key={item.id} title={`${item.text}\n${item.note}`} onClick={() => onSelect(item)}><span className="menu-note-title">{item.preview}</span></button>)}
       <button type="button" className="menu-create-note" disabled={loading} onClick={() => onSelect({ id: `note:${crypto.randomUUID()}`, text: 'Personal note', petal })}>+ Add note</button>
     </details>)}
     {!groups.length && <p role="status">{loading ? 'Loading your notes…' : 'No notes yet. Add a note to a petal action to find it here.'}</p>}

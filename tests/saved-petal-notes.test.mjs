@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { groupPetalNotes } from '../src/savedPetalNotes.js';
 import { reviewedPetalActionId } from '../src/archivePetalReview.js';
 
-test('notes are grouped by category, including hidden actions, with one-to-four-word previews', () => {
+test('notes are grouped by category, including hidden actions, with complete note titles', () => {
   const preferences = {
     dismissed: ['meaning'],
     custom: [{ id: 'meaning', text: 'Envision future paths', petal: 'Meaning & purpose' }, { id: 'joy', text: 'Find time for music', petal: 'Joy & enjoyment' }],
@@ -12,8 +12,7 @@ test('notes are grouped by category, including hidden actions, with one-to-four-
   const groups = groupPetalNotes(preferences, [], {}, null);
   assert.deepEqual(groups.map(group => group.petal), ['Joy & enjoyment', 'Meaning & purpose']);
   assert.equal(groups[0].items[0].preview, 'Music');
-  assert.match(groups[1].items[0].preview, /\.\.\.$/);
-  assert.ok(groups.every(group => group.items.every(item => item.preview.split(/\s+/).length <= 4)));
+  assert.equal(groups[1].items[0].preview, preferences.notes.meaning);
   assert.equal(groups[1].items[0].id, 'meaning');
 });
 
@@ -32,4 +31,11 @@ test('legacy notes without cached actions remain available, without using anothe
   const groups = groupPetalNotes({ notes: { 'foreign:old': 'Quiet meditation' } }, records, {}, null);
   assert.equal(groups[0].petal, 'Peace of mind');
   assert.equal(groups[0].items[0].text, 'Saved note');
+});
+
+
+test('independent note titles stay complete and action notes use their first line', () => {
+  const groups = groupPetalNotes({ notes: { 'note:1': 'Body text', action: 'App to do 4 go live:\nFurther details' }, noteItems: { 'note:1': { id: 'note:1', text: 'A complete title longer than four words', petal: 'Meaning & purpose' }, action: { id: 'action', text: 'An action', petal: 'Meaning & purpose' } } }, [], {}, null);
+  assert.equal(groups[0].items[0].preview, 'A complete title longer than four words');
+  assert.equal(groups[0].items[1].preview, 'App to do 4 go live:');
 });

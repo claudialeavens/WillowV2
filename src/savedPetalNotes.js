@@ -1,7 +1,6 @@
 import { PETAL_NAMES, archiveRecommendations, classifyPetal } from './petalRecommendations.js';
 import { reviewedPetalActionId } from './archivePetalReview.js';
 import { applyPetalEdits, customPetalActions } from './customPetalActions.js';
-import { shortPetalActionTitle } from './shortPetalActionTitle.js';
 
 export function groupPetalNotes(preferences, records, reviewCache, userId) {
   const owned = records.filter(record => record.user_id === (userId ?? null));
@@ -21,7 +20,7 @@ export function groupPetalNotes(preferences, records, reviewCache, userId) {
     return {
       id, text: item?.text ?? record?.title ?? 'Saved note',
       petal: PETAL_NAMES.includes(item?.petal) ? item.petal : PETAL_NAMES.includes(selection) ? selection : classifyPetal(note),
-      note, preview: shortPetalActionTitle(note).replace(/\s+(?:and|or|with|to|for|of|in|on|at|how|&)(?=\.\.\.$|$)/i, ''),
+      note, preview: id.startsWith('note:') && item?.text?.trim() ? item.text.trim() : note.trim().split(/\r?\n/)[0],
     };
   });
   return PETAL_NAMES.map(petal => ({ petal, items: notes.filter(item => item.petal === petal) })).filter(group => group.items.length);
