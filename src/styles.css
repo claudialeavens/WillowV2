@@ -3289,3 +3289,4 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   .note-paper > div { padding: 1rem 1rem 3rem; }
   .note-workspace-context { padding-inline: .85rem; }
 }
+.menu-note-category.has-notes > summary { font-weight: 700; }
