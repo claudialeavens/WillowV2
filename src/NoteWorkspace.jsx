@@ -1,0 +1,86 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { EditorContent, useEditor, useEditorState } from '@tiptap/react';
+import StarterKit from '@tiptap/starter-kit';
+import TaskList from '@tiptap/extension-task-list';
+import TaskItem from '@tiptap/extension-task-item';
+import { Bold, Italic, Underline, Strikethrough, Heading1, Heading2, List, ListOrdered, ListChecks, Quote, Link, Undo2, Redo2, Maximize2, Minimize2, X } from 'lucide-react';
+import { noteDocument, noteLink, saveRichNote } from './richNotes';
+
+const extensions = [StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, defaultProtocol: 'https', isAllowedUri: value => !!noteLink(value), HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer' } } }), TaskList, TaskItem.configure({ nested: true })];
+
+export default function NoteWorkspace({ item, preferences, onSave, onClose, status }) {
+  const dialog = useRef(null);
+  const [fullPage, setFullPage] = useState(true);
+  const [dirty, setDirty] = useState(false);
+  const [title, setTitle] = useState(item.text);
+  const [linkDraft, setLinkDraft] = useState(null);
+  const [linkError, setLinkError] = useState('');
+  const initial = useRef(noteDocument(preferences?.notes?.[item.id], preferences?.noteDocuments?.[item.id]));
+  const pending = useRef(null);
+  const timer = useRef(null);
+  const saveRef = useRef(onSave);
+  saveRef.current = onSave;
+  const itemRef = useRef(item);
+  itemRef.current = { ...item, text: title };
+  const persist = useCallback((updateState = true) => {
+    clearTimeout(timer.current);
+    const content = pending.current;
+    if (!content) return;
+    pending.current = null;
+    saveRef.current(current => saveRichNote(current, itemRef.current, content.document, content.text));
+    if (updateState) setDirty(false);
+  }, []);
+  const queueSave = useCallback(editor => {
+    pending.current = { document: editor.getJSON(), text: editor.getText({ blockSeparator: '\n' }) };
+    setDirty(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(persist, 700);
+  }, [persist]);
+  const editor = useEditor({
+    extensions, content: initial.current, shouldRerenderOnTransaction: false,
+    editorProps: { attributes: { role: 'textbox', 'aria-label': 'Your note', 'aria-multiline': 'true', class: 'note-page-content', spellcheck: 'true' }, handleKeyDown: (_view, event) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') { event.preventDefault(); persist(); return true; } return false; } },
+    onUpdate: ({ editor }) => queueSave(editor),
+  });
+  const tools = useEditorState({ editor, selector: ({ editor }) => editor ? {
+    bold: editor.isActive('bold'), italic: editor.isActive('italic'), underline: editor.isActive('underline'), strike: editor.isActive('strike'),
+    h1: editor.isActive('heading', { level: 1 }), h2: editor.isActive('heading', { level: 2 }), bullet: editor.isActive('bulletList'), ordered: editor.isActive('orderedList'), task: editor.isActive('taskList'), quote: editor.isActive('blockquote'), link: editor.isActive('link'), undo: editor.can().undo(), redo: editor.can().redo(),
+  } : {} });
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => { dialog.current?.showModal(); editor?.commands.focus('start', { scrollIntoView: false }); });
+    const flush = () => persist(false);
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('beforeunload', flush);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('pagehide', flush); window.removeEventListener('beforeunload', flush); persist(false); };
+  }, [editor, persist]);
+  const close = () => { persist(); dialog.current?.close(); };
+  const button = (label, Icon, run, active, disabled = false) => <button type="button" key={label} aria-label={label} title={label} aria-pressed={active} disabled={!editor || disabled} onClick={run}><Icon aria-hidden="true" /></button>;
+  return createPortal(<dialog ref={dialog} className={`note-workspace${fullPage ? ' is-full-page' : ''}`} aria-labelledby="note-workspace-heading" onClose={event => { event.stopPropagation(); persist(); onClose(); }} onCancel={event => { event.stopPropagation(); persist(); }}>
+    <header className="note-workspace-header"><div><p>{item.petal}</p><h2 id="note-workspace-heading">My Notes</h2></div><div className="note-workspace-window-controls"><button type="button" aria-label={fullPage ? 'Reduce note window' : 'Expand note window'} title={fullPage ? 'Reduce window' : 'Expand window'} onClick={() => setFullPage(value => !value)}>{fullPage ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}</button><button type="button" aria-label="Close notes editor" onClick={close}><X aria-hidden="true" /></button></div></header>
+    {item.id.startsWith('note:') ? <input className="note-page-title" aria-label="Note title" value={title} maxLength={150} onChange={event => { setTitle(event.target.value); if (editor) queueSave(editor); }} /> : <p className="note-workspace-context">{item.text}</p>}
+    <div className="note-editor-toolbar" role="toolbar" aria-label="Note formatting">
+      {button('Bold', Bold, () => editor.chain().focus().toggleBold().run(), tools?.bold)}
+      {button('Italic', Italic, () => editor.chain().focus().toggleItalic().run(), tools?.italic)}
+      {button('Underline', Underline, () => editor.chain().focus().toggleUnderline().run(), tools?.underline)}
+      {button('Strikethrough', Strikethrough, () => editor.chain().focus().toggleStrike().run(), tools?.strike)}
+      {button('Heading 1', Heading1, () => editor.chain().focus().toggleHeading({ level: 1 }).run(), tools?.h1)}
+      {button('Heading 2', Heading2, () => editor.chain().focus().toggleHeading({ level: 2 }).run(), tools?.h2)}
+      {button('Bullet list', List, () => editor.chain().focus().toggleBulletList().run(), tools?.bullet)}
+      {button('Numbered list', ListOrdered, () => editor.chain().focus().toggleOrderedList().run(), tools?.ordered)}
+      {button('Checklist', ListChecks, () => editor.chain().focus().toggleTaskList().run(), tools?.task)}
+      {button('Quote', Quote, () => editor.chain().focus().toggleBlockquote().run(), tools?.quote)}
+      {button('Add or edit link', Link, () => { setLinkError(''); setLinkDraft(editor.getAttributes('link').href ?? ''); }, tools?.link)}
+      {button('Undo', Undo2, () => editor.chain().focus().undo().run(), undefined, !tools?.undo)}
+      {button('Redo', Redo2, () => editor.chain().focus().redo().run(), undefined, !tools?.redo)}
+    </div>
+    {linkDraft !== null && <form className="note-link-form" onSubmit={event => {
+      event.preventDefault();
+      if (!linkDraft.trim()) { editor.chain().focus().extendMarkRange('link').unsetLink().run(); setLinkDraft(null); return; }
+      const url = noteLink(linkDraft);
+      if (!url) { setLinkError('Enter a website or email link.'); return; }
+      editor.chain().focus().extendMarkRange('link').setLink({ href: url }).run(); setLinkDraft(null);
+    }}><label htmlFor="note-link-url">Link</label><input id="note-link-url" autoFocus value={linkDraft} onChange={event => setLinkDraft(event.target.value)} placeholder="https://…" /><button type="submit">Apply link</button><button type="button" onClick={() => setLinkDraft(null)}>Cancel</button>{linkError && <p role="alert">{linkError}</p>}<small>Leave empty to remove the link.</small></form>}
+    <div className="note-paper"><EditorContent editor={editor} /></div>
+    <footer className="note-workspace-footer"><span role="status">{dirty ? 'Saving…' : status || 'Saved'}</span><button type="button" onClick={close}>Save and close</button></footer>
+  </dialog>, document.body);
+}

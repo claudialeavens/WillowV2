@@ -4,6 +4,7 @@ import { ChevronRight, NotebookPen, X } from 'lucide-react';
 import { getArchive, getLocalArchive } from './conversationStore';
 import { useTrackingRecord } from './useTrackingRecord';
 import { groupPetalNotes } from './savedPetalNotes';
+import { PETAL_NAMES } from './petalRecommendations';
 import { PetalActionNote } from './PetalActionNote';
 
 const NoteCategories = ({ userId, onSelect }) => {
@@ -18,9 +19,10 @@ const NoteCategories = ({ userId, onSelect }) => {
   try { cache = JSON.parse(localStorage.getItem(`willow-petal-review-v1:${userId ?? 'guest'}`) ?? '{}'); } catch { /* Notes still resolve from saved action metadata. */ }
   const groups = groupPetalNotes(preferences, records, cache, userId);
   return <div className="menu-note-categories">
-    {groups.map(({ petal, items }) => <details className="menu-note-category" key={petal}>
+    {PETAL_NAMES.map(petal => ({ petal, items: groups.find(group => group.petal === petal)?.items ?? [] })).map(({ petal, items }) => <details className="menu-note-category" key={petal}>
       <summary>{petal}<ChevronRight aria-hidden="true" /></summary>
       {items.map(item => <button type="button" key={item.id} title={`${item.text}\n${item.note}`} onClick={() => onSelect(item)}>{item.preview}</button>)}
+      <button type="button" className="menu-create-note" disabled={loading} onClick={() => onSelect({ id: `note:${crypto.randomUUID()}`, text: 'Personal note', petal })}>+ Add note</button>
     </details>)}
     {!groups.length && <p role="status">{loading ? 'Loading your notes…' : 'No notes yet. Add a note to a petal action to find it here.'}</p>}
   </div>;

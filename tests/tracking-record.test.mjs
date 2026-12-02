@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import { randomUUID } from 'node:crypto';
 import { mergeWellbeingReminders } from '../src/wellbeingReminder.js';
 import { isFavouritePractice } from '../src/savedPracticeData.js';
+import { isNoteDocument } from '../src/richNotes.js';
 
 const source = (await readFile(new URL('../src/useTrackingRecord.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\n/gm, '').replaceAll('export const ', 'const ')
@@ -23,6 +24,7 @@ function device(account, entries = {}) {
     crypto: { randomUUID },
     mergeWellbeingReminders,
     isFavouritePractice,
+    isNoteDocument,
     localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     window: { addEventListener: (event, fn) => listeners.set(event, fn), removeEventListener: (event) => listeners.delete(event) },
     useRef: (initial) => { const i = cursor++; return slots[i] ??= { current: initial }; },
@@ -354,4 +356,18 @@ test('favourite practice links, embeds, and device-file references restore throu
   second.render(kind, user.id, []); await settle();
   assert.deepEqual(JSON.parse(JSON.stringify(second.render(kind, user.id, []).value)), saved);
   assert.equal(user.writes, 1);
+});
+
+test('formatted note documents and independent note categories survive account sync', async () => {
+  const user = account();
+  const first = device(user);
+  const kind = 'petalRecommendations';
+  first.render(kind, user.id, { dismissed: [] }); await settle();
+  const document = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'A joyful moment', marks: [{ type: 'bold' }] }] }] };
+  first.render(kind, user.id, { dismissed: [] }).update({ dismissed: [], notes: { 'note:1': 'A joyful moment' }, noteDocuments: { 'note:1': document }, noteItems: { 'note:1': { id: 'note:1', text: 'My journal', petal: 'Joy & enjoyment' } } }); await settle();
+  const second = device(user);
+  second.render(kind, user.id, { dismissed: [] }); await settle();
+  const restored = second.render(kind, user.id, { dismissed: [] }).value;
+  assert.deepEqual(JSON.parse(JSON.stringify(restored.noteDocuments['note:1'])), document);
+  assert.equal(restored.noteItems['note:1'].petal, 'Joy & enjoyment');
 });

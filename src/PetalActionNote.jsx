@@ -1,33 +1,13 @@
-import React, { useId, useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
+
+const NoteWorkspace = lazy(() => import('./NoteWorkspace'));
 
 export const PetalActionNote = ({ item, preferences, onSave, disabled, status, initialOpen = false }) => {
   const note = preferences?.notes?.[item.id] ?? '';
-  const [draft, setDraft] = useState(initialOpen && !note ? '' : null);
-  const [expanded, setExpanded] = useState(initialOpen);
-  const fieldId = useId();
-  const noteId = useId();
+  const [open, setOpen] = useState(initialOpen);
   return <div className="petal-action-note">
-    {draft === null ? <>
-      {note ? <>
-        <button type="button" className="petal-note-link" aria-expanded={expanded} aria-controls={noteId} onClick={() => { setExpanded(current => !current); }}>My notes</button>
-        <div id={noteId} hidden={!expanded}>
-          <p className="petal-saved-note">{note}</p>
-          <button type="button" className="petal-note-link" disabled={disabled} onClick={() => setDraft(note)}>Edit note</button>
-        </div>
-      </> : <button type="button" className="petal-note-link" disabled={disabled} aria-label={`Add note: ${item.text}`} onClick={() => setDraft('')}>Add note</button>}
-    </> : <form onSubmit={event => {
-      event.preventDefault();
-      if (disabled) return;
-      onSave(current => ({ ...current, notes: { ...(current?.notes ?? {}), [item.id]: draft.trim() }, noteItems: { ...(current?.noteItems ?? {}), [item.id]: { id: item.id, text: item.text, petal: item.petal } } }));
-      setDraft(null);
-      setExpanded(false);
-     
-    }}>
-      <label htmlFor={fieldId}>Your note</label>
-      <textarea id={fieldId} value={draft} onChange={event => setDraft(event.target.value)} maxLength={2000} autoFocus />
-      <div className="petal-note-controls"><button type="submit" disabled={disabled}>Save note</button><button type="button" onClick={() => { setDraft(null); }}>Cancel</button></div>
-      {note && <small>Clear the text and save to remove this note.</small>}
-    </form>}
+    <button type="button" className="petal-note-link" disabled={disabled} aria-haspopup="dialog" aria-label={note ? undefined : `Add note: ${item.text}`} onClick={() => setOpen(true)}>{note ? 'My notes' : 'Add note'}</button>
+    {open && !disabled && <Suspense fallback={<p role="status">Opening your notes…</p>}><NoteWorkspace item={item} preferences={preferences} onSave={onSave} status={status} onClose={() => setOpen(false)} /></Suspense>}
     {status && <small role="status">{status}</small>}
   </div>;
 };
