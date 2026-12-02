@@ -8,6 +8,11 @@ export function fitNoteWindow(rect, viewportWidth, viewportHeight) {
   return { width, height, left: clamp(rect.left, 8, viewportWidth - width - 8), top: clamp(rect.top, 8, viewportHeight - height - 8) };
 }
 
+export function moveNoteWindow(rect, deltaX, deltaY, viewportWidth, viewportHeight) {
+  const fitted = fitNoteWindow(rect, viewportWidth, viewportHeight);
+  return { ...fitted, left: clamp(fitted.left + deltaX, 8, viewportWidth - fitted.width - 8), top: clamp(fitted.top + deltaY, 8, viewportHeight - fitted.height - 8) };
+}
+
 export function resizeNoteWindow(rect, corner, deltaX, deltaY, viewportWidth, viewportHeight) {
   const { minWidth, minHeight } = limits(viewportWidth, viewportHeight);
   let { left, top } = rect;
