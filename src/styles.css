@@ -3260,8 +3260,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .note-editor-toolbar button { width: 2.25rem; height: 2.25rem; padding: .4rem; border-color: transparent; background: transparent; }
 .note-editor-toolbar button[aria-pressed='true'] { background: #dce6ca; border-color: #9eaf8c; }
 .note-paper { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; background: #fffef9; }
-.note-paper > div { box-sizing: border-box; width: 100%; min-height: 100%; margin: 0; padding: 1.25rem 1.5rem 2rem; }
-.note-paper .note-page-content { min-height: 100%; }
+.note-paper > div { display: flex; flex-direction: column; box-sizing: border-box; width: 100%; min-height: 100%; margin: 0; padding: 1.25rem 1.5rem 2rem; }
+.note-paper .note-page-content { flex: 1; min-height: 45svh; }
 .note-page-content { min-height: 45svh; text-align: left; color: #304b36; font-size: 1.05rem; line-height: 1.7; overflow-wrap: anywhere; white-space: pre-wrap; }
 .note-page-content p { margin: .65rem 0; }
 .note-page-content h1, .note-page-content h2, .note-page-content h3 { margin: 1.25em 0 .5em; font-family: 'Cormorant Garamond', Georgia, serif; line-height: 1.2; }
