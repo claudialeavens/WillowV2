@@ -3291,3 +3291,9 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   .note-workspace-context { padding-inline: .85rem; }
 }
 .menu-note-category.has-notes > summary { font-weight: 700; }
+
+.note-resize-corner { position: absolute; z-index: 5; width: 22px; height: 22px; touch-action: none; user-select: none; }
+.note-resize-nw { top: 0; left: 0; cursor: nwse-resize; }
+.note-resize-ne { top: 0; right: 0; cursor: nesw-resize; }
+.note-resize-sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.note-resize-se { bottom: 0; right: 0; cursor: nwse-resize; }

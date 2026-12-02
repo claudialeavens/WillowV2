@@ -6,12 +6,38 @@ import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import { Bold, Italic, Underline, Strikethrough, Heading1, Heading2, List, ListOrdered, ListChecks, Quote, Link, Undo2, Redo2, Maximize2, Minimize2, X } from 'lucide-react';
 import { noteDocument, noteLink, saveRichNote } from './richNotes';
+import { fitNoteWindow, resizeNoteWindow } from './noteWindowSize';
 
 const extensions = [StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, defaultProtocol: 'https', isAllowedUri: value => !!noteLink(value), HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer' } } }), TaskList, TaskItem.configure({ nested: true })];
 
 export default function NoteWorkspace({ item, preferences, onSave, onClose, status }) {
   const dialog = useRef(null);
   const [fullPage, setFullPage] = useState(true);
+  const [windowRect, setWindowRect] = useState(null);
+  const resizing = useRef(null);
+  useEffect(() => {
+    const fit = () => setWindowRect(rect => rect ? fitNoteWindow(rect, window.innerWidth, window.innerHeight) : null);
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  const startResize = (event, corner) => {
+    if (event.button !== 0) return;
+    event.preventDefault(); event.stopPropagation();
+    const rect = dialog.current.getBoundingClientRect();
+    resizing.current = { corner, x: event.clientX, y: event.clientY, rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height } };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const resize = event => {
+    const drag = resizing.current;
+    if (!drag) return;
+    event.preventDefault();
+    setFullPage(false);
+    setWindowRect(resizeNoteWindow(drag.rect, drag.corner, event.clientX - drag.x, event.clientY - drag.y, window.innerWidth, window.innerHeight));
+  };
+  const endResize = event => {
+    resizing.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  };
   const [dirty, setDirty] = useState(false);
   const [title, setTitle] = useState(item.text);
   const [linkDraft, setLinkDraft] = useState(null);
@@ -55,8 +81,9 @@ export default function NoteWorkspace({ item, preferences, onSave, onClose, stat
   }, [editor, persist]);
   const close = () => { persist(); dialog.current?.close(); };
   const button = (label, Icon, run, active, disabled = false) => <button type="button" key={label} aria-label={label} title={label} aria-pressed={active} disabled={!editor || disabled} onClick={run}><Icon aria-hidden="true" /></button>;
-  return createPortal(<dialog ref={dialog} className={`note-workspace${fullPage ? ' is-full-page' : ''}`} aria-labelledby="note-workspace-heading" onClose={event => { event.stopPropagation(); persist(); onClose(); }} onCancel={event => { event.stopPropagation(); persist(); }}>
-    <header className="note-workspace-header"><div><p>{item.petal}</p><h2 id="note-workspace-heading">My Notes</h2></div><div className="note-workspace-window-controls"><button type="button" aria-label={fullPage ? 'Reduce note window' : 'Expand note window'} title={fullPage ? 'Reduce window' : 'Expand window'} onClick={() => setFullPage(value => !value)}>{fullPage ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}</button><button type="button" aria-label="Close notes editor" onClick={close}><X aria-hidden="true" /></button></div></header>
+  return createPortal(<dialog ref={dialog} className={`note-workspace${fullPage ? ' is-full-page' : ''}`} style={windowRect ? { ...windowRect, right: 'auto', bottom: 'auto', margin: 0 } : undefined} aria-labelledby="note-workspace-heading" onClose={event => { event.stopPropagation(); persist(); onClose(); }} onCancel={event => { event.stopPropagation(); persist(); }}>
+    {['nw', 'ne', 'sw', 'se'].map(corner => <span key={corner} className={`note-resize-corner note-resize-${corner}`} aria-hidden="true" title="Drag to resize notes window" onPointerDown={event => startResize(event, corner)} onPointerMove={resize} onPointerUp={endResize} onPointerCancel={endResize} onLostPointerCapture={() => { resizing.current = null; }} />)}
+    <header className="note-workspace-header"><div><p>{item.petal}</p><h2 id="note-workspace-heading">My Notes</h2></div><div className="note-workspace-window-controls"><button type="button" aria-label={fullPage ? 'Reduce note window' : 'Expand note window'} title={fullPage ? 'Reduce window' : 'Expand window'} onClick={() => { setWindowRect(null); setFullPage(value => !value); }}>{fullPage ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}</button><button type="button" aria-label="Close notes editor" onClick={close}><X aria-hidden="true" /></button></div></header>
     {item.id.startsWith('note:') ? <input className="note-page-title" aria-label="Note title" value={title} maxLength={150} onChange={event => { setTitle(event.target.value); if (editor) queueSave(editor); }} /> : <p className="note-workspace-context">{item.text}</p>}
     <div className="note-editor-toolbar" role="toolbar" aria-label="Note formatting">
       {button('Bold', Bold, () => editor.chain().focus().toggleBold().run(), tools?.bold)}
