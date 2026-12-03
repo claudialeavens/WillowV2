@@ -1,7 +1,8 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { flowerVinePath } from './flowerVinePath';
+import { directPetalVine } from './radialPinnedLayout';
 
-export const PersonalFlowerConnections = ({ layoutKey, explorationPetal }) => {
+export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, direct = false }) => {
   const artwork = useRef(null);
   const [branches, setBranches] = useState([]);
   useLayoutEffect(() => {
@@ -18,15 +19,17 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal }) => {
       const next = [...labels].flatMap((label, index) => {
         const panel = explorationPetal === label.closest('button')?.dataset.petal
           ? garden.querySelector('.petal-exploration-panel') : null;
+        const vine = direct && !panel ? directPetalVine : flowerVinePath;
         const blooms = panel ? [panel] : [...garden.querySelectorAll(`.petal-recommendations-${index} .personal-petal-flower, .secondary-pinned-flower[data-petal-index="${index}"]`)];
         return blooms.flatMap(bloom => {
           const pinId = bloom.dataset.pinId;
           const target = relative(bloom.getBoundingClientRect());
+          if (direct) target.reservedSize = bloom.closest('.radial-secondary-pin, .radial-primary-pin')?.getBoundingClientRect().width ?? target.width;
           if (!panel) {
             const screen = bloom.getBoundingClientRect();
             const cx = screen.left + screen.width / 2;
             const cy = screen.top + screen.height / 2;
-            const approach = flowerVinePath(relative(main), index, target, workPanel && relative(workPanel)).exit;
+            const approach = vine(relative(main), index, target, workPanel && relative(workPanel)).exit;
             const direction = Math.atan2(approach.y + bounds.top - cy, approach.x + bounds.left - cx);
             const shapes = [...bloom.querySelectorAll('.personal-flower-petal, svg > path, svg > circle')].map(shape => ({ shape, inverse: shape.getScreenCTM()?.inverse() })).filter(item => item.inverse);
             if (shapes.length) {
@@ -40,7 +43,7 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal }) => {
               target.edge = { x: cx + Math.cos(direction) * inside - bounds.left, y: cy + Math.sin(direction) * inside - bounds.top };
             }
           }
-          return [{ pinId, small: !!pinId, ...flowerVinePath(relative(main), index,
+          return [{ pinId, small: !!pinId, ...vine(relative(main), index,
             { ...target, isPanel: !!panel },
             workPanel && relative(workPanel)) }];
         });
@@ -50,12 +53,13 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal }) => {
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
     const observer = new ResizeObserver(schedule);
     observer.observe(garden);
-    garden.querySelectorAll('.my-petals-flower, .personal-flower-section, .petal-exploration-panel, .secondary-pin-cluster').forEach(node => observer.observe(node));
+    garden.querySelectorAll('.my-petals-flower, .personal-flower-section, .petal-exploration-panel, .secondary-pin-cluster, .radial-secondary-pin').forEach(node => observer.observe(node));
     window.addEventListener('resize', schedule);
     garden.addEventListener('willow-pin-layout', schedule);
+    garden.addEventListener('scroll', schedule, true);
     schedule();
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); garden.removeEventListener('willow-pin-layout', schedule); };
-  }, [layoutKey, explorationPetal]);
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); garden.removeEventListener('willow-pin-layout', schedule); garden.removeEventListener('scroll', schedule, true); };
+  }, [layoutKey, explorationPetal, direct]);
   return <svg ref={artwork} className="personal-flower-connections" aria-hidden="true">
     {branches.map((branch, index) => <g key={index} data-pin-id={branch.pinId}>
       <path d={branch.path} fill="none" stroke="#849362" strokeWidth={branch.small ? 1.5 : 2.5} strokeLinecap="round" />

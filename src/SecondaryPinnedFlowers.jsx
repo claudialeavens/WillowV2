@@ -4,7 +4,7 @@ import { PETAL_NAMES } from './petalRecommendations';
 import { layoutSecondaryPins } from './secondaryPinLayout';
 
 const pigments = ['#e9c99c', '#b9c78c', '#edce7e', '#cbb4d3', '#e9b898', '#a5cfdc'];
-const SmallPin = ({ item, onSelect, disabled }) => {
+export const SmallPin = ({ item, onSelect, disabled }) => {
   const gradient = useId().replace(/:/g, '');
   return <button type="button" className="secondary-pinned-flower" data-petal-index={PETAL_NAMES.indexOf(item.petal)} data-pin-id={item.id} aria-label={`Make primary pin: ${item.text}`} disabled={disabled} onClick={() => onSelect(item)}>
     <svg viewBox="0 0 500 500" aria-hidden="true"><defs><radialGradient id={gradient} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset=".4" stopColor={pigments[PETAL_NAMES.indexOf(item.petal)] ?? '#e9b898'} /><stop offset="1" stopColor={pigments[PETAL_NAMES.indexOf(item.petal)] ?? '#e9b898'} /></radialGradient></defs>

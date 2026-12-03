@@ -742,12 +742,12 @@ const GroundingPage = ({ onHome, onSelect, auth, onSignIn }) => (
 );
 
 const MATTERS_PETALS = [
-  { choice: 'Feeling connected', Icon: Users },
-  { choice: 'Energy & vitality', Icon: Sprout },
-  { choice: 'Joy & enjoyment', Icon: Sun },
-  { choice: 'Peace of mind', Icon: Leaf },
-  { choice: 'Meaning & purpose', Icon: Heart },
-  { choice: 'Managing everyday life', Icon: ListChecks },
+  { choice: 'Feeling connected', Icon: Users, highlightTint: '#fae1b9', highlightColor: '#eab57a' },
+  { choice: 'Energy & vitality', Icon: Sprout, highlightTint: '#e0efbc', highlightColor: '#9fbd59' },
+  { choice: 'Joy & enjoyment', Icon: Sun, highlightTint: '#fff0ad', highlightColor: '#ecc24f' },
+  { choice: 'Peace of mind', Icon: Leaf, highlightTint: '#ecdcf5', highlightColor: '#b48bc7' },
+  { choice: 'Meaning & purpose', Icon: Heart, highlightTint: '#ffe1cd', highlightColor: '#e8a57e' },
+  { choice: 'Managing everyday life', Icon: ListChecks, highlightTint: '#d6eff8', highlightColor: '#78bdd5' },
 ];
 
 const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
@@ -798,7 +798,7 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
         <svg className="matters-petals" viewBox="0 0 500 500" aria-hidden="true">
           <defs>{['#e9c99c', '#b9c78c', '#edce7e', '#cbb4d3', '#e9b898', '#a5cfdc'].map((color, index) => <React.Fragment key={color}>
             <radialGradient id={`${flowerId}-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset="1" stopColor={color} /></radialGradient>
-            <radialGradient id={`${flowerId}-bright-${index}`} cx="50%" cy="40%" r="70%"><stop offset="0" stopColor="#fffef0" /><stop offset=".6" stopColor="#fff0c3" /><stop offset="1" stopColor={color} /></radialGradient>
+            <radialGradient id={`${flowerId}-bright-${index}`} cx="50%" cy="40%" r="70%"><stop offset="0" stopColor="#fffef8" /><stop offset=".38" stopColor={MATTERS_PETALS[index].highlightTint} /><stop offset="1" stopColor={MATTERS_PETALS[index].highlightColor} /></radialGradient>
           </React.Fragment>)}</defs>
           {MATTERS_PETALS.map(({ choice }, index) => <path key={choice} className={`matters-petal matters-petal-${index}${highlightedPetal === choice ? ' is-pinned-origin' : ''}`} style={{ fill: `url(#${flowerId}-${highlightedPetal === choice ? 'bright-' : ''}${index})` }} transform={`rotate(${index * 60} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
         </svg>
