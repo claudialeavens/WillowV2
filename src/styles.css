@@ -3421,3 +3421,5 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .petal-return-blurb .tagline::before,.petal-return-blurb .tagline::after { display:none; }
 @media(max-width:1200px) { .petal-return-blurb { top:13.5rem; right:1rem; } }
 @media(max-width:900px) { .petal-return-blurb { position:relative; top:auto; right:auto; align-self:flex-end; width:min(20rem,100%); margin:.75rem 0 1rem; } }
+
+@media(min-width:1201px) { .petal-return-blurb { left:var(--return-blurb-left,auto); right:auto; } }

@@ -24,6 +24,25 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
   const [selected, setSelected] = useState(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [expandedPetals, setExpandedPetals] = useState({});
+  const returnBlurb = useRef(null);
+  useLayoutEffect(() => {
+    const blurb = returnBlurb.current;
+    const page = blurb?.closest('.matters-page');
+    const heading = page?.querySelector('#matters-heading');
+    if (!blurb || !heading) return;
+    let active = true;
+    const measure = () => {
+      if (!active) return;
+      const bounds = page.getBoundingClientRect();
+      const titleRight = heading.getBoundingClientRect().right - bounds.left;
+      const previousLeft = bounds.width - 24 - blurb.getBoundingClientRect().width;
+      blurb.style.setProperty('--return-blurb-left', `${titleRight + Math.max(0, previousLeft - titleRight) * .2}px`);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(heading); observer.observe(page); observer.observe(blurb);
+    document.fonts.ready.then(measure); measure();
+    return () => { active = false; observer.disconnect(); };
+  }, [pinnedOnly]);
   const garden = useRef(null);
   const resizedPetal = useRef(null);
   const resizeFlower = (petal, expanded) => {
@@ -75,7 +94,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
   const hideSurroundingFlowers = !!exploration && !(pinnedOnly && pinnedIds.includes(exploringActionId));
   return <>
     <div className="petal-stage-spacer" />
-    {!pinnedOnly && <aside className="petal-return-blurb" aria-label="Your petals">
+    {!pinnedOnly && <aside ref={returnBlurb} className="petal-return-blurb" aria-label="Your petals">
       <svg viewBox="0 0 320 160" preserveAspectRatio="none" aria-hidden="true">
         <ellipse cx="160" cy="80" rx="157" ry="76" fill="none" stroke="#849362" strokeWidth="1.5" />
         <path d="M20 118Q45 153 93 150M228 150Q274 146 302 109" fill="none" stroke="#849362" strokeWidth="2" />
