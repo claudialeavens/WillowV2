@@ -7,8 +7,8 @@ export function layoutSecondaryPins(main, bounds, clusters, obstacles) {
   const positions = {};
   for (const cluster of clusters) {
     const angle = (cluster.index * 60 - 90) * Math.PI / 180;
-    const radius = main.width * .46 + Math.max(cluster.width, cluster.height) / 2 + 24;
-    const minimumRadius = main.width * .43 + Math.max(cluster.width, cluster.height) / 2 + 8;
+    const minimumRadius = main.width * .456 + Math.hypot(cluster.width, cluster.height) / 2 + 24;
+    const radius = minimumRadius + 16;
     let best;
     const consider = (left, top, score) => {
       const rect = { left: clamp(left, 4, bounds.width - cluster.width - 4), top: clamp(top, 4, bounds.height - cluster.height - 4), width: cluster.width, height: cluster.height };
@@ -24,7 +24,7 @@ export function layoutSecondaryPins(main, bounds, clusters, obstacles) {
     if (!best) for (let top = 4; top <= bounds.height - cluster.height; top += 24) for (let left = 4; left <= bounds.width - cluster.width; left += 24) {
       consider(left, top, Math.hypot(left + cluster.width / 2 - center.x - Math.cos(angle) * radius, top + cluster.height / 2 - center.y - Math.sin(angle) * radius));
     }
-    const rect = best?.rect ?? { left: clamp(center.x + Math.cos(angle) * radius - cluster.width / 2, 4, bounds.width - cluster.width - 4), top: clamp(center.y + Math.sin(angle) * radius - cluster.height / 2, 4, bounds.height - cluster.height - 4), width: cluster.width, height: cluster.height };
+    const rect = best?.rect ?? { left: clamp(center.x + Math.cos(angle) * radius - cluster.width / 2, 4, bounds.width - cluster.width - 4), top: Math.max(bounds.height + 24, center.y + minimumRadius - cluster.height / 2, ...occupied.map(rect => rect.top + rect.height + 24)), width: cluster.width, height: cluster.height };
     positions[cluster.index] = { left: rect.left, top: rect.top };
     occupied.push(rect);
   }

@@ -24,6 +24,12 @@ export const SecondaryPinnedFlowers = ({ items, onSelect, disabled, layoutKey, a
     if (!garden) return;
     let frame;
     const measure = () => {
+      if (getComputedStyle(layer.current).position !== 'absolute') {
+        garden.style.removeProperty('--secondary-pin-height');
+        const next = Object.fromEntries([...layer.current.querySelectorAll('.secondary-pin-cluster')].map(node => [node.dataset.petalIndex, { left: 0, top: 0 }]));
+        setPositions(current => JSON.stringify(current) === JSON.stringify(next) ? current : next);
+        return;
+      }
       const bounds = garden.getBoundingClientRect();
       const main = garden.querySelector('.my-petals-flower .matters-wheel')?.getBoundingClientRect();
       if (!main) return;
@@ -31,14 +37,17 @@ export const SecondaryPinnedFlowers = ({ items, onSelect, disabled, layoutKey, a
       const clusters = [...layer.current.querySelectorAll('.secondary-pin-cluster')].map(node => ({ ...relative(node.getBoundingClientRect()), index: Number(node.dataset.petalIndex) }));
       const obstacles = [...garden.querySelectorAll('.pinned-flower-section, .petal-exploration-panel')].map(node => relative(node.getBoundingClientRect()));
       const next = layoutSecondaryPins(relative(main), bounds, clusters, obstacles);
+      const neededHeight = Math.max(bounds.height, ...clusters.map(cluster => next[cluster.index].top + cluster.height + 24));
+      if (neededHeight > bounds.height + 1) garden.style.setProperty('--secondary-pin-height', `${neededHeight}px`);
       setPositions(current => JSON.stringify(current) === JSON.stringify(next) ? current : next);
     };
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
     const observer = new ResizeObserver(schedule);
     [garden, ...garden.querySelectorAll('.my-petals-flower, .pinned-flower-section, .petal-exploration-panel, .secondary-pin-cluster')].forEach(node => observer.observe(node));
     window.addEventListener('resize', schedule);
+    garden.addEventListener('willow-pin-layout', schedule);
     schedule();
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); };
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); garden.removeEventListener('willow-pin-layout', schedule); garden.style.removeProperty('--secondary-pin-height'); };
   }, [itemsKey, layoutKey, anchors]);
   useLayoutEffect(() => { layer.current?.parentElement?.dispatchEvent(new Event('willow-pin-layout')); }, [positions]);
   return items.length ? <div ref={layer} className="secondary-pinned-flowers" role="group" aria-label="Other pinned actions — select a flower to make it primary">

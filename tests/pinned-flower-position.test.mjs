@@ -13,3 +13,16 @@ test('edge pins stay within the stage', () => {
  const result=pinnedFlowerPosition({x:60,y:60},358,{width:358,height:1400});
  assert.equal(result.left,0); assert.equal(result.top,0);
 });
+test('a promoted flower keeps a 24px gap from the main flower while staying nearby',()=>{
+ const main={left:500,top:0,width:736,height:736};
+ const center={x:545,y:200};
+ const result=pinnedFlowerPosition(center,416,{width:1792,height:904},[],main);
+ const distance=Math.hypot(result.left+208-868,result.top+208-368);
+ assert.ok(distance>=(736+416)*.456+24);
+ assert.ok(Math.hypot(result.left+208-center.x,result.top+208-center.y)<300);
+});
+test('on a narrow screen the pin uses another row instead of overlapping the main flower',()=>{
+ const main={left:0,top:0,width:358,height:358};
+ const result=pinnedFlowerPosition({x:179,y:200},358,{width:358,height:358},[],main);
+ assert.ok(result.top>=382);
+});

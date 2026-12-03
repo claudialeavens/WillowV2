@@ -15,3 +15,10 @@ test('secondary pins occupy clear space around their categories without overlapp
   assert.ok(positions[1].left > main.left + main.width / 2);
   assert.ok(positions[4].left < main.left + main.width / 2);
 });
+test('crowded layouts put remaining pins in extra rows rather than on top of other pins',()=>{
+ const main={left:0,top:0,width:358,height:358};
+ const clusters=[0,1,2,3,4,5].map(index=>({index,width:144,height:144}));
+ const positions=layoutSecondaryPins(main,{width:358,height:358},clusters,[]);
+ assert.equal(new Set(Object.values(positions).map(p=>`${p.left},${p.top}`)).size,6);
+ for(const p of Object.values(positions)) assert.ok(Math.hypot(p.left+72-179,p.top+72-179)>=358*.456+Math.hypot(144,144)/2+24);
+});

@@ -97,7 +97,9 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
       garden.current.querySelectorAll('.secondary-pinned-flower').forEach(node => remember(node.dataset.pinId, node));
       const panel = garden.current.querySelector('.petal-exploration-panel')?.getBoundingClientRect();
       const panelObstacle = panel ? { left: panel.left - bounds.left, top: panel.top - bounds.top, width: panel.width, height: panel.height } : null;
-      setPinAnchors({ centers, panelObstacle, smallSize: garden.current.querySelector('.secondary-pinned-flower')?.getBoundingClientRect().width ?? 144, height: bounds.height, rows: getComputedStyle(garden.current).gridTemplateRows, size: primary?.getBoundingClientRect().width ?? 416, width: bounds.width });
+      const main = garden.current.querySelector('.matters-wheel').getBoundingClientRect();
+      const mainObstacle = { left: main.left - bounds.left, top: main.top - bounds.top, width: main.width, height: main.height };
+      setPinAnchors({ centers, panelObstacle, mainObstacle, smallSize: garden.current.querySelector('.secondary-pinned-flower')?.getBoundingClientRect().width ?? 144, height: bounds.height, rows: getComputedStyle(garden.current).gridTemplateRows, size: primary?.getBoundingClientRect().width ?? 416, width: bounds.width });
     }
     setPrimaryPin(item.id);
     setExpandedPetals({});
@@ -107,12 +109,42 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
   useEffect(() => { onPinnedPetalChange?.(pinnedPetal); }, [pinnedPetal, onPinnedPetalChange]);
   const primaryAnchor = pinAnchors?.centers[primaryPinId];
   const primaryPosition = primaryAnchor ? pinnedFlowerPosition(primaryAnchor, pinAnchors.size, pinAnchors,
-    [...(pinAnchors.panelObstacle ? [pinAnchors.panelObstacle] : []), ...Object.entries(pinAnchors.centers).filter(([id]) => id !== primaryPinId && pinnedIds.includes(id)).map(([, center]) => ({ left: center.x - pinAnchors.smallSize / 2, top: center.y - pinAnchors.smallSize / 2, width: pinAnchors.smallSize, height: pinAnchors.smallSize }))]) : undefined;
+    [...(pinAnchors.panelObstacle ? [pinAnchors.panelObstacle] : []), ...Object.entries(pinAnchors.centers).filter(([id]) => id !== primaryPinId && pinnedIds.includes(id)).map(([, center]) => ({ left: center.x - pinAnchors.smallSize / 2, top: center.y - pinAnchors.smallSize / 2, width: pinAnchors.smallSize, height: pinAnchors.smallSize }))], pinAnchors.mainObstacle) : undefined;
+  useLayoutEffect(() => {
+    if (!pinnedOnly || primaryPosition) return;
+    const stage = garden.current;
+    if (!stage) return;
+    let frame;
+    const measure = () => {
+      const main = stage.querySelector('.my-petals-flower .matters-wheel')?.getBoundingClientRect();
+      const section = stage.querySelector('.pinned-flower-section:not(.is-expanded)');
+      const bloom = section?.querySelector('.personal-petal-flower')?.getBoundingClientRect();
+      if (!main || !bloom) return;
+      const bounds = stage.getBoundingClientRect();
+      const oldX = parseFloat(section.style.getPropertyValue('--pin-gap-x')) || 0;
+      const oldY = parseFloat(section.style.getPropertyValue('--pin-gap-y')) || 0;
+      const center = { x: bloom.left + bloom.width / 2 - bounds.left - oldX, y: bloom.top + bloom.height / 2 - bounds.top - oldY };
+      const mainRect = { left: main.left - bounds.left, top: main.top - bounds.top, width: main.width, height: main.height };
+      const distance = Math.hypot(center.x - mainRect.left - mainRect.width / 2, center.y - mainRect.top - mainRect.height / 2);
+      const position = distance < (main.width + bloom.width) * .456 + 24
+        ? pinnedFlowerPosition(center, bloom.width, bounds, [], mainRect) : { left: center.x - bloom.width / 2, top: center.y - bloom.height / 2 };
+      const dx = position.left + bloom.width / 2 - center.x;
+      const dy = position.top + bloom.height / 2 - center.y;
+      section.style.setProperty('--pin-gap-x', `${dx}px`);
+      section.style.setProperty('--pin-gap-y', `${dy}px`);
+      stage.dispatchEvent(new Event('willow-pin-layout'));
+    };
+    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
+    const observer = new ResizeObserver(schedule);
+    [stage, ...stage.querySelectorAll('.my-petals-flower, .pinned-flower-section')].forEach(node => observer.observe(node));
+    measure();
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); };
+  }, [pinnedOnly, primaryPinId, !!primaryPosition, !!exploration, JSON.stringify(expandedPetals)]);
   const hideSurroundingFlowers = !!exploration && !(pinnedOnly && pinnedIds.includes(exploringActionId));
   return <>
     <div className="petal-stage-spacer"><p className="tagline petal-return-message" hidden={pinnedOnly}><span>Return to what resonated with you from past conversations.</span></p></div>
 
-    <div ref={garden} style={pinAnchors ? { minHeight: pinAnchors.height, gridTemplateRows: pinAnchors.rows } : undefined} className={`${exploration ? 'is-exploring ' : ''}${pinnedOnly ? `my-petals-garden stable-petal-garden explore-pinned-garden${!!primaryPin ? ' has-pinned-extension' : ''}` : 'my-petals-garden stable-petal-garden personal-flower-garden'}`}>
+    <div ref={garden} style={pinAnchors ? { minHeight: `max(${Math.max(pinAnchors.height, (primaryPosition?.top ?? 0) + (primaryPosition?.width ?? 0) + 24)}px, var(--secondary-pin-height, 0px))`, gridTemplateRows: pinAnchors.rows } : undefined} className={`${exploration ? 'is-exploring ' : ''}${pinnedOnly ? `my-petals-garden stable-petal-garden explore-pinned-garden${!!primaryPin ? ' has-pinned-extension' : ''}` : 'my-petals-garden stable-petal-garden personal-flower-garden'}`}>
       <PersonalFlowerConnections explorationPetal={exploringPetal} layoutKey={`${exploringPetal ?? ''}:${hideSurroundingFlowers}:${pinnedOnly}:${primaryPinId}:${pinnedIds.join(',')}:${JSON.stringify(expandedPetals)}:${visible.map(item => item.petal).sort().join('|')}`} />
       <div className="my-petals-flower">{flower}</div>
       {exploration}
