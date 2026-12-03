@@ -10,15 +10,20 @@ import { radialPinnedLayout } from './radialPinnedLayout';
 const icons = [Users, Sprout, Sun, Leaf, Heart, ListChecks];
 export const PinnedPetalGarden = ({ items, primaryId, flower, exploration, exploringPetal, onSelect, onOpen, onNotes, onExplore, onExpand, disabled }) => {
   const viewport = useRef(null);
-  const [width, setWidth] = useState(960);
+  const [space, setSpace] = useState({ width:960, height:900 });
+  const width = space.width;
   const itemsKey = items.map(item => `${item.id}:${item.petal}`).join('|');
   useLayoutEffect(() => {
     const node = viewport.current;
-    const observer = new ResizeObserver(() => setWidth(node.clientWidth));
-    observer.observe(node); setWidth(node.clientWidth);
-    return () => observer.disconnect();
+    const measure = () => {
+      const next = { width:node.clientWidth, height:Math.max(240,window.innerHeight-node.getBoundingClientRect().top-window.scrollY-20) };
+      setSpace(current => current.width === next.width && Math.abs(current.height-next.height)<1 ? current : next);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(node); window.addEventListener('resize',measure); measure();
+    return () => { observer.disconnect(); window.removeEventListener('resize',measure); };
   }, []);
-  const layout = useMemo(() => radialPinnedLayout(items, width, window.innerWidth > 1000 ? (exploration ? 1280 : 0) : 960), [itemsKey, width, !!exploration]);
+  const layout = useMemo(() => radialPinnedLayout(items, width, window.innerWidth > 1000 ? 0 : 960, space.height), [itemsKey, width, space.height, !!exploration]);
   useLayoutEffect(() => {
     const node = viewport.current;
     const selected = exploration && layout.pins[primaryId];

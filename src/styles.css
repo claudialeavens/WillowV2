@@ -3403,3 +3403,5 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .radial-pinned-garden .pinned-flower-notes { font-size:min(1.15rem,4.4cqw); }
 .radial-pinned-garden .pinned-action-center { font-size:min(1.6rem,6.2cqw); padding:1cqw; gap:.5cqw; }
 .radial-pinned-garden .pinned-action-center > svg { width:5.6cqw; height:5.6cqw; }
+.radial-primary-pin,.radial-secondary-pin { pointer-events:none; }
+.radial-primary-pin button,.radial-secondary-pin button { pointer-events:auto; }
