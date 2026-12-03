@@ -798,7 +798,7 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
         <svg className="matters-petals" viewBox="0 0 500 500" aria-hidden="true">
           <defs>{['#e9c99c', '#b9c78c', '#edce7e', '#cbb4d3', '#e9b898', '#a5cfdc'].map((color, index) => <React.Fragment key={color}>
             <radialGradient id={`${flowerId}-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset="1" stopColor={color} /></radialGradient>
-            <radialGradient id={`${flowerId}-bright-${index}`} cx="50%" cy="40%" r="70%"><stop offset="0" stopColor="#fffef8" /><stop offset=".28" stopColor={MATTERS_PETALS[index].highlightTint} /><stop offset=".85" stopColor={MATTERS_PETALS[index].highlightColor} /></radialGradient>
+            <radialGradient id={`${flowerId}-bright-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffef8" /><stop offset=".32" stopColor={MATTERS_PETALS[index].highlightTint} /><stop offset=".95" stopColor={MATTERS_PETALS[index].highlightColor} /></radialGradient>
           </React.Fragment>)}</defs>
           {MATTERS_PETALS.map(({ choice }, index) => <path key={choice} className={`matters-petal matters-petal-${index}${highlightedPetal === choice ? ' is-pinned-origin' : ''}`} style={{ fill: `url(#${flowerId}-${highlightedPetal === choice ? 'bright-' : ''}${index})` }} transform={`rotate(${index * 60} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
         </svg>
