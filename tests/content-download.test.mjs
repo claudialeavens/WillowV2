@@ -26,3 +26,19 @@ test('empty summaries and legacy single pins remain downloadable', () => {
   const legacy = buildContentSummary({ preferences: { custom: [{ id: 'a', text: 'Rest', petal: 'Peace of mind' }] }, rotation: { paused: true, itemId: 'a' } });
   assert.match(summaryText(legacy), /Rest \[PRIMARY PIN\]/);
 });
+
+test('all notes are included once, including standalone, hidden, orphaned and rich-document-only notes, without truncation', () => {
+  const longText = 'A complete long note. '.repeat(3000) + 'FINAL SENTINEL';
+  const preferences = { dismissed: ['hidden'], custom: [{ id: 'hidden', text: 'Hidden action', petal: 'Joy & enjoyment' }],
+    notes: { hidden: 'Hidden action note', 'note:standalone': longText, orphan: 'Unlinked note' },
+    noteItems: { 'note:standalone': { id: 'note:standalone', text: 'Independent journal', petal: 'Peace of mind' } },
+    noteDocuments: { 'rich-only': { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Rich document without plain cache' }] }] } },
+  };
+  const summary = buildContentSummary({ preferences });
+  assert.equal(summary.notes.length, 4);
+  assert.equal(summary.notes.find(note => note.id === 'note:standalone').note, longText);
+  assert.equal(summary.notes.find(note => note.id === 'note:standalone').petal, 'Peace of mind');
+  assert.equal(summary.notes.find(note => note.id === 'hidden').text, 'Hidden action');
+  assert.equal(summaryText(summary).split('Hidden action note').length, 2);
+  assert.ok(JSON.stringify(summaryPdfDefinition(summary)).includes('FINAL SENTINEL'));
+});

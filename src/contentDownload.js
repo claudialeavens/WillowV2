@@ -1,3 +1,6 @@
+import { groupPetalNotes } from './savedPetalNotes.js';
+import { noteDocument } from './richNotes.js';
+import { documentText, notePdfBlocks, noteDocxParagraphs } from './noteExport.js';
 import { habitGoals } from './habitGoals.js';
 import { PETAL_NAMES, archiveRecommendations } from './petalRecommendations.js';
 import { reviewedPetalActionId } from './archivePetalReview.js';
@@ -14,14 +17,20 @@ export function buildContentSummary({ habit, reminders = [], preferences = {}, r
   const visible = applyPetalEdits(unique, preferences).filter(item => !(preferences.dismissed ?? []).includes(item.id));
   const pinned = pinnedPetalIds(rotation);
   const primary = primaryPetalPin(rotation);
+  const noteTexts = { ...(preferences.notes ?? {}) };
+  for (const [id, document] of Object.entries(preferences.noteDocuments ?? {})) {
+    if (!noteTexts[id]?.trim()) noteTexts[id] = documentText(noteDocument('', document));
+  }
+  const notes = groupPetalNotes({ ...preferences, notes: noteTexts }, owned, reviewCache, userId).flatMap(group => group.items.map(item => ({ ...item, document: noteDocument(item.note, preferences.noteDocuments?.[item.id]), pinned: pinned.includes(item.id), primary: primary === item.id })));
   const day = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
   return {
     date: now.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' }),
     filenameDate: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+    notes,
     focus: habit?.title ?? '', intention: habit?.intention ?? '', reflection: habit?.note ?? '',
     goals: habit ? habitGoals(habit).map(goal => ({ title: goal.title, completed: goal.days.includes(day) })) : [],
     reminders: reminders.map(({ title, message }) => ({ title, message })),
-    petals: PETAL_NAMES.map(petal => ({ petal, items: orderedPetalActions(visible, preferences, petal).map(item => ({ text: item.text, pinned: pinned.includes(item.id), primary: primary === item.id, completions: actionCompletionCount(preferences, item.id), note: preferences.notes?.[item.id] ?? '' })) })).filter(group => group.items.length),
+    petals: PETAL_NAMES.map(petal => ({ petal, items: orderedPetalActions(visible, preferences, petal).map(item => ({ text: item.text, pinned: pinned.includes(item.id), primary: primary === item.id, completions: actionCompletionCount(preferences, item.id) })) })).filter(group => group.items.length),
   };
 }
 
@@ -39,21 +48,14 @@ export function summaryText(summary) {
     for (const item of group.items) {
       lines.push(`- ${item.text}${item.primary ? ' [PRIMARY PIN]' : item.pinned ? ' [PINNED]' : ''}`);
       if (item.completions) lines.push(`  Completed ${item.completions} time${item.completions === 1 ? '' : 's'}`);
-      if (item.note) lines.push('  My notes:', item.note);
+
     }
   }
+  if (summary.notes?.length) {
+    lines.push('', 'MY NOTES');
+    for (const note of summary.notes) lines.push('', `${note.petal} — ${note.text}${note.primary ? ' [PRIMARY PIN]' : note.pinned ? ' [PINNED]' : ''}`, note.note);
+  }
   return lines.join('\n') + '\n';
-}
-
-export function downloadText(summary) {
-  const url = URL.createObjectURL(new Blob([summaryText(summary)], { type: 'text/plain;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `willow-content-${summary.filenameDate}.txt`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 export function summaryPdfDefinition(summary) {
@@ -81,8 +83,16 @@ export function summaryPdfDefinition(summary) {
         { text: item.text, bold: true, margin: [0, item.pinned ? 0 : 6, 0, 5] },
         ] },
         ...(item.completions ? [{ text: `Completed ${item.completions} time${item.completions === 1 ? '' : 's'}`, color: '#727964', margin: [0, 0, 0, 5] }] : []),
-        ...(item.note ? [{ text: 'My notes', italics: true, margin: [0, 3, 0, 4] }, paragraph(item.note)] : []),
+
       ]),
+    ]),
+    section('My Notes'),
+    ...(!summary.notes?.length ? [paragraph('No notes saved yet.')] : []),
+    ...(summary.notes ?? []).flatMap(note => [
+      { text: note.petal, style: 'category', margin: [0, 12, 0, 5], headlineLevel: 2 },
+      { text: note.text, bold: true, margin: [0, 0, 0, 8], headlineLevel: 3 },
+      ...(note.pinned ? [{ text: note.primary ? 'PRIMARY PIN' : 'PINNED', color: '#8b672d', fontSize: 9, bold: true, margin: [0, 0, 0, 8] }] : []),
+      ...notePdfBlocks(note.document),
     ]),
   ];
   return {
@@ -101,4 +111,29 @@ export async function downloadPdf(summary) {
   const [{ default: pdfMake }, { default: fonts }] = await Promise.all([import('pdfmake/build/pdfmake'), import('pdfmake/build/vfs_fonts')]);
   pdfMake.addVirtualFileSystem(fonts.pdfMake?.vfs ?? fonts);
   await new Promise(resolve => pdfMake.createPdf(summaryPdfDefinition(summary)).download(`willow-summary-${summary.filenameDate}.pdf`, resolve));
+}
+
+export async function downloadDocument(summary) {
+  const api = await import('docx');
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel } = api;
+  const children = summaryText({ ...summary, notes: [] }).trimEnd().split('\n').map((line, index) => new Paragraph({
+    children: [new TextRun(line)],
+    ...(index === 0 ? { heading: HeadingLevel.TITLE } : ['TODAY’S CHECK-IN', 'MY REMINDERS', 'MY PETALS'].includes(line) ? { heading: HeadingLevel.HEADING_1 } : {}),
+    spacing: { after: 120 },
+  }));
+  children.push(new Paragraph({ text: 'My Notes', heading: HeadingLevel.HEADING_1 }));
+  if (!summary.notes?.length) children.push(new Paragraph('No notes saved yet.'));
+  for (const note of summary.notes ?? []) {
+    children.push(new Paragraph({ text: note.petal, heading: HeadingLevel.HEADING_2 }), new Paragraph({ text: note.text, heading: HeadingLevel.HEADING_3 }));
+    if (note.pinned) children.push(new Paragraph({ children: [new TextRun({ text: note.primary ? 'PRIMARY PIN' : 'PINNED', bold: true, color: '8B672D' })] }));
+    children.push(...noteDocxParagraphs(note.document, api));
+  }
+  const wordDocument = new Document({ title: 'Willow — My content', creator: 'Willow', styles: { default: { document: { run: { font: 'Calibri', size: 22, color: '35513A' } } }, paragraphStyles: [{ id: 'NoteCode', name: 'Note code', run: { font: 'Courier New' }, paragraph: { shading: { fill: 'ECEEE5' } } }] }, sections: [{ children }] });
+  const blob = await Packer.toBlob(wordDocument);
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `willow-content-${summary.filenameDate}.docx`;
+  document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
