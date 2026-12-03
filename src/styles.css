@@ -3310,3 +3310,31 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .secondary-pinned-flower:hover { transform: scale(1.06); }
 .secondary-pinned-flower:focus-visible { outline: 2px solid #74845b; outline-offset: 2px; }
 .secondary-pinned-flower:disabled { opacity: .6; cursor: default; }
+
+/* Secondary pins grow beside their own petals, rather than beside the primary pin. */
+.secondary-pinned-flowers { --secondary-pin-size: clamp(7.5rem, 9vw, 9rem); position: absolute; inset: 0; z-index: 2; display: block; margin: 0; pointer-events: none; }
+.secondary-pin-cluster { position: absolute; display: flex; flex-wrap: wrap; gap: .5rem; width: max-content; max-width: calc(var(--secondary-pin-size) * 2 + .5rem); pointer-events: auto; }
+.secondary-pinned-flower { flex-basis: var(--secondary-pin-size); width: var(--secondary-pin-size); height: var(--secondary-pin-size); }
+.matters-page .stable-petal-garden:has(.secondary-pin-cluster) .personal-flower-connections { display: block; }
+
+.download-content-dialog { width:min(36rem,calc(100vw - 2rem)); max-height:calc(100dvh - 2rem); overflow:auto; box-sizing:border-box; padding:2.5rem; border:1px solid #d7dcc8; border-radius:2rem; background:#fffdf4; color:#35513a; box-shadow:0 1rem 5rem #213a352e; }
+.download-content-dialog::backdrop { background:#29423966; backdrop-filter:blur(5px); }
+.download-content-dialog h2 { margin:0 2rem 1rem 0; font-size:2rem; }
+.download-content-dialog p { line-height:1.6; }
+.download-content-close { position:absolute; right:1rem; top:1rem; display:grid; place-items:center; width:2.5rem; height:2.5rem; border:0; border-radius:50%; background:#edf0dd; color:inherit; cursor:pointer; }
+.download-content-options { display:grid; gap:1rem; margin-top:1.5rem; }
+.download-content-options button { display:flex; align-items:center; gap:1rem; padding:1.2rem; text-align:left; color:inherit; border:1px solid #cbd3b9; border-radius:1rem; background:#faf9ef; cursor:pointer; }
+.download-content-options button:disabled { opacity:.55; cursor:wait; }
+.download-content-options button:hover:not(:disabled) { background:#edf0dd; }
+.download-content-options svg { flex-shrink:0; }
+.download-content-options strong,.download-content-options small { display:block; }
+.download-content-options small { margin-top:.35rem; line-height:1.5; }
+@media(max-width:600px) { .download-content-dialog { padding:1.5rem; } }
+@media (max-width: 900px) {
+  .matters-page .explore-pinned-garden:has(.secondary-pin-cluster) { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto auto; }
+  .matters-page .explore-pinned-garden:has(.secondary-pin-cluster) > .my-petals-flower { grid-area:1 / 1; }
+  .matters-page .explore-pinned-garden:has(.secondary-pin-cluster) > .secondary-pinned-flowers { position:relative; inset:auto; grid-area:2 / 1; display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; padding-block:.5rem; }
+  .explore-pinned-garden .secondary-pin-cluster { position:relative; left:auto !important; top:auto !important; }
+  .matters-page .explore-pinned-garden:has(.secondary-pin-cluster) > .pinned-flower-section.personal-flower-section:not(.is-expanded) { grid-area:3 / 1; justify-self:center; transform:none; }
+  .matters-page .explore-pinned-garden:has(.secondary-pin-cluster) > .petal-exploration-panel { grid-area:4 / 1; }
+}

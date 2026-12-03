@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createPortal } from 'react-dom';
 import {
   ArrowLeft,
+  Download,
   Archive as ArchiveIcon,
   ArrowRight,
   Bell,
@@ -56,6 +57,8 @@ import { FavouritePractices } from './FavouritePractices';
 import { AccountPetalInspiration } from './AccountPetalInspiration';
 import { PetalPinProvider } from './PetalPin';
 import './styles.css';
+
+const DownloadContent = lazy(() => import('./DownloadContent').then(module => ({ default: module.DownloadContent })));
 
 const AuthModal = lazy(() =>
   import('./AuthModal').then((module) => ({ default: module.AuthModal })),
@@ -207,6 +210,7 @@ const MainMenu = ({ onHome, onArchive, auth, onSignIn }) => {
   const [selectedVoice, setVoice] = useVoicePreference();
   const menuRef = useRef(null);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const sampleAudioRef = useRef(null);
   const [sampleVoice, setSampleVoice] = useState(null);
@@ -308,6 +312,7 @@ const MainMenu = ({ onHome, onArchive, auth, onSignIn }) => {
         </details>
         <MenuNotes key={auth.user?.id ?? 'guest'} userId={auth.user?.id} onChoose={choose} />
         <button type="button" onClick={() => choose(onArchive)}><ArchiveIcon aria-hidden="true" />Archive</button>
+        <button type="button" onClick={() => choose(() => setDownloadOpen(true))}><Download aria-hidden="true" />Download content</button>
         <button type="button" onClick={() => choose(() => setPrivacyOpen(true))}><ShieldCheck aria-hidden="true" />Privacy Policy</button>
         <button type="button" disabled={auth.loading} onClick={() => choose(auth.user ? auth.signOut : onSignIn)}>
           {auth.user ? <LogOut aria-hidden="true" /> : <User aria-hidden="true" />}
@@ -315,6 +320,7 @@ const MainMenu = ({ onHome, onArchive, auth, onSignIn }) => {
         </button>
       </nav>
     </details>
+    {downloadOpen && <Suspense fallback={null}><DownloadContent key={auth.user?.id ?? 'guest'} userId={auth.user?.id} onClose={() => setDownloadOpen(false)} /></Suspense>}
     {aboutOpen && <div className="willow-about-overlay" onClick={() => setAboutOpen(false)}>
       <section className="willow-about-dialog" role="dialog" aria-modal="true" aria-labelledby="menu-about-heading" onClick={(e) => e.stopPropagation()}>
         <button className="willow-about-close" type="button" autoFocus aria-label="Close about Willow" onClick={() => setAboutOpen(false)}><X aria-hidden="true" /></button>

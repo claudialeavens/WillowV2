@@ -1,18 +1,51 @@
-import React, { useId } from 'react';
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Leaf } from 'lucide-react';
 import { PETAL_NAMES } from './petalRecommendations';
+import { layoutSecondaryPins } from './secondaryPinLayout';
 
 const pigments = ['#e9c99c', '#b9c78c', '#edce7e', '#cbb4d3', '#e9b898', '#a5cfdc'];
 const SmallPin = ({ item, onSelect, disabled }) => {
   const gradient = useId().replace(/:/g, '');
-  return <button type="button" className="secondary-pinned-flower" aria-label={`Make primary pin: ${item.text}`} disabled={disabled} onClick={() => onSelect(item)}>
-    <svg viewBox="0 0 500 500" aria-hidden="true"><defs><radialGradient id={gradient} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset="1" stopColor={pigments[PETAL_NAMES.indexOf(item.petal)] ?? '#e9b898'} /></radialGradient></defs>
+  return <button type="button" className="secondary-pinned-flower" data-petal-index={PETAL_NAMES.indexOf(item.petal)} data-pin-id={item.id} aria-label={`Make primary pin: ${item.text}`} disabled={disabled} onClick={() => onSelect(item)}>
+    <svg viewBox="0 0 500 500" aria-hidden="true"><defs><radialGradient id={gradient} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset=".4" stopColor={pigments[PETAL_NAMES.indexOf(item.petal)] ?? '#e9b898'} /><stop offset="1" stopColor={pigments[PETAL_NAMES.indexOf(item.petal)] ?? '#e9b898'} /></radialGradient></defs>
       {[0, 60, 120, 180, 240, 300].map(angle => <path key={angle} fill={`url(#${gradient})`} stroke="#fffdf5" strokeWidth="3" transform={`rotate(${angle} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
       <circle cx="250" cy="250" r="100" fill="#fff4c8" stroke="#f0dfac" strokeWidth="2" />
     </svg><Leaf className="secondary-pin-symbol" aria-hidden="true" />
   </button>;
 };
 
-export const SecondaryPinnedFlowers = ({ items, onSelect, disabled }) => items.length ? <div className="secondary-pinned-flowers" role="group" aria-label="Other pinned actions — select a flower to make it primary">
-  {items.map(item => <SmallPin key={item.id} item={item} onSelect={onSelect} disabled={disabled} />)}
-</div> : null;
+export const SecondaryPinnedFlowers = ({ items, onSelect, disabled, layoutKey }) => {
+  const layer = useRef(null);
+  const [positions, setPositions] = useState({});
+  const itemsKey = items.map(item => `${item.id}:${item.petal}`).join('|');
+  useLayoutEffect(() => {
+    const garden = layer.current?.parentElement;
+    if (!garden) return;
+    let frame;
+    const measure = () => {
+      const bounds = garden.getBoundingClientRect();
+      const main = garden.querySelector('.my-petals-flower .matters-wheel')?.getBoundingClientRect();
+      if (!main) return;
+      const relative = rect => ({ left: rect.left - bounds.left, top: rect.top - bounds.top, width: rect.width, height: rect.height });
+      const clusters = [...layer.current.querySelectorAll('.secondary-pin-cluster')].map(node => ({ ...relative(node.getBoundingClientRect()), index: Number(node.dataset.petalIndex) }));
+      const obstacles = [...garden.querySelectorAll('.pinned-flower-section, .petal-exploration-panel')].map(node => relative(node.getBoundingClientRect()));
+      const next = layoutSecondaryPins(relative(main), bounds, clusters, obstacles);
+      setPositions(current => JSON.stringify(current) === JSON.stringify(next) ? current : next);
+    };
+    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
+    const observer = new ResizeObserver(schedule);
+    [garden, ...garden.querySelectorAll('.my-petals-flower, .pinned-flower-section, .petal-exploration-panel, .secondary-pin-cluster')].forEach(node => observer.observe(node));
+    window.addEventListener('resize', schedule);
+    schedule();
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); };
+  }, [itemsKey, layoutKey]);
+  useLayoutEffect(() => { layer.current?.parentElement?.dispatchEvent(new Event('willow-pin-layout')); }, [positions]);
+  return items.length ? <div ref={layer} className="secondary-pinned-flowers" role="group" aria-label="Other pinned actions — select a flower to make it primary">
+    {PETAL_NAMES.map((petal, index) => {
+      const category = items.filter(item => item.petal === petal);
+      return category.length ? <div key={petal} className="secondary-pin-cluster" data-petal-index={index} style={{ ...positions[index], visibility: positions[index] ? 'visible' : 'hidden' }}>
+        {category.map(item => <SmallPin key={item.id} item={item} onSelect={onSelect} disabled={disabled} />)}
+      </div> : null;
+    })}
+  </div> : null;
+};
