@@ -3334,7 +3334,22 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   .matters-page .explore-pinned-garden:has(.secondary-pin-cluster) { grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto auto; }
   .matters-page .explore-pinned-garden:has(.secondary-pin-cluster) > .my-petals-flower { grid-area:1 / 1; }
   .matters-page .explore-pinned-garden:has(.secondary-pin-cluster) > .secondary-pinned-flowers { position:relative; inset:auto; grid-area:2 / 1; display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; padding-block:.5rem; }
-  .explore-pinned-garden .secondary-pin-cluster { position:relative; left:auto !important; top:auto !important; }
+  .explore-pinned-garden .secondary-pin-cluster:not(.is-anchored) { position:relative; left:auto !important; top:auto !important; }
   .matters-page .explore-pinned-garden:has(.secondary-pin-cluster) > .pinned-flower-section.personal-flower-section:not(.is-expanded) { grid-area:3 / 1; justify-self:center; transform:none; }
   .matters-page .explore-pinned-garden:has(.secondary-pin-cluster) > .petal-exploration-panel { grid-area:4 / 1; }
+}
+
+/* Pin promotion changes the bloom's size, while keeping its original place. */
+.explore-pinned-garden { overflow-anchor: none; }
+.matters-page .stable-petal-garden.explore-pinned-garden > .pinned-flower-section.personal-flower-section.has-pin-anchor:not(.is-expanded) { position: absolute; grid-area: auto; transform: none; max-width: none; margin: 0; align-self: start; justify-self: start; z-index: 3; }
+.secondary-pin-cluster.is-anchored { transform: translate(-50%, -50%); }
+@media (max-width: 900px) {
+  .matters-page .explore-pinned-garden > .secondary-pinned-flowers:has(.is-anchored) { position: absolute; inset: 0; display: block; padding: 0; }
+  .explore-pinned-garden .secondary-pin-cluster.is-anchored { position: absolute; }
+}
+.matters-page .explore-pinned-garden:has(.secondary-pin-cluster) > .secondary-pinned-flowers:has(.is-anchored) { position: absolute; inset: 0; grid-area: auto; }
+@media (max-width: 900px) {
+  /* Leave room for each quiet bloom to open without covering another pin. */
+  .explore-pinned-garden .secondary-pin-cluster:not(.is-anchored) { width:100%; max-width:none; flex-direction:column; align-items:center; }
+  .explore-pinned-garden .secondary-pin-cluster:not(.is-anchored) .secondary-pinned-flower { margin-block:calc((min(100vw - 2rem, 26rem) - var(--secondary-pin-size)) / 2 + .75rem); }
 }

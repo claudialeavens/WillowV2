@@ -14,11 +14,12 @@ const SmallPin = ({ item, onSelect, disabled }) => {
   </button>;
 };
 
-export const SecondaryPinnedFlowers = ({ items, onSelect, disabled, layoutKey }) => {
+export const SecondaryPinnedFlowers = ({ items, onSelect, disabled, layoutKey, anchors }) => {
   const layer = useRef(null);
   const [positions, setPositions] = useState({});
   const itemsKey = items.map(item => `${item.id}:${item.petal}`).join('|');
   useLayoutEffect(() => {
+    if (anchors) return;
     const garden = layer.current?.parentElement;
     if (!garden) return;
     let frame;
@@ -38,10 +39,15 @@ export const SecondaryPinnedFlowers = ({ items, onSelect, disabled, layoutKey })
     window.addEventListener('resize', schedule);
     schedule();
     return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', schedule); };
-  }, [itemsKey, layoutKey]);
+  }, [itemsKey, layoutKey, anchors]);
   useLayoutEffect(() => { layer.current?.parentElement?.dispatchEvent(new Event('willow-pin-layout')); }, [positions]);
   return items.length ? <div ref={layer} className="secondary-pinned-flowers" role="group" aria-label="Other pinned actions — select a flower to make it primary">
-    {PETAL_NAMES.map((petal, index) => {
+    {anchors ? items.map(item => {
+      const center = anchors[item.id];
+      return <div key={item.id} className="secondary-pin-cluster is-anchored" data-petal-index={PETAL_NAMES.indexOf(item.petal)} style={center ? { left: center.x, top: center.y } : undefined}>
+        <SmallPin item={item} onSelect={onSelect} disabled={disabled} />
+      </div>;
+    }) : PETAL_NAMES.map((petal, index) => {
       const category = items.filter(item => item.petal === petal);
       return category.length ? <div key={petal} className="secondary-pin-cluster" data-petal-index={index} style={{ ...positions[index], visibility: positions[index] ? 'visible' : 'hidden' }}>
         {category.map(item => <SmallPin key={item.id} item={item} onSelect={onSelect} disabled={disabled} />)}
