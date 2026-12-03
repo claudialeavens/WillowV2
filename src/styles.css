@@ -3103,7 +3103,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .pinned-flower-explore > svg { width: 1.35rem; height: 1.35rem; flex-shrink: 0; stroke-width: 2; }
 .pinned-flower-explore > span { text-decoration: underline; text-underline-offset: .15em; }
 .pinned-flower-explore:focus-visible { outline: 2px solid #536c4d; outline-offset: 3px; border-radius: .6rem; }
-.matters-petal.is-pinned-origin { stroke: #fffdf0; stroke-width: 3; filter: drop-shadow(0 0 12px #fff6b8) drop-shadow(0 0 24px #fbd772cc) drop-shadow(0 0 36px #ffe9a166); }
+.matters-petal.is-pinned-origin { stroke: #fffdf0; stroke-width: 3; filter: drop-shadow(0 0 12px #fff6b8) drop-shadow(0 0 24px #fbd772e6) drop-shadow(0 0 36px #ffe9a180); }
 .matters-petal-button.is-pinned-origin .matters-petal-label { color: #305328; font-weight: 700; }
 .matters-petal-symbol { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; }
 .matters-page .matters-petal-label .matters-petal-symbol svg.matters-pinned-origin-mark { position: absolute; top: -.45rem; right: -.7rem; width: .8rem; height: .8rem; color: #466d35; stroke-width: 2; }

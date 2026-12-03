@@ -742,12 +742,12 @@ const GroundingPage = ({ onHome, onSelect, auth, onSignIn }) => (
 );
 
 const MATTERS_PETALS = [
-  { choice: 'Feeling connected', Icon: Users, highlightTint: '#f5c47a', highlightColor: '#eba158' },
-  { choice: 'Energy & vitality', Icon: Sprout, highlightTint: '#c1e080', highlightColor: '#85b326' },
-  { choice: 'Joy & enjoyment', Icon: Sun, highlightTint: '#ffe262', highlightColor: '#ebb620' },
-  { choice: 'Peace of mind', Icon: Leaf, highlightTint: '#d9baf2', highlightColor: '#9d62bb' },
-  { choice: 'Meaning & purpose', Icon: Heart, highlightTint: '#ffc4a2', highlightColor: '#e79264' },
-  { choice: 'Managing everyday life', Icon: ListChecks, highlightTint: '#ade0f8', highlightColor: '#4babce' },
+  { choice: 'Feeling connected', Icon: Users, highlightTint: '#f6d096', highlightColor: '#ebae6e' },
+  { choice: 'Energy & vitality', Icon: Sprout, highlightTint: '#cde499', highlightColor: '#96ba46' },
+  { choice: 'Joy & enjoyment', Icon: Sun, highlightTint: '#fde683', highlightColor: '#ecbe3e' },
+  { choice: 'Peace of mind', Icon: Leaf, highlightTint: '#dfc7f0', highlightColor: '#ac7cc3' },
+  { choice: 'Meaning & purpose', Icon: Heart, highlightTint: '#fdceb2', highlightColor: '#e89e75' },
+  { choice: 'Managing everyday life', Icon: ListChecks, highlightTint: '#bde4f5', highlightColor: '#68b6d2' },
 ];
 
 const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
