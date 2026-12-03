@@ -3413,3 +3413,11 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 
 /* Match the overview flower's size and top edge in both tabs. */
 .matters-page .stable-petal-garden:not(.is-exploring) > .my-petals-flower { align-self:start; transform:translateY(.6rem); }
+
+/* A horizontal botanical reminder in the clear upper-right corner. */
+.petal-return-blurb { position:absolute; top:5rem; right:1.5rem; width:clamp(14rem,18vw,20rem); min-height:9rem; box-sizing:border-box; display:grid; place-items:center; padding:1.6rem 1.5rem; background:radial-gradient(ellipse,#fff9d9d9, #fffbed80 65%,transparent 72%); }
+.petal-return-blurb > svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.petal-return-blurb .tagline { position:relative; width:100%; font-size:clamp(1.2rem,1.45vw,1.65rem); transform:none; writing-mode:horizontal-tb; }
+.petal-return-blurb .tagline::before,.petal-return-blurb .tagline::after { display:none; }
+@media(max-width:1200px) { .petal-return-blurb { top:13.5rem; right:1rem; } }
+@media(max-width:900px) { .petal-return-blurb { position:relative; top:auto; right:auto; align-self:flex-end; width:min(20rem,100%); margin:.75rem 0 1rem; } }

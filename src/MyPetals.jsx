@@ -74,7 +74,16 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
   useEffect(() => { onPinnedPetalChange?.(pinnedPetal); }, [pinnedPetal, onPinnedPetalChange]);
   const hideSurroundingFlowers = !!exploration && !(pinnedOnly && pinnedIds.includes(exploringActionId));
   return <>
-    <div className="petal-stage-spacer"><p className="tagline petal-return-message" hidden={pinnedOnly}><span>Return to what resonated with you from past conversations.</span></p></div>
+    <div className="petal-stage-spacer" />
+    {!pinnedOnly && <aside className="petal-return-blurb" aria-label="Your petals">
+      <svg viewBox="0 0 320 160" preserveAspectRatio="none" aria-hidden="true">
+        <ellipse cx="160" cy="80" rx="157" ry="76" fill="none" stroke="#849362" strokeWidth="1.5" />
+        <path d="M20 118Q45 153 93 150M228 150Q274 146 302 109" fill="none" stroke="#849362" strokeWidth="2" />
+        <path d="M44 139Q24 139 25 124Q40 123 44 139ZM60 146Q53 127 67 123Q77 138 60 146ZM268 137Q267 117 281 118Q286 132 268 137Z" fill="#b5c58b" stroke="#849362" />
+        {[ [35,132], [79,150], [290,123] ].map(([cx,cy]) => <g key={cx} transform={`translate(${cx} ${cy})`} fill="#fff6cb" stroke="#fffdf4" strokeWidth="1"><ellipse rx="4" ry="8" cy="-5" /><ellipse rx="8" ry="4" cx="5" /><ellipse rx="4" ry="8" cy="5" /><ellipse rx="8" ry="4" cx="-5" /><circle r="3" fill="#e8bf65" /></g>)}
+      </svg>
+      <p className="tagline"><span>Return to what resonated with you from past conversations.</span></p>
+    </aside>}
 
     {pinnedOnly && <PinnedPetalGarden items={hideSurroundingFlowers ? [] : pinnedItems} primaryId={primaryPinId} flower={flower} exploration={exploration} exploringPetal={exploringPetal} onSelect={choosePrimaryPin} onOpen={setSelected} onNotes={item => { setNotesOpen(true); setSelected(item); }} onExplore={item => onContinue(item, { explorePinned: true })} onExpand={petal => resizeFlower(petal, true)} disabled={rotationLoading} />}
 
