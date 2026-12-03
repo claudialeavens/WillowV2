@@ -3093,7 +3093,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 
 /* The pinned bloom puts its action at the heart of the flower. */
 .matters-page .stable-petal-garden > .pinned-flower-section:not(.is-expanded) { max-width: 26rem; }
-.pinned-action-flower { background: radial-gradient(ellipse, #fffdf5ed 20%, #fffdf3aa 48%, #fffdf300 72%); }
+.pinned-action-flower { container-type: inline-size; background: radial-gradient(ellipse, #fffdf5ed 20%, #fffdf3aa 48%, #fffdf300 72%); }
 .pinned-flower-heading { position: absolute; top: 7%; left: 33%; width: 34%; height: 22%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; color: #28532d; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(1.1rem, 1.25vw, 1.45rem); font-weight: 700; line-height: 1.02; text-align: center; }
 .pinned-flower-heading > svg { width: 1.7rem; height: 1.7rem; flex-shrink: 0; transform: rotate(-18deg); stroke-width: 1.8; }
 .pinned-action-flower .pinned-action-center { inset: 29%; padding: .4rem; gap: .25rem; border-color: #e7cf80; background: radial-gradient(ellipse at 45% 35%, #fffef2 25%, #ffedac); box-shadow: 0 4px 16px #b19b5538; font-size: clamp(1.2rem, 1.45vw, 1.6rem); line-height: 1.04; color: #28532d; }
@@ -3221,7 +3221,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .favourite-practice-player audio, .favourite-practice-player video { width: 100%; max-height: 65svh; }
 .favourite-practice-player iframe { width: 100%; height: min(60svh, 32rem); border: 0; border-radius: .75rem; background: white; }
 
-.pinned-flower-notes { position: absolute; top: 27%; left: 71%; width: 21%; min-height: 12%; display: grid; place-items: center; padding: .15rem; border: 0; border-radius: .5rem; background: transparent; color: #28532d; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(.8rem, 1.15vw, 1.15rem); font-weight: 600; line-height: 1.1; text-align: center; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+.pinned-flower-notes { position: absolute; top: 26.5%; left: 70%; width: 15%; height: 13.5%; box-sizing: border-box; display: grid; place-items: center; padding: .15rem; border: 0; border-radius: .5rem; background: transparent; color: #28532d; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(.65rem, 4.4cqw, 1.15rem); font-weight: 600; line-height: 1.05; text-align: center; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
 .pinned-flower-notes:hover { background: #fffdf544; }
 .pinned-flower-notes:focus-visible { outline: 2px solid #536c4d; outline-offset: 3px; }
 
