@@ -25,7 +25,7 @@ export function layoutSecondaryPins(main, bounds, clusters, obstacles) {
       consider(left, top, Math.hypot(left + cluster.width / 2 - center.x - Math.cos(angle) * radius, top + cluster.height / 2 - center.y - Math.sin(angle) * radius));
     }
     const rect = best?.rect ?? { left: clamp(center.x + Math.cos(angle) * radius - cluster.width / 2, 4, bounds.width - cluster.width - 4), top: Math.max(bounds.height + 24, center.y + minimumRadius - cluster.height / 2, ...occupied.map(rect => rect.top + rect.height + 24)), width: cluster.width, height: cluster.height };
-    positions[cluster.index] = { left: rect.left, top: rect.top };
+    positions[cluster.key ?? cluster.index] = { left: rect.left, top: rect.top };
     occupied.push(rect);
   }
   return positions;

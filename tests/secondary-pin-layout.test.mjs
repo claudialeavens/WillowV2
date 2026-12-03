@@ -22,3 +22,11 @@ test('crowded layouts put remaining pins in extra rows rather than on top of oth
  assert.equal(new Set(Object.values(positions).map(p=>`${p.left},${p.top}`)).size,6);
  for(const p of Object.values(positions)) assert.ok(Math.hypot(p.left+72-179,p.top+72-179)>=358*.456+Math.hypot(144,144)/2+24);
 });
+test('two pins from the same category receive separate full-size spaces',()=>{
+ const main={left:500,top:50,width:736,height:736};
+ const clusters=[{index:1,key:'first-energy',width:416,height:416},{index:1,key:'second-energy',width:416,height:416}];
+ const positions=layoutSecondaryPins(main,{width:1792,height:1200},clusters,[]);
+ assert.ok(positions['first-energy']);assert.ok(positions['second-energy']);
+ const a=positions['first-energy'],b=positions['second-energy'];
+ assert.ok(a.left+416+12<=b.left || b.left+416+12<=a.left || a.top+416+12<=b.top || b.top+416+12<=a.top);
+});

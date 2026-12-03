@@ -26,3 +26,13 @@ test('on a narrow screen the pin uses another row instead of overlapping the mai
  const result=pinnedFlowerPosition({x:179,y:200},358,{width:358,height:358},[],main);
  assert.ok(result.top>=382);
 });
+test('reserved same-category pin spaces keep the selected and former primary centres unchanged',()=>{
+ const main={left:500,top:0,width:736,height:736};
+ const bounds={width:1792,height:1200};
+ const top={x:1516,y:192},bottom={x:1516,y:700};
+ for(const [selected,other] of [[top,bottom],[bottom,top]]){
+  const result=pinnedFlowerPosition(selected,416,bounds,[{left:other.x-72,top:other.y-72,width:144,height:144}],main);
+  assert.equal(result.left+208,selected.x);
+  assert.equal(result.top+208,selected.y);
+ }
+});

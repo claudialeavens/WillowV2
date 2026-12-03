@@ -4,6 +4,10 @@ export function pinnedFlowerPosition(center, size, bounds, obstacles = [], main 
   let best;
   const separation = main ? (main.width + size) * .456 + 24 : 0;
   const mainCenter = main && { x: main.left + main.width / 2, y: main.top + main.height / 2 };
+  const desired = { left: center.x - size / 2, top: center.y - size / 2, width: size };
+  const clear = obstacles.every(rect => desired.left + size + 8 <= rect.left || desired.left - 8 >= rect.left + rect.width || desired.top + size + 8 <= rect.top || desired.top - 8 >= rect.top + rect.height);
+  const clearMain = !mainCenter || Math.hypot(center.x - mainCenter.x, center.y - mainCenter.y) >= separation;
+  if (clear && clearMain && desired.left >= 0 && desired.left + size <= bounds.width && desired.top >= -32 && desired.top + size <= bounds.height + 32) return desired;
   for (const distance of [0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240, 288, 336, 384, 432, 480, 576, 672, 768]) {
     for (let step = 0; step < (distance ? 16 : 1); step++) {
       const angle = step * Math.PI / 8;

@@ -3361,3 +3361,11 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .pinned-flower-section:not(.has-pin-anchor):not(.is-expanded) { translate: var(--pin-gap-x, 0px) var(--pin-gap-y, 0px); }
 .pinned-flower-section.has-pin-anchor { translate: none; }
 .stable-petal-garden { min-height: var(--secondary-pin-height, 0px); }
+
+/* Each pin owns enough space to open, even while its flower is quiet. */
+.secondary-pin-cluster.has-reserved-space { width:var(--pin-slot-size); height:var(--pin-slot-size); max-width:none; pointer-events:none; }
+.secondary-pin-cluster.has-reserved-space .secondary-pinned-flower { position:absolute; left:50%; top:50%; translate:-50% -50%; margin:0; pointer-events:auto; }
+@media (max-width:900px) {
+  .explore-pinned-garden .secondary-pin-cluster.has-reserved-space .secondary-pinned-flower { margin-block:0; }
+}
+.secondary-pinned-flowers { --pin-slot-size:min(26rem,calc(100vw - 2rem)); }

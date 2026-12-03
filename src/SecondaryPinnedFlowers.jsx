@@ -26,18 +26,21 @@ export const SecondaryPinnedFlowers = ({ items, onSelect, disabled, layoutKey, a
     const measure = () => {
       if (getComputedStyle(layer.current).position !== 'absolute') {
         garden.style.removeProperty('--secondary-pin-height');
-        const next = Object.fromEntries([...layer.current.querySelectorAll('.secondary-pin-cluster')].map(node => [node.dataset.petalIndex, { left: 0, top: 0 }]));
+        const next = Object.fromEntries([...layer.current.querySelectorAll('.secondary-pin-cluster')].map(node => [node.dataset.pinSlotId, { left: 0, top: 0 }]));
         setPositions(current => JSON.stringify(current) === JSON.stringify(next) ? current : next);
         return;
       }
+      const primary = garden.querySelector('.pinned-flower-section .personal-petal-flower');
+      const slotSize = primary?.getBoundingClientRect().width ?? 416;
+      layer.current.style.setProperty('--pin-slot-size', `${slotSize}px`);
       const bounds = garden.getBoundingClientRect();
       const main = garden.querySelector('.my-petals-flower .matters-wheel')?.getBoundingClientRect();
       if (!main) return;
       const relative = rect => ({ left: rect.left - bounds.left, top: rect.top - bounds.top, width: rect.width, height: rect.height });
-      const clusters = [...layer.current.querySelectorAll('.secondary-pin-cluster')].map(node => ({ ...relative(node.getBoundingClientRect()), index: Number(node.dataset.petalIndex) }));
+      const clusters = [...layer.current.querySelectorAll('.secondary-pin-cluster')].map(node => ({ ...relative(node.getBoundingClientRect()), index: Number(node.dataset.petalIndex), key: node.dataset.pinSlotId }));
       const obstacles = [...garden.querySelectorAll('.pinned-flower-section, .petal-exploration-panel')].map(node => relative(node.getBoundingClientRect()));
       const next = layoutSecondaryPins(relative(main), bounds, clusters, obstacles);
-      const neededHeight = Math.max(bounds.height, ...clusters.map(cluster => next[cluster.index].top + cluster.height + 24));
+      const neededHeight = Math.max(bounds.height, ...clusters.map(cluster => next[cluster.key].top + cluster.height + 24));
       if (neededHeight > bounds.height + 1) garden.style.setProperty('--secondary-pin-height', `${neededHeight}px`);
       setPositions(current => JSON.stringify(current) === JSON.stringify(next) ? current : next);
     };
@@ -56,11 +59,11 @@ export const SecondaryPinnedFlowers = ({ items, onSelect, disabled, layoutKey, a
       return <div key={item.id} className="secondary-pin-cluster is-anchored" data-petal-index={PETAL_NAMES.indexOf(item.petal)} style={center ? { left: center.x, top: center.y } : undefined}>
         <SmallPin item={item} onSelect={onSelect} disabled={disabled} />
       </div>;
-    }) : PETAL_NAMES.map((petal, index) => {
-      const category = items.filter(item => item.petal === petal);
-      return category.length ? <div key={petal} className="secondary-pin-cluster" data-petal-index={index} style={{ ...positions[index], visibility: positions[index] ? 'visible' : 'hidden' }}>
-        {category.map(item => <SmallPin key={item.id} item={item} onSelect={onSelect} disabled={disabled} />)}
-      </div> : null;
+    }) : items.map(item => {
+      const position = positions[item.id];
+      return <div key={item.id} className="secondary-pin-cluster has-reserved-space" data-pin-slot-id={item.id} data-petal-index={PETAL_NAMES.indexOf(item.petal)} style={{ ...position, visibility: position ? 'visible' : 'hidden' }}>
+        <SmallPin item={item} onSelect={onSelect} disabled={disabled} />
+      </div>;
     })}
   </div> : null;
 };
