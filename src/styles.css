@@ -2527,9 +2527,9 @@ button {
 /* Six connected petals, with a quiet center for the whole self. */
 .matters-page .matters-content { width: min(42rem, calc(100% - 2rem)); padding-top: 5rem; padding-bottom: 4rem; align-items: center; }
 .matters-page .matters-content h1 { font-size: clamp(1.4rem, 5.5vw, 3.3rem); white-space: nowrap; }
-.matters-page .matters-question { margin: .75rem 0 .4rem; }
+.matters-page .matters-question { margin: .75rem 0 .2rem; }
 .matters-page #matters-heading, .matters-page .matters-question { color: #69665e; }
-.petal-view-toggle { display: flex; width: min(100%, 30rem); padding: .25rem; margin: .65rem 0 1rem; border: 1px solid #fffdf5; border-radius: 999px; background: #faf6ec; box-shadow: 0 4px 12px #635e3424; }
+.petal-view-toggle { display: flex; width: min(100%, 30rem); padding: .25rem; margin: .325rem 0 1rem; border: 1px solid #fffdf5; border-radius: 999px; background: #faf6ec; box-shadow: 0 4px 12px #635e3424; }
 .petal-view-toggle button { display: flex; flex: 1; align-items: center; justify-content: center; gap: .6rem; min-height: 2.6rem; padding: .5rem .75rem; border: 0; border-radius: 999px; background: transparent; color: #304b36; font: inherit; font-weight: 500; cursor: pointer; }
 .petal-view-toggle button[aria-pressed="true"] { background: #74845b; color: #fffdf5; }
 .petal-view-toggle button:hover { box-shadow: inset 0 0 0 1px #74845b; }
@@ -3023,7 +3023,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 /* Both tabs share one stage, keeping the main flower anchored in place. */
 .matters-page { background-attachment: fixed; }
 .matters-page .matters-content:has(.stable-petal-garden) { width: min(112rem, calc(100% - 2rem)); }
-.matters-page .matters-question { box-sizing: border-box; width: min(100%, 40rem); min-height: 3em; }
+.matters-page .matters-question { box-sizing: border-box; width: min(100%, 40rem); min-height: 2.25em; }
 .petal-stage-spacer { flex: 0 0 2.5rem; margin: 0 0 1rem; }
 .matters-page .my-petals-status { order: 0; margin: 1rem 0; }
 .matters-page .stable-petal-garden { display: grid; position: relative; grid-template-columns: minmax(0, 1fr) minmax(0, 46rem) minmax(0, 1fr); grid-template-rows: repeat(3, 18rem); gap: 1.25rem; width: 100%; align-items: center; }
