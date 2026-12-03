@@ -37,7 +37,7 @@ export function directPetalVine(main, index, target) {
   const end = target.edge ?? { x:tx-side*target.width*.4,y:ty };
   const rootHandle = Math.abs(portal.x-start.x)/3;
   const rootBend = main.width*(index===0?-18:index===3?18:side*4)/736;
-  const channelHandle = Math.max(Math.abs(join.x-portal.x)*.4, Math.min(Math.abs(join.y-portal.y)*.25, main.width*36/736));
+  const channelHandle = Math.abs(join.x-portal.x)*.4;
   const tailHandle = Math.abs(end.x-join.x)/3;
   const first = {x:portal.x+side*channelHandle,y:portal.y};
   const second = {x:join.x-side*channelHandle,y:join.y};
