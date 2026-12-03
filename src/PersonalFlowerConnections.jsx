@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { flowerVinePath } from './flowerVinePath';
 
 export const PersonalFlowerConnections = ({ layoutKey, explorationPetal }) => {
   const artwork = useRef(null);
@@ -9,32 +10,39 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal }) => {
     let frame;
     const measure = () => {
       const bounds = garden.getBoundingClientRect();
+      const main = garden.querySelector('.my-petals-flower .matters-wheel')?.getBoundingClientRect();
+      if (!main) return;
+      const relative = rect => ({ left: rect.left - bounds.left, top: rect.top - bounds.top, width: rect.width, height: rect.height });
+      const workPanel = garden.querySelector('.petal-exploration-panel')?.getBoundingClientRect();
       const labels = garden.querySelectorAll('.my-petals-flower .matters-petal-label');
       const next = [...labels].flatMap((label, index) => {
         const panel = explorationPetal === label.closest('button')?.dataset.petal
           ? garden.querySelector('.petal-exploration-panel') : null;
         const blooms = panel ? [panel] : [...garden.querySelectorAll(`.petal-recommendations-${index} .personal-petal-flower, .secondary-pinned-flower[data-petal-index="${index}"]`)];
         return blooms.flatMap(bloom => {
-        const pinId = bloom.dataset.pinId;
-        const small = !!pinId;
-        const from = label.getBoundingClientRect();
-        const to = bloom.getBoundingClientRect();
-        const x1 = from.left + from.width / 2 - bounds.left;
-        const y1 = from.top + from.height / 2 - bounds.top;
-        const x2 = (panel ? (to.left > from.left ? to.left : to.right) : to.left + to.width / 2) - bounds.left;
-        const y2 = (panel ? Math.max(to.top + 64, Math.min(from.top + from.height / 2, to.bottom - 64)) : to.top + to.height / 2) - bounds.top;
-        const workPanel = garden.querySelector('.petal-exploration-panel');
-        const workBounds = workPanel?.getBoundingClientRect();
-        if (!panel && workBounds && to.right <= workBounds.left && from.left >= workBounds.right) {
-          // Keep the pinned stem visible above the central work window.
-          const left = workBounds.left - bounds.left - 16;
-          const right = workBounds.right - bounds.left + 16;
-          const top = workBounds.top - bounds.top - 30;
-          return [{ pinId, small, path: `M${x1},${y1} C${right},${y1} ${right},${top} ${(left + right) / 2},${top} C${left},${top} ${left},${y2} ${x2},${y2}`, x: (left + right) / 2, y: top, angle: 180 }];
-        }
-        const mx = (x1 + x2) / 2;
-        const my = (y1 + y2) / 2;
-        return [{ pinId, small, path: `M${x1},${y1} Q${mx + (y2 - y1) * .13},${my - (x2 - x1) * .13} ${x2},${y2}`, x: mx, y: my, angle: Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI }];
+          const pinId = bloom.dataset.pinId;
+          const target = relative(bloom.getBoundingClientRect());
+          if (!panel) {
+            const screen = bloom.getBoundingClientRect();
+            const cx = screen.left + screen.width / 2;
+            const cy = screen.top + screen.height / 2;
+            const approach = flowerVinePath(relative(main), index, target, workPanel && relative(workPanel)).exit;
+            const direction = Math.atan2(approach.y + bounds.top - cy, approach.x + bounds.left - cx);
+            const shapes = [...bloom.querySelectorAll('.personal-flower-petal, svg > path, svg > circle')].map(shape => ({ shape, inverse: shape.getScreenCTM()?.inverse() })).filter(item => item.inverse);
+            if (shapes.length) {
+              let inside = 0, outside = screen.width * .6;
+              for (let step = 0; step < 20; step++) {
+                const radius = (inside + outside) / 2;
+                const candidate = new DOMPoint(cx + Math.cos(direction) * radius, cy + Math.sin(direction) * radius);
+                if (shapes.some(({ shape, inverse }) => shape.isPointInFill(candidate.matrixTransform(inverse)))) inside = radius;
+                else outside = radius;
+              }
+              target.edge = { x: cx + Math.cos(direction) * inside - bounds.left, y: cy + Math.sin(direction) * inside - bounds.top };
+            }
+          }
+          return [{ pinId, small: !!pinId, ...flowerVinePath(relative(main), index,
+            { ...target, isPanel: !!panel },
+            workPanel && relative(workPanel)) }];
         });
       });
       setBranches(current => JSON.stringify(current) === JSON.stringify(next) ? current : next);

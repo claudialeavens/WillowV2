@@ -3353,3 +3353,6 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   .explore-pinned-garden .secondary-pin-cluster:not(.is-anchored) { width:100%; max-width:none; flex-direction:column; align-items:center; }
   .explore-pinned-garden .secondary-pin-cluster:not(.is-anchored) .secondary-pinned-flower { margin-block:calc((min(100vw - 2rem, 26rem) - var(--secondary-pin-size)) / 2 + .75rem); }
 }
+
+/* Vines remain visible across petal artwork; pointer events pass through them. */
+.matters-page .stable-petal-garden .personal-flower-connections { display: block; z-index: 4; }
