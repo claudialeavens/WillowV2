@@ -3,11 +3,11 @@ import { ChevronRight, Pin, Sprout } from 'lucide-react';
 import { shortPetalActionTitle } from './shortPetalActionTitle';
 import { FittedPetalLabel } from './FittedPetalLabel';
 
-export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, onOpen, onNotes, onExpand, onExplore, pinnedOnly = false }) => {
+export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = [], multiplePins = false, onOpen, onNotes, onExpand, onExplore, pinnedOnly = false }) => {
   const gradientId = useId().replace(/:/g, '');
   const visible = items.slice(0, 6);
   const pinnedItem = pinnedOnly ? visible[0] : null;
-  const hasPinnedAction = items.some(item => item.id === pinnedId);
+  const hasPinnedAction = items.some(item => item.id === pinnedId || pinnedIds.includes(item.id));
   const pinnedTitle = pinnedItem ? shortPetalActionTitle(pinnedItem.text).split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : '';
   return <div className={`personal-petal-flower${pinnedOnly ? ' pinned-action-flower' : ''}`} role="group" aria-label={`${petal} ${pinnedOnly ? 'pinned action' : 'personalised actions'}`}>
     <svg className="personal-flower-art" viewBox="0 0 500 500" aria-hidden="true">
@@ -24,10 +24,10 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, onOpen, onNo
       {[0, 60, 120, 180, 240, 300].map((angle, index) => <path key={angle} className={`personal-flower-petal${!pinnedOnly && index >= visible.length ? ' is-growing' : ''}`} fill={`url(#${gradientId})`} transform={`rotate(${angle} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
     </svg>
     {!pinnedOnly && visible.map((item, index) => <button key={item.id} type="button" className="personal-action-petal" style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} aria-label={`Open action item: ${item.text}`} onClick={() => onOpen(item)}>
-      <FittedPetalLabel text={shortPetalActionTitle(item.text)} index={index} badge={item.id === pinnedId ? 'Pinned' : null} />
+      <FittedPetalLabel text={shortPetalActionTitle(item.text)} index={index} badge={item.id === pinnedId || pinnedIds.includes(item.id) ? 'Pinned' : null} />
     </button>)}
     {pinnedItem ? <>
-      <div className="pinned-flower-heading"><Pin aria-hidden="true" /><span>Pinned<br />Action</span></div>
+      <div className="pinned-flower-heading"><Pin aria-hidden="true" /><span>{multiplePins ? <>Primary<br />Pin</> : <>Pinned<br />Action</>}</span></div>
       <button type="button" className="personal-flower-center pinned-action-center is-pinned-center" aria-label={`Open action item: ${pinnedItem.text}`} onClick={() => onOpen(pinnedItem)}><Sprout aria-hidden="true" /><strong>{pinnedTitle}</strong></button>
       <button type="button" className="pinned-flower-notes" aria-label={`My Notes: ${pinnedItem.text}`} onClick={() => onNotes(pinnedItem)}>My Notes</button>
       <button type="button" className="pinned-flower-explore" aria-label={`Explore pinned action: ${pinnedItem.text}`} onClick={() => onExplore(pinnedItem)}><ChevronRight aria-hidden="true" /><span>Explore</span></button>

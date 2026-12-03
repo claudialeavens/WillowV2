@@ -21,7 +21,7 @@ export const AccountPetalInspiration = ({ userId }) => {
   const [artSeed, setArtSeed] = useState(null);
   const chosen = useRef(false);
   const { value: preferences, update: savePreferences, status: noteStatus, loading } = useTrackingRecord('petalRecommendations', userId, { dismissed: [] }, `willow-petal-recommendations:${userId}`);
-  const { rotation, saveRotation, rotationLoading, rotationStatus, onExplore } = usePetalPin();
+  const { rotation, pinnedIds, rotationLoading, rotationStatus, onExplore } = usePetalPin();
   const displayItem = useCallback(item => {
     if (item) {
       try { sessionStorage.setItem(`willow-menu-petal-rotation-v1:${userId}`, item.id); } catch { /* The selected card still works without storage. */ }
@@ -42,7 +42,8 @@ export const AccountPetalInspiration = ({ userId }) => {
     if (!items || loading || rotationLoading) return;
     if (chosen.current) {
       if (rotation?.paused && rotation.itemId !== selected?.id) {
-        const pinned = applyPetalEdits([...items, ...customPetalActions(preferences)], preferences).find(item => item.id === rotation.itemId && !(preferences?.dismissed ?? []).includes(item.id));
+        const available = applyPetalEdits([...items, ...customPetalActions(preferences)], preferences).filter(item => !(preferences?.dismissed ?? []).includes(item.id));
+        const pinned = available.find(item => item.id === rotation.itemId) ?? available.find(item => pinnedIds.includes(item.id));
         if (pinned) displayItem(pinned);
       }
       return;
@@ -54,8 +55,7 @@ export const AccountPetalInspiration = ({ userId }) => {
     try { previousId = sessionStorage.getItem(key); } catch { /* Rotation still starts with the first item. */ }
     const item = selectMenuPetalAction(visible, previousId, rotation);
     displayItem(item);
-    if (rotation?.paused && item && item.id !== rotation.itemId) saveRotation({ paused: true, itemId: item.id });
-  }, [items, loading, preferences, userId, rotationLoading, rotation, displayItem, saveRotation, selected?.id]);
+  }, [items, loading, preferences, userId, rotationLoading, rotation, displayItem, pinnedIds, selected?.id]);
   useEffect(() => {
     if (!selected) return undefined;
     const controller = new AbortController();
@@ -87,8 +87,8 @@ export const AccountPetalInspiration = ({ userId }) => {
   };
   const design = botanicalDesign(selected?.petal, artSeed ?? 'loading');
   const Icon = ICONS[selected?.petal] ?? Sprout;
-  return <details className={`account-card account-nourishing account-petal-inspiration${rotation?.paused && rotation.itemId === selected?.id ? ' is-pinned' : ''}`} style={{ '--petal-card-hue': design.hue }}>
-    <summary className="account-card-heading">{artSeed && <PetalBotanical petal={selected?.petal} seed={artSeed} />}<span className="account-card-icon"><Icon aria-hidden="true" /></span><span className="account-card-copy"><span className="petal-card-badge">MY PETALS – {selected ? design.label : 'Nourishing what matters'}</span><strong>{title}</strong><span className="account-card-preview">{inspiration || 'Gathering a little inspiration from your saved action items…'}</span></span>{rotation?.paused && rotation.itemId === selected?.id ? <button type="button" className="petal-explore-play" aria-label={`Explore pinned action: ${selected.text}`} onClick={event => { event.preventDefault(); event.stopPropagation(); onExplore(selected); }}><span className="petal-play-circle"><Play aria-hidden="true" /></span><span>Explore a little</span></button> : <span className="petal-browse-actions"><button type="button" className="petal-next-action" aria-label="Previous My petals action" title={rotation?.paused ? 'Unpin to browse other actions' : 'Previous action item'} disabled={rotationLoading || loading || rotation?.paused || visibleItems.length < 2} onClick={event => browseAction(event, 'previous')}><ChevronLeft aria-hidden="true" /></button><button type="button" className="petal-next-action" aria-label="Next My petals action" title={rotation?.paused ? 'Unpin to browse other actions' : 'Next action item'} disabled={rotationLoading || loading || rotation?.paused || visibleItems.length < 2} onClick={event => browseAction(event, 'next')}><ChevronRight aria-hidden="true" /></button></span>}<PetalPinButton item={selected} className="petal-rotation-toggle" /></summary>
+  return <details className={`account-card account-nourishing account-petal-inspiration${pinnedIds.includes(selected?.id) ? ' is-pinned' : ''}`} style={{ '--petal-card-hue': design.hue }}>
+    <summary className="account-card-heading">{artSeed && <PetalBotanical petal={selected?.petal} seed={artSeed} />}<span className="account-card-icon"><Icon aria-hidden="true" /></span><span className="account-card-copy"><span className="petal-card-badge">MY PETALS – {selected ? design.label : 'Nourishing what matters'}</span><strong>{title}</strong><span className="account-card-preview">{inspiration || 'Gathering a little inspiration from your saved action items…'}</span></span>{pinnedIds.includes(selected?.id) ? <button type="button" className="petal-explore-play" aria-label={`Explore pinned action: ${selected.text}`} onClick={event => { event.preventDefault(); event.stopPropagation(); onExplore(selected); }}><span className="petal-play-circle"><Play aria-hidden="true" /></span><span>Explore a little</span></button> : <span className="petal-browse-actions"><button type="button" className="petal-next-action" aria-label="Previous My petals action" title={rotation?.paused ? 'Unpin to browse other actions' : 'Previous action item'} disabled={rotationLoading || loading || rotation?.paused || visibleItems.length < 2} onClick={event => browseAction(event, 'previous')}><ChevronLeft aria-hidden="true" /></button><button type="button" className="petal-next-action" aria-label="Next My petals action" title={rotation?.paused ? 'Unpin to browse other actions' : 'Next action item'} disabled={rotationLoading || loading || rotation?.paused || visibleItems.length < 2} onClick={event => browseAction(event, 'next')}><ChevronRight aria-hidden="true" /></button></span>}<PetalPinButton item={selected} className="petal-rotation-toggle" /></summary>
     <div className="account-card-body">{selected ? <><p>{selected.petal}</p><p>{selected.text}</p><PetalActionNote key={selected.id} item={selected} preferences={preferences} onSave={savePreferences} disabled={loading} status={noteStatus} />{rotation?.paused && <><p>Pinned to your profile until you unpin it.</p><p role="status">{rotationStatus}</p></>}</> : <p>{items === null || loading ? 'Loading your petal action items…' : 'Action items from your archived conversations will appear here when you have some saved.'}</p>}</div>
   </details>;
 };

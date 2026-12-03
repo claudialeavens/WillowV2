@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nextPetalAction, previousPetalAction, inspirePetalAction, selectMenuPetalAction, togglePetalPin } from '../src/petalInspiration.js';
+import { nextPetalAction, previousPetalAction, inspirePetalAction, selectMenuPetalAction, togglePetalPin, pinnedPetalIds, primaryPetalPin, makePrimaryPetalPin } from '../src/petalInspiration.js';
 const items = [{id:'one',text:'Call Mum.',petal:'Feeling connected'},{id:'two',text:'Reply to emails.',petal:'Managing everyday life'},{id:'three',text:'Take a walk.',petal:'Energy & vitality'}];
 test('rotates through every action before repeating',()=>{
  let previous=null;
@@ -28,14 +28,27 @@ test('hidden or removed pinned items are not resurfaced',()=>{
  assert.equal(selectMenuPetalAction([],null,{paused:true,itemId:'one'}),null);
 });
 
-test('pinning a different action replaces the previous pin and unpinning resumes rotation',()=>{
+test('adding a pin retains earlier pins, and removing the primary promotes a remaining pin',()=>{
  const first=togglePetalPin({paused:false,itemId:null},'one');
- assert.deepEqual(first,{paused:true,itemId:'one'});
- assert.equal(selectMenuPetalAction(items,'two',first).id,'one');
+ assert.deepEqual(first,{paused:true,itemId:'one',pinnedIds:['one']});
  const second=togglePetalPin(first,'two');
- assert.deepEqual(second,{paused:true,itemId:'two'});
+ assert.deepEqual(second,{paused:true,itemId:'two',pinnedIds:['one','two']});
  assert.equal(selectMenuPetalAction(items,'three',second).id,'two');
- assert.deepEqual(togglePetalPin(second,'two'),{paused:false,itemId:null});
+ const remaining=togglePetalPin(second,'two');
+ assert.deepEqual(remaining,{paused:true,itemId:'one',pinnedIds:['one']});
+ assert.deepEqual(togglePetalPin(remaining,'one'),{paused:false,itemId:null,pinnedIds:[]});
+});
+test('primary selection changes focus without removing other pins and supports legacy records',()=>{
+ const legacy={paused:true,itemId:'one'};
+ assert.deepEqual(pinnedPetalIds(legacy),['one']);
+ const pins=togglePetalPin(legacy,'two');
+ const primary=makePrimaryPetalPin(pins,'one');
+ assert.deepEqual(primary.pinnedIds,['one','two']);
+ assert.equal(primaryPetalPin(primary),'one');
+ assert.equal(selectMenuPetalAction(items,null,primary).id,'one');
+ assert.equal(makePrimaryPetalPin(primary,'unknown'),primary);
+ assert.equal(selectMenuPetalAction(items.slice(1),null,primary).id,'two');
+ assert.deepEqual(togglePetalPin(primary,'two'),{paused:true,itemId:'one',pinnedIds:['one']});
 });
 
 test('previous arrow reverses next and wraps back to the last item',()=>{

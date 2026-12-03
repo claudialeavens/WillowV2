@@ -371,3 +371,15 @@ test('formatted note documents and independent note categories survive account s
   assert.deepEqual(JSON.parse(JSON.stringify(restored.noteDocuments['note:1'])), document);
   assert.equal(restored.noteItems['note:1'].petal, 'Joy & enjoyment');
 });
+
+test('all pinned IDs and the primary pin restore across account sessions', async () => {
+  const user = account();
+  const first = device(user);
+  first.render('petalRotation', user.id, { paused: false, itemId: null }); await settle();
+  first.render('petalRotation', user.id, { paused: false, itemId: null }).update({ paused: true, itemId: 'two', pinnedIds: ['one', 'two', 'three'] }); await settle();
+  const second = device(user);
+  second.render('petalRotation', user.id, { paused: false, itemId: null }); await settle();
+  const saved = second.render('petalRotation', user.id, { paused: false, itemId: null }).value;
+  assert.equal(saved.itemId, 'two');
+  assert.deepEqual(JSON.parse(JSON.stringify(saved.pinnedIds)), ['one', 'two', 'three']);
+});

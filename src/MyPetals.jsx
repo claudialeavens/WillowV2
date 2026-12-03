@@ -13,6 +13,7 @@ import { SortablePetalList } from './SortablePetalList';
 import { PetalBranchArtwork } from './PetalBranchArtwork';
 import { PersonalPetalFlower } from './PersonalPetalFlower';
 import { PersonalFlowerConnections } from './PersonalFlowerConnections';
+import { SecondaryPinnedFlowers } from './SecondaryPinnedFlowers';
 
 const ICONS = [Users, Sprout, Sun, Leaf, Heart, ListChecks];
 export const MyPetals = ({ userId, flower, exploration, exploringPetal, exploringActionId, onContinue, onPinnedPetalChange, pinnedOnly = false }) => {
@@ -38,7 +39,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
     section?.scrollIntoView({ block: expandedPetals[petal] ? 'start' : 'nearest', behavior: 'smooth' });
   }, [expandedPetals]);
   const dialog = useRef(null);
-  const { rotation } = usePetalPin();
+  const { rotation, pinnedIds, setPrimaryPin, rotationLoading } = usePetalPin();
   const { value: preferences, update: savePreferences, status: editStatus, loading: editsLoading } = useTrackingRecord('petalRecommendations', userId, { dismissed: [] }, `willow-petal-recommendations:${userId ?? 'guest'}`);
   useEffect(() => {
     let active = true;
@@ -61,20 +62,29 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
   const recommendations = applyPetalEdits([...(review.items ?? archiveItems), ...customPetalActions(preferences)], preferences);
   const dismissed = preferences?.dismissed ?? [];
   const visible = recommendations.filter(item => !dismissed.includes(item.id));
-  const pinnedPetal = rotation?.paused ? visible.find(item => item.id === rotation.itemId)?.petal ?? null : null;
+  const pinnedItems = pinnedIds.map(id => visible.find(item => item.id === id)).filter(Boolean);
+  const primaryPin = pinnedItems.find(item => item.id === rotation.itemId) ?? pinnedItems[0];
+  const primaryPinId = primaryPin?.id ?? null;
+  const pinnedPetal = primaryPin?.petal ?? null;
+  const choosePrimaryPin = item => {
+    setPrimaryPin(item.id);
+    setExpandedPetals({});
+    if (exploringActionId) onContinue(item, { explorePinned: true });
+    else requestAnimationFrame(() => garden.current?.querySelector('.pinned-action-center')?.focus({ preventScroll: true }));
+  };
   useEffect(() => { onPinnedPetalChange?.(pinnedPetal); }, [pinnedPetal, onPinnedPetalChange]);
-  const hideSurroundingFlowers = !!exploration && !(pinnedOnly && rotation?.paused && exploringActionId === rotation.itemId);
+  const hideSurroundingFlowers = !!exploration && !(pinnedOnly && pinnedIds.includes(exploringActionId));
   return <>
     <div className="petal-stage-spacer"><p className="tagline petal-return-message" hidden={pinnedOnly}><span>Return to what resonated with you from past conversations.</span></p></div>
 
-    <div ref={garden} className={`${exploration ? 'is-exploring ' : ''}${pinnedOnly ? `my-petals-garden stable-petal-garden explore-pinned-garden${visible.some(item => rotation?.paused && rotation.itemId === item.id) ? ' has-pinned-extension' : ''}` : 'my-petals-garden stable-petal-garden personal-flower-garden'}`}>
-      <PersonalFlowerConnections explorationPetal={exploringPetal} layoutKey={`${exploringPetal ?? ''}:${hideSurroundingFlowers}:${pinnedOnly}:${rotation?.itemId}:${JSON.stringify(expandedPetals)}:${visible.map(item => item.petal).sort().join('|')}`} />
+    <div ref={garden} className={`${exploration ? 'is-exploring ' : ''}${pinnedOnly ? `my-petals-garden stable-petal-garden explore-pinned-garden${!!primaryPin ? ' has-pinned-extension' : ''}` : 'my-petals-garden stable-petal-garden personal-flower-garden'}`}>
+      <PersonalFlowerConnections explorationPetal={exploringPetal} layoutKey={`${exploringPetal ?? ''}:${hideSurroundingFlowers}:${pinnedOnly}:${primaryPinId}:${pinnedIds.join(',')}:${JSON.stringify(expandedPetals)}:${visible.map(item => item.petal).sort().join('|')}`} />
       <div className="my-petals-flower">{flower}</div>
       {exploration}
       {PETAL_NAMES.map((petal, index) => {
         if (hideSurroundingFlowers) return null;
         const Icon = ICONS[index];
-        const items = orderedPetalActions(visible, preferences, petal).filter(item => !pinnedOnly || (rotation?.paused && rotation.itemId === item.id));
+        const items = orderedPetalActions(visible, preferences, petal).filter(item => !pinnedOnly || (primaryPinId === item.id));
         const hiddenIds = recommendations.filter(item => item.petal === petal && dismissed.includes(item.id)).map(item => item.id);
         if (!items.length && (pinnedOnly || !expandedPetals[petal] || !hiddenIds.length)) return null;
         const adding = draft?.petal === petal;
@@ -88,11 +98,12 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
           savePreferences(current => addCustomPetalAction(current, petal, draft.text, id));
           setDraft(null);
         };
-        return <section key={petal} className={`petal-recommendations petal-recommendations-${index} personal-flower-section${pinnedOnly ? ' pinned-flower-section' : ''}${rotation?.paused && items.some(item => item.id === rotation.itemId) ? ' has-pinned-action' : ''}${expandedPetals[petal] ? ' is-expanded' : ''}`} aria-labelledby={`petal-recommendations-${index}`}>
-          {!expandedPetals[petal] && <PersonalPetalFlower pinnedOnly={pinnedOnly} onExplore={item => onContinue(item, { explorePinned: true })} petal={petal} items={items} Icon={Icon} pinnedId={rotation?.paused ? rotation.itemId : null} onOpen={setSelected} onNotes={item => { setNotesOpen(true); setSelected(item); }} onExpand={() => resizeFlower(petal, true)} />}
+        return <section key={petal} className={`petal-recommendations petal-recommendations-${index} personal-flower-section${pinnedOnly ? ' pinned-flower-section' : ''}${items.some(item => pinnedIds.includes(item.id)) ? ' has-pinned-action' : ''}${expandedPetals[petal] ? ' is-expanded' : ''}`} aria-labelledby={`petal-recommendations-${index}`}>
+          {!expandedPetals[petal] && <PersonalPetalFlower pinnedOnly={pinnedOnly} onExplore={item => onContinue(item, { explorePinned: true })} petal={petal} items={items} Icon={Icon} pinnedId={primaryPinId} pinnedIds={pinnedIds} multiplePins={pinnedItems.length > 1} onOpen={setSelected} onNotes={item => { setNotesOpen(true); setSelected(item); }} onExpand={() => resizeFlower(petal, true)} />}
+          {pinnedOnly && !expandedPetals[petal] && <SecondaryPinnedFlowers items={pinnedItems.filter(item => item.id !== primaryPinId)} onSelect={choosePrimaryPin} disabled={rotationLoading} />}
           <div className="petal-branch-flower"><PetalBranchArtwork /><div className="petal-branch-center"><Icon aria-hidden="true" /><span>{petal}</span>{pinnedOnly && <small>Pinned action</small>}</div></div>
           <div className="petal-box-controls"><h2 id={`petal-recommendations-${index}`}>{petal}</h2><span className="petal-edit-controls" hidden={pinnedOnly}>{(items.length > 0 || adding) && <button type="button" className="petal-edit-button" aria-label={`${adding ? 'Save new action item for' : 'Add action item to'} ${petal}`} title={adding ? 'Save action item' : 'Add action item'} disabled={editsLoading || (adding && !draft.text.trim())} onClick={() => { if (adding) saveAction(); else { setItemDraft(null); setDraft({ petal, text: '' }); } }}>{adding ? <Check aria-hidden="true" /> : <Plus aria-hidden="true" />}</button>}{adding && <button type="button" className="petal-edit-button" aria-label={`Cancel new action item for ${petal}`} title="Cancel action item" onClick={cancelAdd}><X aria-hidden="true" /></button>}</span>{pinnedOnly && items[0] && <PetalPinButton item={items[0]} className="pinned-flower-toggle" />}<button type="button" className="petal-window-size" aria-label={`${expandedPetals[petal] ? 'Collapse' : 'Expand'} ${petal} window`} title={expandedPetals[petal] ? 'Collapse window' : 'Expand window'} aria-expanded={!!expandedPetals[petal]} onClick={() => resizeFlower(petal, !expandedPetals[petal])}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 4H4v16h16v-7" />{expandedPetals[petal] ? <path d="m21 3-10 10m0-7v7h7" /> : <path d="M14 3h7v7m0-7L11 13" />}</svg></button></div>
-          <SortablePetalList items={items} disabled={pinnedOnly || editsLoading || !!itemDraft || adding} onReorder={ids => savePreferences(current => setPetalActionOrder(current, petal, ids))} getClassName={item => [actionCompletionCount(preferences, item.id) > 0 ? 'is-completed' : '', rotation?.paused && rotation.itemId === item.id ? 'is-pinned' : ''].filter(Boolean).join(' ')}>
+          <SortablePetalList items={items} disabled={pinnedOnly || editsLoading || !!itemDraft || adding} onReorder={ids => savePreferences(current => setPetalActionOrder(current, petal, ids))} getClassName={item => [actionCompletionCount(preferences, item.id) > 0 ? 'is-completed' : '', pinnedIds.includes(item.id) ? 'is-pinned' : ''].filter(Boolean).join(' ')}>
           {(item, handleProps) => <>
             {itemDraft?.id === item.id ? <form className="petal-add-form petal-item-edit-form" onSubmit={event => {
               event.preventDefault();
