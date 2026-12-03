@@ -3024,7 +3024,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .matters-page { background-attachment: fixed; }
 .matters-page .matters-content:has(.stable-petal-garden) { width: min(112rem, calc(100% - 2rem)); }
 .matters-page .matters-question { box-sizing: border-box; width: min(100%, 40rem); min-height: 2.25em; }
-.petal-stage-spacer { flex: 0 0 2.5rem; margin: 0 0 1rem; }
+.petal-stage-spacer { flex: 0 0 1rem; margin: 0 0 .4rem; }
 .matters-page .my-petals-status { order: 0; margin: 1rem 0; }
 .matters-page .stable-petal-garden { display: grid; position: relative; grid-template-columns: minmax(0, 1fr) minmax(0, 46rem) minmax(0, 1fr); grid-template-rows: repeat(3, 18rem); gap: 1.25rem; width: 100%; align-items: center; }
 .matters-page .stable-petal-garden > .my-petals-flower { grid-area: 1 / 2 / 4 / 3; width: 100%; max-width: none; align-self: center; justify-self: center; }
@@ -3405,3 +3405,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .radial-pinned-garden .pinned-action-center > svg { width:5.6cqw; height:5.6cqw; }
 .radial-primary-pin,.radial-secondary-pin { pointer-events:none; }
 .radial-primary-pin button,.radial-secondary-pin button { pointer-events:auto; }
+
+/* Keep the same warm aura around the primary bloom and its source petal. */
+.pinned-action-flower .personal-flower-art { filter: drop-shadow(0 0 12px #fff6b8) drop-shadow(0 0 24px #fbd772e6) drop-shadow(0 0 36px #ffe9a180); }
+.matters-page .petal-view-toggle { margin-bottom: .4rem; }
+.matters-page:has(.pinned-garden-workspace) .petal-return-message { top: .7rem; }

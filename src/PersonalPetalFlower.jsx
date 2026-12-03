@@ -1,10 +1,12 @@
 import React, { useId } from 'react';
 import { ChevronRight, Pin, Sprout } from 'lucide-react';
 import { shortPetalActionTitle } from './shortPetalActionTitle';
+import { PETAL_NAMES } from './petalRecommendations';
 import { FittedPetalLabel } from './FittedPetalLabel';
 
 export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = [], multiplePins = false, onOpen, onNotes, onExpand, onExplore, pinnedOnly = false }) => {
   const gradientId = useId().replace(/:/g, '');
+  const highlight = [['#f5c47a', '#eba158'], ['#c1e080', '#85b326'], ['#ffe262', '#ebb620'], ['#d9baf2', '#9d62bb'], ['#ffc4a2', '#e79264'], ['#ade0f8', '#4babce']][PETAL_NAMES.indexOf(petal)];
   const visible = items.slice(0, 6);
   const pinnedItem = pinnedOnly ? visible[0] : null;
   const hasPinnedAction = items.some(item => item.id === pinnedId || pinnedIds.includes(item.id));
@@ -14,7 +16,10 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = 
       <defs>
         <radialGradient id={gradientId} cx="50%" cy="35%" r="75%">
           <stop offset="0" stopColor="#fffdf6" />
-          <stop offset="1" className="personal-flower-pigment" />
+          {pinnedOnly && highlight ? <>
+            <stop offset=".28" stopColor={highlight[0]} />
+            <stop offset=".85" stopColor={highlight[1]} />
+          </> : <stop offset="1" className="personal-flower-pigment" />}
         </radialGradient>
       </defs>
       <g className="personal-flower-foliage">

@@ -3,7 +3,7 @@ import { PETAL_NAMES } from './petalRecommendations.js';
 // The central column is protected: pins use ordered side lanes, never the
 // space above Feeling connected or below Peace of mind.
 export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, availableHeight = Infinity) {
-  const mainSize = 736, pinSize = 280, gap = 180, padding = 24;
+  const mainSize = 736, pinSize = 280, gap = 60, padding = 9.6;
   const order = [[0, 5, 4], [1, 2, 3]];
   const lanes = order.map(categories => categories.flatMap(category => items.filter(item => item.petal === PETAL_NAMES[category]).map(item => ({ id:item.id, category }))));
   const step = pinSize * .456 * 1.42 + 28;
@@ -37,7 +37,7 @@ export function directPetalVine(main, index, target) {
   const end = target.edge ?? { x:tx-side*target.width*.4,y:ty };
   const rootHandle = Math.abs(portal.x-start.x)/3;
   const rootBend = main.width*(index===0?-18:index===3?18:side*4)/736;
-  const channelHandle = Math.abs(join.x-portal.x)*.4;
+  const channelHandle = Math.max(Math.abs(join.x-portal.x)*.4, Math.min(Math.abs(join.y-portal.y)*.25, main.width*36/736));
   const tailHandle = Math.abs(end.x-join.x)/3;
   const first = {x:portal.x+side*channelHandle,y:portal.y};
   const second = {x:join.x-side*channelHandle,y:join.y};
