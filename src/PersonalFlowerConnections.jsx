@@ -1,6 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { flowerVinePath } from './flowerVinePath';
 import { directPetalVine } from './radialPinnedLayout';
+import { vinesTouch } from './vineSeparation';
 
 export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, direct = false }) => {
   const artwork = useRef(null);
@@ -19,10 +20,10 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, direct 
       const next = [...labels].flatMap((label, index) => {
         const panel = explorationPetal === label.closest('button')?.dataset.petal
           ? garden.querySelector('.petal-exploration-panel') : null;
-        const vine = direct && !panel ? directPetalVine : flowerVinePath;
         const blooms = panel ? [panel] : [...garden.querySelectorAll(`.petal-recommendations-${index} .personal-petal-flower, .secondary-pinned-flower[data-petal-index="${index}"]`)];
         const orderedBlooms = direct ? [...blooms].sort((a,b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top) : blooms;
         return orderedBlooms.flatMap((bloom, vineOrder) => {
+          const vine = flowerVinePath;
           const pinId = bloom.dataset.pinId;
           const target = { ...relative(bloom.getBoundingClientRect()), vineOrder, vineCount:orderedBlooms.length };
           if (direct) target.reservedSize = bloom.closest('.radial-secondary-pin, .radial-primary-pin')?.getBoundingClientRect().width ?? target.width;
@@ -44,11 +45,26 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, direct 
               target.edge = { x: cx + Math.cos(direction) * inside - bounds.left, y: cy + Math.sin(direction) * inside - bounds.top };
             }
           }
-          return [{ pinId, small: !!pinId, ...vine(relative(main), index,
+          return [{ pinId, small: !!pinId, reroute: direct && !panel ? () => directPetalVine(relative(main), index, { ...target, edge:undefined }) : null, ...vine(relative(main), index,
             { ...target, isPanel: !!panel },
             workPanel && relative(workPanel)) }];
         });
       });
+      if (direct) {
+        // Prefer the exact My petals curves; fan crowded routes apart only
+        // where those curves would cross or share a stem.
+        const separated = new Set();
+        for (let pass=0;pass<next.length;pass++) {
+          let changed=false;
+          for(let i=0;i<next.length;i++)for(let j=i+1;j<next.length;j++) {
+            if(!vinesTouch(next[i].path,next[j].path))continue;
+            for(const k of [i,j])if(next[k].reroute&&!separated.has(k)) {
+              Object.assign(next[k],next[k].reroute()); separated.add(k);changed=true;
+            }
+          }
+          if(!changed)break;
+        }
+      }
       setBranches(current => JSON.stringify(current) === JSON.stringify(next) ? current : next);
     };
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
