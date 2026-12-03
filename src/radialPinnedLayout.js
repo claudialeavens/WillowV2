@@ -35,20 +35,24 @@ export function directPetalVine(main, index, target) {
   const start = { x:cx+Math.cos(angle)*main.width*.456, y:cy+Math.sin(angle)*main.width*.456 };
   const tx = target.left+target.width/2, ty=target.top+target.height/2;
   const side = tx < cx ? -1 : 1;
-  const portal = { x:side < 0 ? main.left-main.width*24/736 : main.left+main.width+main.width*24/736, y:start.y };
-  const reserved = target.reservedSize ?? target.width;
-  const join = { x:tx-side*(reserved/2+8*main.width/736), y:ty };
+  // Separate attachment points even when several pins belong to one petal.
+  // Broad, smoothly joined cubics avoid narrow horizontal/vertical corners.
+  const count = target.vineCount ?? 1;
+  const order = target.vineOrder ?? 0;
+  const spacing = Math.min(12, 42 / Math.max(1, count - 1)) * main.width / 736;
+  start.y += (index === 0 ? order : index === 3 ? order - count + 1 : order - (count - 1) / 2) * spacing;
   const end = target.edge ?? { x:tx-side*target.width*.4,y:ty };
+  const portal = { x:side < 0 ? main.left+main.width*.075 : main.left+main.width*.925, y:start.y };
   const rootHandle = Math.abs(portal.x-start.x)/3;
-  const rootBend = main.width*(index===0?-18:index===3?18:side*4)/736;
-  const channelHandle = Math.abs(join.x-portal.x)*.4;
-  const tailHandle = Math.abs(end.x-join.x)/3;
-  const first = {x:portal.x+side*channelHandle,y:portal.y};
-  const second = {x:join.x-side*channelHandle,y:join.y};
-  const x=(portal.x+3*first.x+3*second.x+join.x)/8;
-  const y=(portal.y+3*first.y+3*second.y+join.y)/8;
+  const rootBend = (index === 0 ? -20 : index === 3 ? 20 : side * 6) * main.width / 736;
+  const handle = Math.abs(end.x-portal.x)*.42;
+  const first = { x:portal.x+side*handle, y:portal.y };
+  const second = { x:end.x-side*handle, y:end.y };
+  const x=(portal.x+3*first.x+3*second.x+end.x)/8;
+  const y=(portal.y+3*first.y+3*second.y+end.y)/8;
   return {
-    path:`M${start.x},${start.y} C${start.x+side*rootHandle},${start.y+rootBend} ${portal.x-side*rootHandle},${portal.y} ${portal.x},${portal.y} C${first.x},${first.y} ${second.x},${second.y} ${join.x},${join.y} C${join.x+side*tailHandle},${join.y} ${end.x-side*tailHandle},${end.y} ${end.x},${end.y}`,
-    exit:{x:portal.x,y:ty}, x,y,angle:Math.atan2(-portal.y-first.y+second.y+join.y,-portal.x-first.x+second.x+join.x)*180/Math.PI,
+    path:`M${start.x},${start.y} C${start.x+side*rootHandle},${start.y+rootBend} ${portal.x-side*rootHandle},${portal.y} ${portal.x},${portal.y} C${first.x},${first.y} ${second.x},${second.y} ${end.x},${end.y}`,
+    exit:{x:portal.x,y:ty}, x,y,
+    angle:Math.atan2(-portal.y-first.y+second.y+end.y,-portal.x-first.x+second.x+end.x)*180/Math.PI,
   };
 }

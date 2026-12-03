@@ -29,7 +29,11 @@ test('side lanes follow category order and pins retain separate places to open',
 });
 test('ordered side-lane vines never cross, including many pins within one category',()=>{
  for(const items of fixtures){const layout=radialPinnedLayout(items,1792);const main={...layout.main,width:layout.main.size,height:layout.main.size};
-  const vines=Object.values(layout.pins).map(slot=>sample(directPetalVine(main,slot.category,{...slot,width:slot.size,height:slot.size,reservedSize:slot.size}).path));
+  const slots=Object.values(layout.pins);
+  const vines=slots.map(slot=>{const group=slots.filter(other=>other.category===slot.category).sort((a,b)=>a.top-b.top);return sample(directPetalVine(main,slot.category,{...slot,width:slot.size,height:slot.size,reservedSize:slot.size,vineOrder:group.indexOf(slot),vineCount:group.length}).path)});
+  for(let i=0;i<vines.length;i++)for(let j=i+1;j<vines.length;j++)for(const a of vines[i])for(const b of vines[j])assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>2,"Vines must remain separated");
+  const starts=vines.map(vine=>vine[0]);
+  for(let i=0;i<starts.length;i++)for(let j=i+1;j<starts.length;j++)assert.ok(Math.hypot(starts[i].x-starts[j].x,starts[i].y-starts[j].y)>3,"Vines must have separate attachment points");
   for(let i=0;i<vines.length;i++)for(let j=i+1;j<vines.length;j++)for(let a=1;a<vines[i].length;a++)for(let b=1;b<vines[j].length;b++)assert.ok(!intersects(vines[i][a-1],vines[i][a],vines[j][b-1],vines[j][b]),`Crossing vines ${i},${j}`);
  }
 });

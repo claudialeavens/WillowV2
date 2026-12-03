@@ -21,9 +21,10 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, direct 
           ? garden.querySelector('.petal-exploration-panel') : null;
         const vine = direct && !panel ? directPetalVine : flowerVinePath;
         const blooms = panel ? [panel] : [...garden.querySelectorAll(`.petal-recommendations-${index} .personal-petal-flower, .secondary-pinned-flower[data-petal-index="${index}"]`)];
-        return blooms.flatMap(bloom => {
+        const orderedBlooms = direct ? [...blooms].sort((a,b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top) : blooms;
+        return orderedBlooms.flatMap((bloom, vineOrder) => {
           const pinId = bloom.dataset.pinId;
-          const target = relative(bloom.getBoundingClientRect());
+          const target = { ...relative(bloom.getBoundingClientRect()), vineOrder, vineCount:orderedBlooms.length };
           if (direct) target.reservedSize = bloom.closest('.radial-secondary-pin, .radial-primary-pin')?.getBoundingClientRect().width ?? target.width;
           if (!panel) {
             const screen = bloom.getBoundingClientRect();
