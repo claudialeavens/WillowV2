@@ -2,7 +2,7 @@ import { PETAL_NAMES } from './petalRecommendations.js';
 
 // The central column is protected: pins use ordered side lanes, never the
 // space above Feeling connected or below Peace of mind.
-export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, availableHeight = Infinity) {
+export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, availableHeight = Infinity, mainDiameter) {
   const mainSize = 736, pinSize = 280, gap = 60, padding = 9.6;
   const order = [[0, 5, 4], [1, 2, 3]];
   const lanes = order.map(categories => categories.flatMap(category => items.filter(item => item.petal === PETAL_NAMES[category]).map(item => ({ id:item.id, category }))));
@@ -11,8 +11,12 @@ export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, av
   const laneHeight = (rows - 1) * step + pinSize;
   const naturalHeight = Math.max(mainSize, laneHeight) + padding * 2;
   const naturalWidth = mainSize + (items.length ? (pinSize + gap) * 2 : 0) + padding * 2;
-  const width = Math.max(minimumWidth, availableWidth);
-  const scale = Math.max(.1, Math.min(1, width / naturalWidth, Math.max(160, availableHeight) / naturalHeight, Math.max(200, availableWidth - 24) / mainSize));
+  let width = Math.max(minimumWidth, availableWidth);
+  const fittedScale = Math.max(.1, Math.min(1, width / naturalWidth, Math.max(160, availableHeight) / naturalHeight, Math.max(200, availableWidth - 24) / mainSize));
+  // Overview tabs share the same main-flower diameter. Pins may extend
+  // sideways instead of shrinking the main flower as more pins are added.
+  const scale = mainDiameter == null ? fittedScale : mainDiameter / mainSize;
+  if (mainDiameter != null) width = Math.max(width, naturalWidth * scale);
   const cx = width / 2;
   const pins = {};
   lanes.forEach((lane, side) => lane.forEach((slot, index) => {

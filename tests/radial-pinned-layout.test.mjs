@@ -33,3 +33,14 @@ test('ordered side-lane vines never cross, including many pins within one catego
   for(let i=0;i<vines.length;i++)for(let j=i+1;j<vines.length;j++)for(let a=1;a<vines[i].length;a++)for(let b=1;b<vines[j].length;b++)assert.ok(!intersects(vines[i][a-1],vines[i][a],vines[j][b-1],vines[j][b]),`Crossing vines ${i},${j}`);
  }
 });
+
+test('overview keeps the shared main-flower size regardless of pin count',()=>{
+ for(const width of [358,1024,1792])for(const items of fixtures){
+  const diameter=Math.min(736,width);
+  const layout=radialPinnedLayout(items,width,960,400,diameter);
+  assert.equal(layout.main.size,diameter);
+  assert.ok(layout.main.left>=0);
+  assert.ok(layout.main.left+diameter<=layout.width);
+  for(const slot of Object.values(layout.pins)) assert.ok(slot.left+slot.size<layout.main.left || slot.left>layout.main.left+diameter);
+ }
+});

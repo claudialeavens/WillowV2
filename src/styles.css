@@ -3410,3 +3410,6 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .pinned-action-flower .personal-flower-art { filter: drop-shadow(0 0 12px #fff6b8) drop-shadow(0 0 24px #fbd772e6) drop-shadow(0 0 36px #ffe9a180); }
 .matters-page .petal-view-toggle { margin-bottom: .4rem; }
 .matters-page:has(.pinned-garden-workspace) .petal-return-message { top: .7rem; }
+
+/* Match the overview flower's size and top edge in both tabs. */
+.matters-page .stable-petal-garden:not(.is-exploring) > .my-petals-flower { align-self:start; transform:translateY(.6rem); }
