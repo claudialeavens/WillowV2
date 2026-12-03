@@ -2525,7 +2525,7 @@ button {
 }
 
 /* Six connected petals, with a quiet center for the whole self. */
-.matters-page .matters-content { width: min(42rem, calc(100% - 2rem)); padding-top: 5rem; padding-bottom: 4rem; align-items: center; }
+.matters-page .matters-content { width: min(42rem, calc(100% - 2rem)); padding-top: 2.5rem; padding-bottom: 4rem; align-items: center; }
 .matters-page .matters-content h1 { font-size: clamp(1.4rem, 5.5vw, 3.3rem); white-space: nowrap; }
 .matters-page .matters-question { margin: .75rem 0 .2rem; }
 .matters-page #matters-heading, .matters-page .matters-question { color: #69665e; }
