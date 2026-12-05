@@ -11,7 +11,7 @@ export function groupPetalNotes(preferences, records, reviewCache, userId) {
   const actions = applyPetalEdits([
     ...archiveRecommendations(owned, userId), ...reviewed,
     ...customPetalActions(preferences), ...Object.values(preferences?.noteItems ?? {}),
-  ], preferences);
+  ], preferences, true);
   const byId = new Map(actions.map(item => [item.id, item]));
   const notes = Object.entries(preferences?.notes ?? {}).filter(([, note]) => typeof note === 'string' && note.trim()).map(([id, note]) => {
     const record = owned.find(record => id.startsWith(`${record.id}:`));

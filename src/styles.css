@@ -2831,10 +2831,10 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .account-petal-inspiration .petal-browse-actions { grid-column: 2; justify-self: end; }
 .account-popover .account-petal-inspiration .petal-explore-play { width: auto; margin-left: 0; }
 
-.petal-recommendations li { display: grid; grid-template-columns: auto minmax(0, 1fr) repeat(5, auto); align-items: center; }
+.petal-recommendations li { display: grid; grid-template-columns: auto minmax(0, 1fr) repeat(6, auto); align-items: center; }
 .petal-action-note { min-width: 0; margin-top: .5rem; color: #405b3c; }
 .petal-recommendations li > .petal-action-note { grid-column: 1 / -1; grid-row: 2; }
-.petal-recommendations li > .petal-expand-action { grid-column: 7; grid-row: 1; }
+.petal-recommendations li > .petal-expand-action { grid-column: 8; grid-row: 1; }
 .explore-pinned-garden .petal-recommendations li > .petal-expand-action { grid-column: 4; }
 .petal-recommendations li > .petal-item-edit-form { grid-column: 1 / -1; }
 .explore-pinned-garden .petal-recommendations li > .petal-action-note { grid-column: 2 / -1; grid-row: 3; }
@@ -3430,8 +3430,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 /* Keep the tabs clickable above the enlarged flower's overflow space. */
 .matters-page .petal-view-toggle { position:relative; z-index:4; }
 
-.explore-pinned-garden .petal-recommendations li { grid-template-columns:auto minmax(0,1fr) auto auto auto; }
-.explore-pinned-garden .petal-recommendations li > .petal-expand-action { grid-column:5; }
+.explore-pinned-garden .petal-recommendations li { grid-template-columns:auto minmax(0,1fr) auto auto auto auto; }
+.explore-pinned-garden .petal-recommendations li > .petal-expand-action { grid-column:6; }
 
 .sortable-rows > li { cursor:grab; }
 .sortable-rows.petal-sort-active > li { cursor:grabbing; user-select:none; }

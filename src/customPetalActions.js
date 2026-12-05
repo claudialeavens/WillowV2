@@ -12,8 +12,8 @@ export function editPetalAction(preferences, id, text) {
   if (!value || value.length > 500) return preferences;
   return { ...preferences, dismissed: preferences?.dismissed ?? [], edits: { ...(preferences?.edits ?? {}), [id]: value } };
 }
-export function applyPetalEdits(items, preferences) {
-  return items.map(item => {
+export function applyPetalEdits(items, preferences, includeDeleted = false) {
+  return items.filter(item => includeDeleted || !(preferences?.deleted ?? []).includes(item.id)).map(item => {
     const text = preferences?.edits?.[item.id];
     return typeof text === 'string' && text.trim() ? { ...item, originalText: item.text, text } : item;
   });
@@ -58,4 +58,8 @@ export function setPetalCompletedOn(preferences, id, checked, date = petalComple
   const updated=changeActionCompletion(preferences,id,checked?1:-1);
   const days=preferences?.completedDays?.[id] ?? [];
   return {...updated,completedDays:{...(preferences?.completedDays ?? {}),[id]:checked?[...new Set([...days,date])]:days.filter(day=>day!==date)}};
+}
+
+export function deletePetalAction(preferences, petal, id) {
+  return {...preferences,deleted:[...new Set([...(preferences?.deleted ?? []),id])],dismissed:(preferences?.dismissed ?? []).filter(value=>value!==id),restoredHiddenItems:{...(preferences?.restoredHiddenItems ?? {}),[petal]:(preferences?.restoredHiddenItems?.[petal] ?? []).filter(value=>value!==id)}};
 }

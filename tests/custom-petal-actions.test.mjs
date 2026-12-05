@@ -136,3 +136,17 @@ test('pinned actions lead the list while saved order is retained within both gro
  assert.deepEqual(orderedPetalActions(items,reloaded,petal,[]).map(item=>item.id),['a','b','c','d']);
  assert.deepEqual(orderedPetalActions(items,reloaded,petal,['d']).map(item=>item.id),['d','a','b','c']);
 });
+
+test('permanently deleted actions cannot return through restore or archive review, but notes are retained',async()=>{
+ const {deletePetalAction,restoreHiddenPetalActions}=await import('../src/customPetalActions.js');
+ const petal='Feeling connected',items=[{id:'a',petal,text:'Call'},{id:'b',petal,text:'Walk'}];
+ const before={dismissed:['a'],restoredHiddenItems:{[petal]:['a']},notes:{a:'My note'},completions:{a:3}};
+ const deleted=deletePetalAction(before,petal,'a');
+ assert.deepEqual(deleted.deleted,['a']);assert.deepEqual(deleted.dismissed,[]);assert.deepEqual(deleted.restoredHiddenItems[petal],[]);
+ const restored=restoreHiddenPetalActions(deleted,petal,['a']);
+ assert.deepEqual(applyPetalEdits(items,restored).map(item=>item.id),['b']);
+ assert.deepEqual(applyPetalEdits(items,JSON.parse(JSON.stringify(deleted))).map(item=>item.id),['b']);
+ assert.equal(applyPetalEdits(items,deleted,true).length,2);
+ assert.deepEqual(deleted.notes,before.notes);assert.deepEqual(deleted.completions,before.completions);
+ assert.equal(before.deleted,undefined);
+});
