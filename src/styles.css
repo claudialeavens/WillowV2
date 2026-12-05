@@ -3422,7 +3422,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 @media(max-width:1200px) { .petal-return-blurb { top:13.5rem; right:1rem; } }
 @media(max-width:900px) { .petal-return-blurb { position:relative; top:auto; right:auto; align-self:flex-end; width:min(20rem,100%); margin:.75rem 0 1rem; } }
 
-@media(min-width:1201px) { .petal-return-blurb { top:2rem; left:71%; right:auto; transform:scale(1.25); transform-origin:top left; } }
+@media(min-width:1201px) { .petal-return-blurb { top:2rem; left:var(--return-blurb-left,71%); right:auto; transform:scale(1.25); transform-origin:top left; } }
 @media(min-width:1201px) and (max-width:1399px) { .petal-return-blurb { top:7.5rem; } }
 
 /* Enlarge the primary pin around its existing centre; quiet pins stay small. */
