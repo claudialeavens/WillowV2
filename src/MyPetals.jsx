@@ -209,7 +209,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
           {selected.record.summary?.takeaway && <p>{selected.record.summary.takeaway}</p>}
           {selected.record.messages?.filter(message => ['user', 'assistant'].includes(message.role)).map((message, index) => <div key={index}><strong>{message.role === 'user' ? 'You' : 'Willow'}</strong><p>{message.content}</p></div>)}
         </details>}
-        <button type="button" className="tracking-continue" onClick={() => { dialog.current?.close(); onContinue(selected); }}>Explore further with Willow <ChevronRight aria-hidden="true" /></button>
+        <button type="button" className="tracking-continue" onClick={() => { dialog.current?.close(); onContinue(selected); }}>Explore further <ChevronRight aria-hidden="true" /></button>
       </div>}
     </dialog>
 
