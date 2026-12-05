@@ -60,8 +60,8 @@ test('saved order applies within one petal and appends newly discovered items',(
  const items=[{id:'a',petal:'Feeling connected'},{id:'b',petal:'Feeling connected'},{id:'c',petal:'Feeling connected'},{id:'other',petal:'Peace of mind'}];
  const before={dismissed:['hidden'],completions:{a:2},edits:{a:'Call Mum'},custom:[]};
  const after=setPetalActionOrder(before,'Feeling connected',['c','a','b','a']);
- assert.deepEqual(orderedPetalActions(items,after,'Feeling connected').map(item=>item.id),['c','a','b']);
- assert.deepEqual(orderedPetalActions([...items,{id:'new',petal:'Feeling connected'}],after,'Feeling connected').map(item=>item.id),['c','a','b','new']);
+ assert.deepEqual(orderedPetalActions(items,after,'Feeling connected').map(item=>item.id),['a','c','b']);
+ assert.deepEqual(orderedPetalActions([...items,{id:'new',petal:'Feeling connected'}],after,'Feeling connected').map(item=>item.id),['a','c','b','new']);
  assert.deepEqual(orderedPetalActions(items,after,'Peace of mind').map(item=>item.id),['other']);
  assert.deepEqual(after.completions,before.completions);
  assert.deepEqual(after.edits,before.edits);
@@ -72,4 +72,15 @@ test('invalid reorder data leaves existing preferences untouched',()=>{
  const before={dismissed:[]};
  assert.equal(setPetalActionOrder(before,'Unknown',['one']),before);
  assert.equal(setPetalActionOrder(before,'Feeling connected',[null]),before);
+});
+
+test('completion counts take priority, with saved drag order breaking ties',()=>{
+ const petal='Feeling connected';
+ const items=['a','b','c','d','e'].map(id=>({id,petal}));
+ const preferences={completions:{a:1,b:4,c:4},order:{[petal]:['e','c','a','b','d']}};
+ assert.deepEqual(orderedPetalActions(items,preferences,petal).map(item=>item.id),['c','b','a','e','d']);
+ const updated=changeActionCompletion(preferences,'d',5);
+ assert.deepEqual(orderedPetalActions(items,updated,petal).map(item=>item.id),['d','c','b','a','e']);
+ const reordered=setPetalActionOrder(preferences,petal,['b','c','a','d','e']);
+ assert.deepEqual(orderedPetalActions(items,reordered,petal).map(item=>item.id),['b','c','a','d','e']);
 });

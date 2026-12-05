@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 
-export const SortablePetalList = ({ items, disabled, onReorder, getClassName, children }) => {
+export const SortablePetalList = ({ items, disabled, onReorder, getClassName, getSortGroup, children }) => {
   const list = useRef(null);
   const drag = useRef(null);
   const autoScrollFrame = useRef(null);
@@ -34,6 +34,7 @@ export const SortablePetalList = ({ items, disabled, onReorder, getClassName, ch
     let target = 0;
     current.centers.forEach((center, index) => { if (Math.abs(y - center) < Math.abs(y - current.centers[target])) target = index; });
     const ids = current.original.filter(id => id !== current.id);
+    target = Math.max(current.minimum, Math.min(current.maximum, target));
     ids.splice(target, 0, current.id);
     if (ids.join('\0') !== current.ids.join('\0')) { current.ids = ids; setPreview(ids); }
   };
@@ -54,7 +55,7 @@ export const SortablePetalList = ({ items, disabled, onReorder, getClassName, ch
     if (autoScrollFrame.current === null) autoScrollFrame.current = requestAnimationFrame(autoScroll);
   };
   return <>
-    <span className="sr-only" id={instructions}>Drag to reorder within this petal, or use the up and down arrow keys.</span>
+    <span className="sr-only" id={instructions}>Drag to reorder actions with the same completion count, or use the up and down arrow keys. Most-completed actions stay first.</span>
     <span className="sr-only" role="status">{announcement}</span>
     <ul ref={list} onPointerMove={movePointer} onPointerUp={() => finish(true)} onPointerCancel={() => finish(false)} onLostPointerCapture={() => finish(false)} className={dragging ? 'petal-sort-active' : undefined}>
       {ordered.map(item => <li key={item.id} data-sortable-action={item.id} className={[getClassName(item), dragging === item.id ? 'is-dragging' : ''].filter(Boolean).join(' ') || undefined}>
@@ -64,7 +65,7 @@ export const SortablePetalList = ({ items, disabled, onReorder, getClassName, ch
           'aria-label': `Move action item: ${item.text}`,
           'aria-describedby': instructions,
           'aria-keyshortcuts': 'ArrowUp ArrowDown',
-          title: 'Drag to reorder; arrow keys also move this item',
+          title: 'Drag to reorder within the same completion count; arrow keys also move this item',
           disabled: disabled || items.length < 2,
           onPointerDown: event => {
             if (event.button !== 0 || disabled || items.length < 2) return;
@@ -72,7 +73,8 @@ export const SortablePetalList = ({ items, disabled, onReorder, getClassName, ch
             event.currentTarget.focus({ preventScroll: true });
             list.current.setPointerCapture(event.pointerId);
             const original = ordered.map(value => value.id);
-            drag.current = { id: item.id, pointerId: event.pointerId, original, ids: original, active: false, x: event.clientX, y: event.clientY, scrollTop: list.current.scrollTop, centers: [...list.current.children].map(row => { const rect = row.getBoundingClientRect(); return rect.top + rect.height / 2; }) };
+            const group = ordered.map((value,index) => (!getSortGroup || getSortGroup(value) === getSortGroup(item)) ? index : -1).filter(index => index >= 0);
+            drag.current = { minimum:Math.min(...group), maximum:Math.max(...group), id: item.id, pointerId: event.pointerId, original, ids: original, active: false, x: event.clientX, y: event.clientY, scrollTop: list.current.scrollTop, centers: [...list.current.children].map(row => { const rect = row.getBoundingClientRect(); return rect.top + rect.height / 2; }) };
           },
           onKeyDown: event => {
             if (event.key === 'Escape' && drag.current) { event.preventDefault(); finish(false); return; }
@@ -81,7 +83,7 @@ export const SortablePetalList = ({ items, disabled, onReorder, getClassName, ch
             const ids = ordered.map(value => value.id);
             const from = ids.indexOf(item.id);
             const to = Math.max(0, Math.min(ids.length - 1, from + (event.key === 'ArrowUp' ? -1 : 1)));
-            if (from === to) return;
+            if (from === to || (getSortGroup && getSortGroup(ordered[from]) !== getSortGroup(ordered[to]))) return;
             ids.splice(from, 1); ids.splice(to, 0, item.id);
             const handle = event.currentTarget;
             onReorder(ids);
