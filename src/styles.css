@@ -3441,3 +3441,9 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .habit-sortable-list > li.is-dragging { outline:2px solid #849f51; background:#fffdf580; }
 .habit-goal-heading h3 { flex:1; }
 .habit-goal-heading .petal-drag-handle { padding:.2rem; border:0; background:transparent; color:#708c3a; font-size:1.5rem; cursor:grab; }
+
+/* Daily completion sits inside the lower-right petal, below My Notes. */
+.pinned-flower-completion { position:absolute; top:58%; left:71%; width:16%; height:16%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1cqw; color:#28532d; font-family:"Cormorant Garamond",Georgia,serif; font-size:min(1rem,4cqw); font-weight:600; line-height:1.05; text-align:center; cursor:pointer; pointer-events:auto; }
+.pinned-flower-completion input { appearance:auto; margin:0; width:5cqw; height:5cqw; accent-color:#607e35; cursor:pointer; }
+.pinned-flower-completion input:focus-visible { outline:2px solid #40583f; outline-offset:3px; }
+.pinned-flower-completion:has(input:disabled) { opacity:.6; cursor:default; }

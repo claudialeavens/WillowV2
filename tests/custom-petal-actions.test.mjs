@@ -104,3 +104,23 @@ test('hidden actions can be restored then hidden again without losing notes or o
  const individuallyHidden=hidePetalAction(restored,petal,'a');
  assert.deepEqual(individuallyHidden.restoredHiddenItems[petal],[]);
 });
+
+test('daily completion adds once, survives reload, and can undo only the chosen day',async()=>{
+ const {setPetalCompletedOn,isPetalCompletedOn,petalCompletionDate}=await import('../src/customPetalActions.js');
+ const initial={completions:{a:4},notes:{a:'Keep'},order:{'Feeling connected':['a']}};
+ const day='2026-12-05',tomorrow='2026-12-06';
+ const checked=setPetalCompletedOn(initial,'a',true,day);
+ assert.equal(checked.completions.a,5);
+ assert.equal(isPetalCompletedOn(JSON.parse(JSON.stringify(checked)),'a',day),true);
+ assert.equal(setPetalCompletedOn(checked,'a',true,day),checked);
+ assert.equal(isPetalCompletedOn(checked,'a',tomorrow),false);
+ const nextDay=setPetalCompletedOn(checked,'a',true,tomorrow);
+ assert.equal(nextDay.completions.a,6);
+ const undone=setPetalCompletedOn(nextDay,'a',false,tomorrow);
+ assert.equal(undone.completions.a,5);
+ assert.equal(isPetalCompletedOn(undone,'a',day),true);
+ assert.equal(isPetalCompletedOn(undone,'a',tomorrow),false);
+ assert.equal(setPetalCompletedOn(undone,'a',false,tomorrow),undone);
+ assert.deepEqual(undone.notes,initial.notes);assert.deepEqual(undone.order,initial.order);
+ assert.equal(petalCompletionDate(new Date(2026,11,5,23,59)),'2026-12-05');
+});

@@ -45,3 +45,16 @@ export function restoreHiddenPetalActions(preferences, petal, ids) {
 export function hidePreviouslyHiddenPetalActions(preferences, petal) {
   return { ...preferences, dismissed:[...new Set([...(preferences?.dismissed ?? []),...(preferences?.restoredHiddenItems?.[petal] ?? [])])], restoredHiddenItems:{...(preferences?.restoredHiddenItems ?? {}),[petal]:[]} };
 }
+
+export function petalCompletionDate(date = new Date()) {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+}
+export function isPetalCompletedOn(preferences, id, date = petalCompletionDate()) {
+  return actionCompletionCount(preferences,id)>0 && (preferences?.completedDays?.[id] ?? []).includes(date);
+}
+export function setPetalCompletedOn(preferences, id, checked, date = petalCompletionDate()) {
+  if(isPetalCompletedOn(preferences,id,date)===checked)return preferences;
+  const updated=changeActionCompletion(preferences,id,checked?1:-1);
+  const days=preferences?.completedDays?.[id] ?? [];
+  return {...updated,completedDays:{...(preferences?.completedDays ?? {}),[id]:checked?[...new Set([...days,date])]:days.filter(day=>day!==date)}};
+}
