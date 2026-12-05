@@ -74,14 +74,14 @@ test('invalid reorder data leaves existing preferences untouched',()=>{
  assert.equal(setPetalActionOrder(before,'Feeling connected',[null]),before);
 });
 
-test('saved manual order takes priority over all completion counts',()=>{
+test('manual order is preserved until an action earns a higher completion rank',()=>{
  const petal='Feeling connected';
  const items=['a','b','c','d','e'].map(id=>({id,petal}));
  assert.deepEqual(orderedPetalActions(items,{completions:{a:1,b:4,c:4}},petal).map(item=>item.id),['b','c','a','d','e']);
- const preferences={completions:{a:1,b:4,c:4},order:{[petal]:['e','c','a','b','d']}};
+ const preferences=setPetalActionOrder({completions:{a:1,b:4,c:4}},petal,['e','c','a','b','d']);
  assert.deepEqual(orderedPetalActions(items,preferences,petal).map(item=>item.id),['e','c','a','b','d']);
  const updated=changeActionCompletion(preferences,'d',5);
- assert.deepEqual(orderedPetalActions(items,updated,petal).map(item=>item.id),['e','c','a','b','d']);
+ assert.deepEqual(orderedPetalActions(items,updated,petal).map(item=>item.id),['d','e','c','a','b']);
  const reordered=setPetalActionOrder(preferences,petal,['b','c','a','d','e']);
  assert.deepEqual(orderedPetalActions(items,reordered,petal).map(item=>item.id),['b','c','a','d','e']);
 });
@@ -128,13 +128,13 @@ test('daily completion adds once, survives reload, and can undo only the chosen 
 test('pinned actions lead the list while saved order is retained within both groups',()=>{
  const petal='Feeling connected';
  const items=['a','b','c','d'].map(id=>({id,petal}));
- const preferences={order:{[petal]:['d','b','a','c']},completions:{a:20,c:5}};
+ const preferences=setPetalActionOrder({completions:{a:20,c:5}},petal,['d','b','a','c'],['a','b']);
  assert.deepEqual(orderedPetalActions(items,preferences,petal,['a','b']).map(item=>item.id),['b','a','d','c']);
- const saved=setPetalActionOrder(preferences,petal,['a','b','c','d']);
+ const saved=setPetalActionOrder(preferences,petal,['a','b','c','d'],['a','b']);
  const reloaded=JSON.parse(JSON.stringify(saved));
  assert.deepEqual(orderedPetalActions(items,reloaded,petal,['a','b']).map(item=>item.id),['a','b','c','d']);
- assert.deepEqual(orderedPetalActions(items,reloaded,petal,[]).map(item=>item.id),['a','b','c','d']);
- assert.deepEqual(orderedPetalActions(items,reloaded,petal,['d']).map(item=>item.id),['d','a','b','c']);
+ assert.deepEqual(orderedPetalActions(items,reloaded,petal,[]).map(item=>item.id),['a','c','b','d']);
+ assert.deepEqual(orderedPetalActions(items,reloaded,petal,['d']).map(item=>item.id),['d','a','c','b']);
 });
 
 test('permanently deleted actions cannot return through restore or archive review, but notes are retained',async()=>{
@@ -149,4 +149,37 @@ test('permanently deleted actions cannot return through restore or archive revie
  assert.equal(applyPetalEdits(items,deleted,true).length,2);
  assert.deepEqual(deleted.notes,before.notes);assert.deepEqual(deleted.completions,before.completions);
  assert.equal(before.deleted,undefined);
+});
+
+test('completion increases promote, decreases demote, and manual order survives reloads between changes',async()=>{
+ const {synchronizePetalActionOrders}=await import('../src/customPetalActions.js');
+ const petal='Feeling connected',items=['a','b','c','d'].map(id=>({id,petal}));
+ let prefs=synchronizePetalActionOrders({completions:{a:3,b:2},dismissed:[]},items);
+ const ids=()=>orderedPetalActions(items,prefs,petal).map(item=>item.id);
+ assert.deepEqual(ids(),['a','b','c','d']);
+ prefs=setPetalActionOrder(prefs,petal,['a','b','d','c']);
+ assert.deepEqual(ids(),['a','b','d','c']);
+ prefs=JSON.parse(JSON.stringify(prefs));assert.deepEqual(ids(),['a','b','d','c']);
+ prefs=changeActionCompletion(prefs,'c',3);
+ prefs=synchronizePetalActionOrders(prefs,items);
+ assert.deepEqual(ids(),['a','c','b','d']);
+ assert.equal(synchronizePetalActionOrders(prefs,items),prefs);
+ prefs=changeActionCompletion(prefs,'c',-2);
+ prefs=synchronizePetalActionOrders(prefs,items);
+ assert.deepEqual(ids(),['a','b','c','d']);
+ prefs=changeActionCompletion(prefs,'c',-1);
+ prefs=synchronizePetalActionOrders(prefs,items);
+ assert.deepEqual(ids(),['a','b','c','d']);
+ prefs=setPetalActionOrder(prefs,petal,['d','a','c','b']);
+ assert.deepEqual(ids(),['d','a','c','b']);
+ prefs=changeActionCompletion(prefs,'b',2);
+ prefs=synchronizePetalActionOrders(prefs,items);
+ assert.deepEqual(ids(),['b','d','a','c']);
+ prefs=changeActionCompletion(prefs,'b',-3);
+ prefs=synchronizePetalActionOrders(prefs,items);
+ assert.deepEqual(ids(),['d','a','b','c']);
+ prefs=synchronizePetalActionOrders(prefs,items,['c']);
+ assert.deepEqual(orderedPetalActions(items,prefs,petal,['c']).map(item=>item.id),['c','d','a','b']);
+ prefs=synchronizePetalActionOrders(prefs,items,[]);
+ assert.deepEqual(ids(),['d','a','b','c']);
 });
