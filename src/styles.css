@@ -3378,7 +3378,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .radial-pinned-garden .matters-wheel { width:100%; margin:0; }
 .radial-primary-pin { max-width:none; transform:none; translate:none; z-index:2; }
 .radial-secondary-pin { display:grid; place-items:center; z-index:2; }
-.radial-secondary-pin .secondary-pinned-flower { width:42%; height:42%; flex-basis:auto; }
+.radial-secondary-pin .secondary-pinned-flower { width:63%; height:63%; flex-basis:auto; }
 .radial-pinned-garden .personal-flower-connections { display:block; z-index:3; }
 .radial-pin-controls { position:absolute; right:0; top:0; display:flex; padding:.2rem; border-radius:1rem; background:#fffdf3d9; }
 .radial-pin-controls .petal-window-size { position:static; }
@@ -3426,8 +3426,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 @media(min-width:1201px) and (max-width:1399px) { .petal-return-blurb { top:7.5rem; } }
 
 /* Enlarge the primary pin around its existing centre; quiet pins stay small. */
-.radial-pinned-garden > .radial-primary-pin { scale:1.3; transform-origin:center; }
-.pinned-garden-viewport { padding-block:42px; margin-block:-42px; }
+.radial-pinned-garden > .radial-primary-pin { scale:1.56; transform-origin:center; }
+.pinned-garden-viewport { padding-block:79px; margin-block:-79px; }
 /* Keep the tabs clickable above the enlarged flower's overflow space. */
 .matters-page .petal-view-toggle { position:relative; z-index:4; }
 
@@ -3482,3 +3482,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 /* Preserve My petals' highlight/fade map; only the primary pin is enhanced. */
 .pinned-action-flower .personal-flower-petal { filter:saturate(1.2); }
 .pinned-action-flower > .personal-flower-art { filter:drop-shadow(0 0 12px #ffdf8180); }
+
+/* Use the enlarged primary centre for a fuller, still concise goal label. */
+.radial-pinned-garden .pinned-action-center { font-size:min(1.6rem,5.8cqw); }
+.radial-pinned-garden .pinned-action-center > strong { width:100%; max-width:100%; -webkit-line-clamp:5; }

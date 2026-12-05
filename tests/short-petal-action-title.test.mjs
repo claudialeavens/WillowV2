@@ -22,3 +22,12 @@ test('fits long labels into a bounded word and character budget', () => {
 test('marks labels cut at the word budget with three dots', () => {
   assert.ok(shortPetalActionTitle('Explore conversations about different possible futures').endsWith('...'));
 });
+
+test('enlarged primary pins can show fuller goal descriptions without expanding compact labels',()=>{
+ const text='Weaving everyday conversation One way to weave meaningful conversations into everyday hangouts is by starting with light, open-ended questions';
+ assert.equal(shortPetalActionTitle(text,{maxWords:8,maxChars:64}),'Weave meaningful everyday conversations');
+ const goal='Practice relaxed conversations during regular walks with family';
+ assert.ok(shortPetalActionTitle(goal,{maxWords:8,maxChars:64}).length>shortPetalActionTitle(goal).length);
+ assert.ok(shortPetalActionTitle(goal).length<=26);
+ assert.ok(shortPetalActionTitle(goal,{maxWords:8,maxChars:64}).length<=64);
+});

@@ -24,7 +24,7 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = 
   const pinnedItem = pinnedOnly ? visible[0] : null;
   const completedToday=!!pinnedItem && !!isCompletedOn?.(pinnedItem,today);
   const hasPinnedAction = items.some(item => item.id === pinnedId || pinnedIds.includes(item.id));
-  const pinnedTitle = pinnedItem ? shortPetalActionTitle(pinnedItem.text).split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : '';
+  const pinnedTitle = pinnedItem ? shortPetalActionTitle(pinnedItem.text, { maxWords:8, maxChars:64 }).split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : '';
   return <div className={`personal-petal-flower${pinnedOnly ? ' pinned-action-flower' : ''}`} role="group" aria-label={`${petal} ${pinnedOnly ? 'pinned action' : 'personalised actions'}`}>
     <PersonalFlowerArtwork petal={petal} growingFrom={shadingCount ?? visible.length} />
     {!pinnedOnly && visible.map((item, index) => <button key={item.id} type="button" className="personal-action-petal" style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} aria-label={`Open action item: ${item.text}`} onClick={() => onOpen(item)}>
