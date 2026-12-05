@@ -202,7 +202,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
           <label>Title<input aria-label="Title" value={detailDraft.title} onChange={event => setDetailDraft(current => ({ ...current, title: event.target.value }))} maxLength={160} required autoFocus /></label>
           <label>Content<textarea aria-label="Content" value={detailDraft.text} onChange={event => setDetailDraft(current => ({ ...current, text: event.target.value }))} maxLength={10000} required /></label>
           <div><button type="submit" disabled={editsLoading || !detailDraft.title.trim() || !detailDraft.text.trim()}>Save changes</button><button type="button" onClick={() => setDetailDraft(null)}>Cancel</button></div>
-        </form> : <><h2 id="petal-source-heading">{selected.title || shortPetalActionTitle(selected.text, { maxWords: 10, maxChars: 90 })}</h2><p>{selected.text}</p></>}
+        </form> : <><h2 id="petal-source-heading">{selected.title || shortPetalActionTitle(selected.text, { maxWords: 10, maxChars: 90 })}</h2><svg className="petal-title-flourish" viewBox="0 0 110 18" aria-hidden="true"><path d="M3 11Q28 0 55 9T107 10" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg><p className="petal-action-description">{selected.text}</p></>}
         <PetalActionNote key={selected.id} initialOpen={notesOpen} onWorkspaceClose={() => { if (notesOpen) dialog.current?.close(); }} item={selected} preferences={preferences} onSave={savePreferences} disabled={editsLoading} status={editStatus} />
         {selected.record && <details className="petal-source-conversation">
           <summary>Review source conversation</summary>

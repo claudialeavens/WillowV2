@@ -3510,3 +3510,10 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .petal-detail-form button { padding: .6rem 1rem; border: 1px solid #bac6a9; border-radius: .6rem; background: #eaf0dd; color: inherit; cursor: pointer; }
 
 .pinned-flower-celebration > .pinned-celebration-decor { position:absolute; inset:0; overflow:visible; color:#98ad51; transform:scale(.8); }
+
+.petal-source-dialog { width:min(40rem,calc(100vw - 2rem)); }
+.petal-source-dialog .whole-self-dialog-content { text-align:left; }
+.petal-source-dialog h2 { margin:1rem 0 .25rem; line-height:1.15; text-wrap:pretty; }
+.petal-title-flourish { display:block; width:6.5rem; height:1.1rem; margin:0 0 .9rem; color:#87a93f; }
+.petal-source-dialog .petal-action-description { line-height:1.65; white-space:pre-wrap; overflow-wrap:anywhere; }
+.petal-source-dialog .petal-action-note { margin-top:1rem; }
