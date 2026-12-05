@@ -13,6 +13,7 @@ import { ActionCompletion } from './ActionCompletion';
 import { SortablePetalList } from './SortablePetalList';
 import { PetalBranchArtwork } from './PetalBranchArtwork';
 import { PersonalPetalFlower } from './PersonalPetalFlower';
+import { shortPetalActionTitle } from './shortPetalActionTitle';
 import { PersonalFlowerConnections } from './PersonalFlowerConnections';
 import { PinnedPetalGarden } from './PinnedPetalGarden';
 
@@ -185,7 +186,19 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
     </div>
     {!pinnedOnly && (archive.loading || review.state !== 'complete' || (userId && !archive.synced)) && <p className="my-petals-status" role="status">{archive.loading ? 'Loading your archive…' : review.state === 'loading' ? `Reviewing your archive for action items… ${review.progress}` : ''}{review.state === 'partial' && ' Full review is temporarily unavailable; showing extracted items. Reopen My petals to retry.'}{!archive.loading && userId && !archive.synced && ' Account history is unavailable; showing what is saved on this device.'}</p>}
     <dialog ref={dialog} className="whole-self-dialog petal-source-dialog" aria-labelledby="petal-source-heading" onClose={() => { setSelected(null); setNotesOpen(false); }} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
-      {selected && <div className="whole-self-dialog-content"><button type="button" className="whole-self-close" aria-label="Close recommendation" onClick={() => dialog.current?.close()} autoFocus><X aria-hidden="true" /></button><h2 id="petal-source-heading">{selected.petal}</h2><p>{selected.text}</p><div className="petal-popup-pin"><PetalPinButton item={selected} showLabel /></div><PetalActionNote key={selected.id} initialOpen={notesOpen} onWorkspaceClose={() => { if (notesOpen) dialog.current?.close(); }} item={selected} preferences={preferences} onSave={savePreferences} disabled={editsLoading} status={editStatus} /><p className="petal-source-label">{selected.role === 'assistant' ? 'Suggested by Willow' : selected.role === 'user' ? 'From your words' : selected.role === 'takeaway' ? 'From a conversation takeaway' : 'Saved by you'} · {selected.sourceTitle}</p>{selected.record && <details className="petal-source-conversation"><summary>Review source conversation</summary>{selected.record.summary?.takeaway && <p>{selected.record.summary.takeaway}</p>}{selected.record.messages?.filter(message => ['user', 'assistant'].includes(message.role)).map((message, index) => <div key={index}><strong>{message.role === 'user' ? 'You' : 'Willow'}</strong><p>{message.content}</p></div>)}</details>}<button type="button" className="tracking-continue" onClick={() => { dialog.current?.close(); onContinue(selected); }}>Work on this with Willow <ChevronRight aria-hidden="true" /></button></div>}
+      {selected && <div className="whole-self-dialog-content">
+        <button type="button" className="whole-self-close" aria-label="Close recommendation" onClick={() => dialog.current?.close()} autoFocus><X aria-hidden="true" /></button>
+        <p className="discovery-eyebrow"><Leaf aria-hidden="true" /> Nourish &amp; Flourish · {selected.petal}</p>
+        <h2 id="petal-source-heading">{shortPetalActionTitle(selected.text, { maxWords: 10, maxChars: 90 })}</h2>
+        <p>{selected.text}</p>
+        <PetalActionNote key={selected.id} initialOpen={notesOpen} onWorkspaceClose={() => { if (notesOpen) dialog.current?.close(); }} item={selected} preferences={preferences} onSave={savePreferences} disabled={editsLoading} status={editStatus} />
+        {selected.record && <details className="petal-source-conversation">
+          <summary>Review source conversation</summary>
+          {selected.record.summary?.takeaway && <p>{selected.record.summary.takeaway}</p>}
+          {selected.record.messages?.filter(message => ['user', 'assistant'].includes(message.role)).map((message, index) => <div key={index}><strong>{message.role === 'user' ? 'You' : 'Willow'}</strong><p>{message.content}</p></div>)}
+        </details>}
+        <button type="button" className="tracking-continue" onClick={() => { dialog.current?.close(); onContinue(selected); }}>Explore further with Willow <ChevronRight aria-hidden="true" /></button>
+      </div>}
     </dialog>
 
   </>;

@@ -3136,7 +3136,9 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .petal-exploration-close:focus-visible { outline: 2px solid #536c4d; outline-offset: 2px; }
 .petal-exploration-panel .discovery-content { width: 100%; margin: 0; padding: 0; }
 .matters-page .petal-exploration-panel .discovery-content h1 { font-size: clamp(1.8rem, 2.2vw, 2.5rem); white-space: normal; line-height: 1.08; overflow-wrap: anywhere; }
-.petal-exploration-panel .discovery-eyebrow { justify-content: flex-start; font-size: .7rem; }
+.petal-exploration-panel .discovery-eyebrow,
+.petal-source-dialog .discovery-eyebrow { justify-content: flex-start; font-size: .7rem; }
+.petal-source-dialog .discovery-eyebrow { margin: 0 2rem 1rem 0; }
 .petal-exploration-panel .discovery-content h2 { font-size: 1.45rem; }
 .petal-exploration-panel .discovery-starting-points > button, .petal-exploration-panel .discovery-other { gap: .6rem; padding: .8rem; }
 .petal-exploration-panel .discovery-content button strong { font-size: .9rem; }
