@@ -2552,8 +2552,8 @@ button {
 .matters-petal-label { position: absolute; top: 9%; left: 34%; width: 32%; height: 24%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35rem; transform: rotate(var(--label-angle)); font-size: clamp(.85rem, 2.7vw, 1.25rem); font-weight: 500; line-height: 1.15; }
 .matters-petal-label > span { max-width: 8ch; }
 .matters-wheel-explore .matters-petal-label { top: 3%; height: 30%; }
-.matters-petal-label .matters-petal-explore { display: inline-flex; align-items: center; justify-content: center; gap: .1rem; max-width: none; margin-top: .2rem; font-size: .8em; text-decoration: underline; text-underline-offset: .15em; }
-.matters-petal-label .matters-petal-explore svg { width: 1em; height: 1em; }
+.matters-petal-label .matters-petal-explore { position:relative; display:block; width:max-content; max-width: none; margin-top: .2rem; font-size: .8em; text-decoration: underline; text-underline-offset: .15em; }
+.matters-page .matters-petal-label .matters-petal-explore > svg { position:absolute; left:calc(100% + .2em); top:50%; transform:translateY(-50%); width:1em; height:1em; }
 .matters-petal-label svg { width: clamp(1.5rem, 5vw, 2.5rem); height: clamp(1.5rem, 5vw, 2.5rem); stroke-width: 1.4; flex-shrink: 0; }
 .matters-petal-button:hover { background: #ffffff30; }
 .matters-petal-button:focus-visible { background: #b0c38360; outline: none; }
