@@ -36,7 +36,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
       const bounds=page.getBoundingClientRect();
       const titleRight=heading.getBoundingClientRect().right-bounds.left;
       const previousLeft=bounds.width*.71;
-      blurb.style.setProperty('--return-blurb-left',`${titleRight+Math.max(0,previousLeft-titleRight)/2}px`);
+      blurb.style.setProperty('--return-blurb-left',`${titleRight+Math.max(0,previousLeft-titleRight)/4}px`);
     };
     const observer=new ResizeObserver(measure);
     observer.observe(heading);observer.observe(page);
