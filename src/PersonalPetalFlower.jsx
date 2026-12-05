@@ -5,7 +5,7 @@ import { PersonalFlowerArtwork } from './PersonalFlowerArtwork';
 import { petalCompletionDate } from './customPetalActions';
 import { FittedPetalLabel } from './FittedPetalLabel';
 
-export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = [], multiplePins = false, onOpen, onNotes, onExpand, onExplore, isCompletedOn, onCompleteToday, completionDisabled = false, pinnedOnly = false }) => {
+export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = [], multiplePins = false, onOpen, onNotes, onExpand, onExplore, isCompletedOn, onCompleteToday, completionDisabled = false, shadingCount, pinnedOnly = false }) => {
   const [today,setToday]=useState(petalCompletionDate);
   useEffect(()=>{
     let timer;
@@ -26,7 +26,7 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = 
   const hasPinnedAction = items.some(item => item.id === pinnedId || pinnedIds.includes(item.id));
   const pinnedTitle = pinnedItem ? shortPetalActionTitle(pinnedItem.text).split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ') : '';
   return <div className={`personal-petal-flower${pinnedOnly ? ' pinned-action-flower' : ''}`} role="group" aria-label={`${petal} ${pinnedOnly ? 'pinned action' : 'personalised actions'}`}>
-    <PersonalFlowerArtwork petal={petal} growingFrom={pinnedOnly ? 6 : visible.length} />
+    <PersonalFlowerArtwork petal={petal} growingFrom={shadingCount ?? visible.length} />
     {!pinnedOnly && visible.map((item, index) => <button key={item.id} type="button" className="personal-action-petal" style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} aria-label={`Open action item: ${item.text}`} onClick={() => onOpen(item)}>
       <FittedPetalLabel text={shortPetalActionTitle(item.text)} index={index} badge={item.id === pinnedId || pinnedIds.includes(item.id) ? 'Pinned' : null} />
     </button>)}

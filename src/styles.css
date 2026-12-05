@@ -3478,3 +3478,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 
 .pinned-flower-celebration { position:absolute; left:13.5%; top:59.5%; width:14%; height:14%; color:#304b36; pointer-events:none; }
 .pinned-flower-celebration > svg { display:block; width:100%; height:100%; }
+
+/* Preserve My petals' highlight/fade map; only the primary pin is enhanced. */
+.pinned-action-flower .personal-flower-petal { filter:saturate(1.2); }
+.pinned-action-flower > .personal-flower-art { filter:drop-shadow(0 0 12px #ffdf8180); }

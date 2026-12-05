@@ -8,7 +8,7 @@ import { PetalPinButton } from './PetalPin';
 import { radialPinnedLayout } from './radialPinnedLayout';
 
 const icons = [Users, Sprout, Sun, Leaf, Heart, ListChecks];
-export const PinnedPetalGarden = ({ items, primaryId, flower, exploration, exploringPetal, onSelect, onOpen, onNotes, onExplore, onExpand, isCompletedOn, onCompleteToday, completionDisabled, disabled }) => {
+export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, exploration, exploringPetal, onSelect, onOpen, onNotes, onExplore, onExpand, isCompletedOn, onCompleteToday, completionDisabled, disabled }) => {
   const viewport = useRef(null);
   const [space, setSpace] = useState({ width:960, height:900 });
   const width = space.width;
@@ -46,9 +46,9 @@ export const PinnedPetalGarden = ({ items, primaryId, flower, exploration, explo
         {items.map(item => {
           const slot = layout.pins[item.id];
           return item.id === primaryId ? <section key={item.id} className={`pinned-flower-section personal-flower-section petal-recommendations-${slot.category} radial-primary-pin`} style={box(slot)} aria-label={`${item.petal} pinned action`}>
-            <PersonalPetalFlower isCompletedOn={isCompletedOn} onCompleteToday={onCompleteToday} completionDisabled={completionDisabled} pinnedOnly multiplePins={items.length > 1} petal={item.petal} items={[item]} Icon={icons[slot.category]} pinnedId={primaryId} onExplore={onExplore} onOpen={onOpen} onNotes={onNotes} />
+            <PersonalPetalFlower shadingCount={petalCounts[item.petal]} isCompletedOn={isCompletedOn} onCompleteToday={onCompleteToday} completionDisabled={completionDisabled} pinnedOnly multiplePins={items.length > 1} petal={item.petal} items={[item]} Icon={icons[slot.category]} pinnedId={primaryId} onExplore={onExplore} onOpen={onOpen} onNotes={onNotes} />
             <div className="petal-edit-controls radial-pin-controls"><PetalPinButton item={item} /><button type="button" className="petal-window-size" aria-label={`Expand ${item.petal} window`} title="Expand window" onClick={() => onExpand(item.petal)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M11 4H4v16h16v-7M14 3h7v7m0-7L11 13" /></svg></button></div>
-          </section> : <div key={item.id} className={`radial-secondary-pin petal-recommendations-${slot.category}`} style={box(slot)}><SmallPin item={item} onSelect={onSelect} disabled={disabled} /></div>;
+          </section> : <div key={item.id} className={`radial-secondary-pin petal-recommendations-${slot.category}`} style={box(slot)}><SmallPin shadingCount={petalCounts[item.petal]} item={item} onSelect={onSelect} disabled={disabled} /></div>;
         })}
       </div>
     </div>

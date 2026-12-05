@@ -4,9 +4,9 @@ import { PETAL_NAMES } from './petalRecommendations';
 import { PersonalFlowerArtwork } from './PersonalFlowerArtwork';
 import { layoutSecondaryPins } from './secondaryPinLayout';
 
-export const SmallPin = ({ item, onSelect, disabled }) => {
+export const SmallPin = ({ item, onSelect, disabled, shadingCount = 6 }) => {
   return <button type="button" className="secondary-pinned-flower" data-petal-index={PETAL_NAMES.indexOf(item.petal)} data-pin-id={item.id} aria-label={`Make primary pin: ${item.text}`} disabled={disabled} onClick={() => onSelect(item)}>
-    <PersonalFlowerArtwork petal={item.petal} center /><Leaf className="secondary-pin-symbol" aria-hidden="true" />
+    <PersonalFlowerArtwork petal={item.petal} growingFrom={shadingCount} center /><Leaf className="secondary-pin-symbol" aria-hidden="true" />
   </button>;
 };
 
