@@ -3432,3 +3432,12 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 
 .explore-pinned-garden .petal-recommendations li { grid-template-columns:auto minmax(0,1fr) auto auto auto; }
 .explore-pinned-garden .petal-recommendations li > .petal-expand-action { grid-column:5; }
+
+.sortable-rows > li { cursor:grab; }
+.sortable-rows.petal-sort-active > li { cursor:grabbing; user-select:none; }
+.sortable-rows > li > .petal-recommendation { cursor:grab; }
+.habit-sortable-list { list-style:none; padding:0; margin:0; }
+.habit-sortable-list > li { border-radius:1rem; }
+.habit-sortable-list > li.is-dragging { outline:2px solid #849f51; background:#fffdf580; }
+.habit-goal-heading h3 { flex:1; }
+.habit-goal-heading .petal-drag-handle { padding:.2rem; border:0; background:transparent; color:#708c3a; font-size:1.5rem; cursor:grab; }

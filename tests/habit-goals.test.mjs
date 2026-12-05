@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { deleteHabitGoal, habitGoals, saveHabitGoal, toggleGoalDay } from '../src/habitGoals.js';
+import { deleteHabitGoal, habitGoals, saveHabitGoal, toggleGoalDay, setHabitGoalOrder } from '../src/habitGoals.js';
 const original = { title: 'Movement', intention: 'Feel good', days: ['2026-11-2'], note: 'More energy' };
 test('existing habit and check-ins remain the first goal', () => {
   assert.deepEqual(habitGoals(original), [{ id: 'primary', title: 'Movement', days: ['2026-11-2'] }]);
@@ -43,4 +43,16 @@ test('deleting the primary goal stays deleted after saving and reloading', () =>
   assert.equal(removed.intention, original.intention);
   assert.deepEqual(habitGoals(deleteHabitGoal(removed, 'walk')), []);
   assert.equal(habitGoals(saveHabitGoal(deleteHabitGoal(removed, 'walk'), { id: 'new', title: 'Read' })).length, 1);
+});
+
+test('manual habit order survives check-ins, editing and newly added goals',()=>{
+ const habit={...original,goals:[{id:'a',title:'Read',days:[]},{id:'b',title:'Rest',days:[]}]};
+ const ordered=setHabitGoalOrder(habit,['b','primary','a']);
+ assert.deepEqual(habitGoals(ordered).map(goal=>goal.id),['b','primary','a']);
+ const checked=toggleGoalDay(ordered,'a','2026-12-05');
+ const edited=saveHabitGoal(checked,{id:'a',title:'Read more'});
+ const added=saveHabitGoal(edited,{id:'new',title:'Walk'});
+ assert.deepEqual(habitGoals(added).map(goal=>goal.id),['b','primary','a','new']);
+ assert.deepEqual(habitGoals(added).find(goal=>goal.id==='a').days,['2026-12-05']);
+ assert.equal(habit.goalOrder,undefined);
 });

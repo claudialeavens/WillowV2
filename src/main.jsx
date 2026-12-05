@@ -44,7 +44,7 @@ import { useAuth } from './useAuth';
 import { useTrackingRecord } from './useTrackingRecord';
 import { useDailyLandingQuote } from './useDailyLandingQuote';
 import { setMicrophoneEnabled, setSpeakerEnabled, useAudioModes } from './useAudioModes';
-import { deleteHabitGoal, habitGoals, saveHabitGoal, shortGoalTitle, toggleGoalDay } from './habitGoals';
+import { deleteHabitGoal, habitGoals, saveHabitGoal, shortGoalTitle, toggleGoalDay, setHabitGoalOrder } from './habitGoals';
 import { SPEAKER_VOICES, useVoicePreference } from './useVoicePreference';
 import { getVoicePlaybackRate } from './textToSpeech';
 import { setVoicePreviewActive } from './voicePreviewState';
@@ -53,6 +53,7 @@ import { getLatestConversation, recordActivity } from './conversationStore';
 import { Archive } from './Archive';
 import { MenuNotes } from './MenuNotes';
 import { MyPetals } from './MyPetals';
+import { SortablePetalList } from './SortablePetalList';
 import { FavouritePractices } from './FavouritePractices';
 import { AccountPetalInspiration } from './AccountPetalInspiration';
 import { PetalPinProvider } from './PetalPin';
@@ -999,11 +1000,12 @@ const DailyHabitPage = ({ onBack, onHome, userId }) => {
           </form>
         ) : <div className="habit-focus"><Sprout aria-hidden="true" /><div><h2>{habit.title}</h2><p>{habit.intention}</p></div></div>}
         <h2 className="habit-section-title">Your rhythm</h2>
-        {habitGoals(habit).map((goal) => {
+        <SortablePetalList className="habit-sortable-list" itemKind="goal" items={habitGoals(habit)} disabled={!!goalEditor || editing} onReorder={ids=>setHabit(current=>setHabitGoalOrder(current,ids))}>
+        {(goal,handleProps) => {
           const completed = week.filter(({ key }) => goal.days.includes(key)).length;
           const percentage = Math.round(completed / 7 * 100);
           return <section className="habit-goal" key={goal.id} aria-label={goal.title}>
-            <div className="habit-goal-heading"><h3>{goal.title}</h3><button type="button" onClick={() => setGoalEditor({ id: goal.id, title: goal.title })} aria-label={`Edit ${goal.title}`}>Edit</button></div>
+            <div className="habit-goal-heading"><button {...handleProps}><span aria-hidden="true">⠿</span></button><h3>{goal.title}</h3><button type="button" onClick={() => setGoalEditor({ id: goal.id, title: goal.title })} aria-label={`Edit ${goal.title}`}>Edit</button></div>
             {goalEditor?.id === goal.id && <form className="habit-goal-editor" onSubmit={(event) => {
               event.preventDefault();
               setHabit((current) => saveHabitGoal(current, goalEditor));
@@ -1025,7 +1027,8 @@ const DailyHabitPage = ({ onBack, onHome, userId }) => {
         <p className="habit-count"><CalendarCheck aria-hidden="true" />{completed} of 7 days this week</p>
         <div className="habit-progress"><progress max="7" value={completed} aria-label={`${goal.title}: days completed this week`} /><strong>{percentage}%</strong></div>
           </section>;
-        })}
+        }}
+        </SortablePetalList>
         {goalEditor && !habitGoals(habit).some((goal) => goal.id === goalEditor.id) && <form className="habit-goal-editor" onSubmit={(event) => {
           event.preventDefault();
           setHabit((current) => saveHabitGoal(current, goalEditor));

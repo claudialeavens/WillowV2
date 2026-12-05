@@ -29,7 +29,7 @@ export function changeActionCompletion(preferences, id, delta) {
 }
 export function orderedPetalActions(items, preferences, petal) {
   const ranks = new Map((preferences?.order?.[petal] ?? []).map((id, index) => [id, index]));
-  return items.filter(item => item.petal === petal).sort((a, b) => actionCompletionCount(preferences, b.id) - actionCompletionCount(preferences, a.id) || (ranks.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (ranks.get(b.id) ?? Number.MAX_SAFE_INTEGER));
+  return items.filter(item => item.petal === petal).sort((a, b) => (ranks.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (ranks.get(b.id) ?? Number.MAX_SAFE_INTEGER) || actionCompletionCount(preferences, b.id) - actionCompletionCount(preferences, a.id));
 }
 export function setPetalActionOrder(preferences, petal, ids) {
   if (!PETAL_NAMES.includes(petal) || !Array.isArray(ids) || !ids.every(id => typeof id === 'string')) return preferences;

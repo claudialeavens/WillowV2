@@ -1,7 +1,11 @@
 export const habitGoals = (habit) => [
   ...(habit.primaryGoalDeleted ? [] : [{ id: 'primary', title: habit.title, days: habit.days }]),
   ...(habit.goals ?? []),
-];
+].sort((a,b) => {
+  const order=habit.goalOrder ?? [];
+  const rank=id=>{const index=order.indexOf(id);return index<0?Number.MAX_SAFE_INTEGER:index;};
+  return rank(a.id)-rank(b.id);
+});
 
 export const toggleGoalDay = (habit, goalId, dateKey) => {
   const toggle = (days) => days.includes(dateKey)
@@ -26,3 +30,5 @@ export const shortGoalTitle = (title) => title.trim().split(/\s+/).slice(0, 3).j
 export const deleteHabitGoal = (habit, goalId) => goalId === 'primary'
   ? { ...habit, primaryGoalDeleted: true, days: [] }
   : { ...habit, goals: (habit.goals ?? []).filter(goal => goal.id !== goalId) };
+
+export const setHabitGoalOrder = (habit, ids) => ({ ...habit, goalOrder:[...new Set(ids)] });
