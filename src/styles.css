@@ -3486,3 +3486,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 /* Use the enlarged primary centre for a fuller, still concise goal label. */
 .radial-pinned-garden .pinned-action-center { font-size:min(1.6rem,5.8cqw); }
 .radial-pinned-garden .pinned-action-center > strong { width:100%; max-width:100%; -webkit-line-clamp:5; }
+
+/* Lift the centre content so long bottom lines clear the curved circle edge. */
+.radial-pinned-garden .pinned-action-center { padding-inline:2cqw; }
+.radial-pinned-garden .pinned-action-center > svg,
+.radial-pinned-garden .pinned-action-center > strong { transform:translateY(-2cqw); }
