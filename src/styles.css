@@ -2639,7 +2639,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .petal-source-conversation summary { cursor: pointer; }
 .petal-source-conversation > div { padding: 1rem 0; border-bottom: 1px solid #d9dfd0; }
 .petal-source-conversation p { white-space: pre-wrap; overflow-wrap: anywhere; }
-.petal-source-dialog .tracking-continue { margin-top: 1.5rem; }
+.petal-source-dialog .tracking-continue { width: fit-content; max-width: 100%; margin: 1.5rem auto 0; padding: .45rem 1.2rem; border: 1px solid #d9d6b5; background: transparent; color: #40583f; font-size: 1.15rem; font-weight: 500; gap: .6rem; }
+.petal-source-dialog .tracking-continue:hover { background: #f0f1e5; border-color: #aab58d; }
 @media (max-width: 1050px) {
   .my-petals-garden { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; gap: .75rem; }
   .my-petals-flower { grid-area: 1 / 1 / 2 / 3; width: min(100%, 26rem); justify-self: center; }
