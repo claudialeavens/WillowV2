@@ -3221,7 +3221,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .favourite-practice-player audio, .favourite-practice-player video { width: 100%; max-height: 65svh; }
 .favourite-practice-player iframe { width: 100%; height: min(60svh, 32rem); border: 0; border-radius: .75rem; background: white; }
 
-.pinned-flower-notes { position: absolute; top: 26.5%; left: 70%; width: 15%; height: 13.5%; box-sizing: border-box; display: grid; place-items: center; padding: .15rem; border: 0; border-radius: .5rem; background: transparent; color: #28532d; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(.65rem, 4.4cqw, 1.15rem); font-weight: 600; line-height: 1.05; text-align: center; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
+.pinned-flower-notes { position: absolute; top: 28.75%; left: 67.5%; width: 15%; height: 13.5%; box-sizing: border-box; display: grid; place-items: center; padding: .15rem; border: 0; border-radius: .5rem; background: transparent; color: #28532d; font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(.65rem, 4.4cqw, 1.15rem); font-weight: 600; line-height: 1.05; text-align: center; text-decoration: underline; text-underline-offset: .15em; cursor: pointer; }
 .pinned-flower-notes:hover { background: #fffdf544; }
 .pinned-flower-notes:focus-visible { outline: 2px solid #536c4d; outline-offset: 3px; }
 
@@ -3444,7 +3444,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .habit-goal-heading .petal-drag-handle { padding:.2rem; border:0; background:transparent; color:#708c3a; font-size:1.5rem; cursor:grab; }
 
 /* Daily completion sits inside the lower-right petal, below My Notes. */
-.pinned-flower-completion { position:absolute; top:58%; left:71%; width:16%; height:16%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1cqw; color:#28532d; font-family:"Cormorant Garamond",Georgia,serif; font-size:min(1rem,4cqw); font-weight:600; line-height:1.05; text-align:center; cursor:pointer; pointer-events:auto; }
+.pinned-flower-completion { position:absolute; top:56.5%; left:67%; width:16%; height:16%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1cqw; color:#28532d; font-family:"Cormorant Garamond",Georgia,serif; font-size:min(1rem,4cqw); font-weight:600; line-height:1.05; text-align:center; cursor:pointer; pointer-events:auto; }
 .pinned-flower-completion input { appearance:auto; margin:0; width:5cqw; height:5cqw; accent-color:#607e35; cursor:pointer; }
 .pinned-flower-completion input:focus-visible { outline:2px solid #40583f; outline-offset:3px; }
 .pinned-flower-completion:has(input:disabled) { opacity:.6; cursor:default; }
@@ -3476,7 +3476,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   .personal-flower-garden:has(> .is-expanded) .personal-action-label > small { font-size:.7em; }
 }
 
-.pinned-flower-celebration { position:absolute; left:13.5%; top:59.5%; width:14%; height:14%; color:#304b36; pointer-events:none; }
+.pinned-flower-celebration { position:absolute; left:18%; top:28.5%; width:14%; height:14%; color:#304b36; pointer-events:none; }
 .pinned-flower-celebration > svg { display:block; width:100%; height:100%; }
 
 /* Preserve My petals' highlight/fade map; only the primary pin is enhanced. */
