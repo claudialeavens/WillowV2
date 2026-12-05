@@ -29,12 +29,13 @@ export const SortablePetalList = ({ items, disabled, onReorder, getClassName = (
   const updatePreview = () => {
     const current = drag.current;
     if (!current?.active || !list.current) return;
-    const rect = list.current.getBoundingClientRect();
-    if (current.clientY < rect.top + 25) list.current.scrollTop -= 10;
-    if (current.clientY > rect.bottom - 25) list.current.scrollTop += 10;
+    const scrollNode=current.scrollNode;
+    const rect = scrollNode.getBoundingClientRect();
+    if (current.clientY < rect.top + 25) scrollNode.scrollTop -= 10;
+    if (current.clientY > rect.bottom - 25) scrollNode.scrollTop += 10;
     if (current.clientY < 60) window.scrollBy(0,-10);
     if (current.clientY > window.innerHeight-60) window.scrollBy(0,10);
-    const y = current.clientY + list.current.scrollTop - current.scrollTop + window.scrollY - current.windowScroll;
+    const y = current.clientY + scrollNode.scrollTop - current.scrollTop + window.scrollY - current.windowScroll;
     let target = 0;
     current.centers.forEach((center, index) => { if (Math.abs(y - center) < Math.abs(y - current.centers[target])) target = index; });
     const ids = current.original.filter(id => id !== current.id);
@@ -64,9 +65,12 @@ export const SortablePetalList = ({ items, disabled, onReorder, getClassName = (
     if(event.button!==0 || disabled || items.length<2 || (!handle && event.pointerType==='touch'))return;
     if(!handle && event.target.closest('input,textarea,select,a,button:not(.petal-recommendation),[contenteditable="true"]'))return;
     if(handle){event.preventDefault();event.stopPropagation();event.currentTarget.focus({preventScroll:true});}
+    let scrollNode=list.current;
+    while(scrollNode.parentElement && !(scrollNode.scrollHeight>scrollNode.clientHeight && /auto|scroll/.test(getComputedStyle(scrollNode).overflowY)))scrollNode=scrollNode.parentElement;
+    if(scrollNode===document.documentElement || scrollNode===document.body)scrollNode=list.current;
     const original=ordered.map(value=>value.id);
     const group=ordered.map((value,index)=>(!getSortGroup || getSortGroup(value)===getSortGroup(item))?index:-1).filter(index=>index>=0);
-    drag.current={minimum:Math.min(...group),maximum:Math.max(...group),id:item.id,pointerId:event.pointerId,original,ids:original,active:false,x:event.clientX,y:event.clientY,scrollTop:list.current.scrollTop,windowScroll:window.scrollY,centers:[...list.current.children].map(row=>{const rect=row.getBoundingClientRect();return rect.top+rect.height/2;})};
+    drag.current={minimum:Math.min(...group),maximum:Math.max(...group),id:item.id,pointerId:event.pointerId,original,ids:original,active:false,x:event.clientX,y:event.clientY,scrollNode,scrollTop:scrollNode.scrollTop,windowScroll:window.scrollY,centers:[...list.current.children].map(row=>{const rect=row.getBoundingClientRect();return rect.top+rect.height/2;})};
   };
   return <>
     <span className="sr-only" id={instructions}>Drag a row to reorder, or use the drag handle and up and down arrow keys. Your saved order takes priority.{getSortGroup && ' Pinned items stay at the top; reorder within each group.'}</span>

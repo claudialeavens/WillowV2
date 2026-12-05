@@ -3447,3 +3447,30 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .pinned-flower-completion input { appearance:auto; margin:0; width:5cqw; height:5cqw; accent-color:#607e35; cursor:pointer; }
 .pinned-flower-completion input:focus-visible { outline:2px solid #40583f; outline-offset:3px; }
 .pinned-flower-completion:has(input:disabled) { opacity:.6; cursor:default; }
+
+/* Keep the whole garden visible alongside the expanded My petals list. */
+@media(min-width:1200px) {
+  .matters-page .stable-petal-garden.personal-flower-garden:has(> .is-expanded) { width:48%; align-self:flex-start; grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr); grid-template-rows:repeat(3,12rem); gap:1rem; align-items:center; }
+  .matters-page .personal-flower-garden:has(> .is-expanded) > .my-petals-flower { grid-area:1 / 2 / 4 / 3; width:100%; align-self:center; transform:none; }
+  .matters-page .personal-flower-garden:has(> .is-expanded) > .petal-recommendations:not(.is-expanded) { grid-area:auto; width:100%; }
+  .matters-page .personal-flower-garden:has(> .is-expanded) > .petal-recommendations-0:not(.is-expanded) { grid-area:1 / 1; }
+  .matters-page .personal-flower-garden:has(> .is-expanded) > .petal-recommendations-5:not(.is-expanded) { grid-area:2 / 1; }
+  .matters-page .personal-flower-garden:has(> .is-expanded) > .petal-recommendations-4:not(.is-expanded) { grid-area:3 / 1; }
+  .matters-page .personal-flower-garden:has(> .is-expanded) > .petal-recommendations-1:not(.is-expanded) { grid-area:1 / 3; }
+  .matters-page .personal-flower-garden:has(> .is-expanded) > .petal-recommendations-2:not(.is-expanded) { grid-area:2 / 3; }
+  .matters-page .personal-flower-garden:has(> .is-expanded) > .petal-recommendations-3:not(.is-expanded) { grid-area:3 / 3; }
+  .matters-page .personal-flower-garden > .petal-recommendations.is-expanded { position:absolute; inset:0 auto auto calc(100% + 1rem); width:calc(108.333333% - 1rem); max-height:calc(100svh - 16rem); overflow:auto; grid-area:auto; box-sizing:border-box; grid-template-columns:minmax(0,1fr); }
+  .matters-page .personal-flower-garden > .petal-recommendations.is-expanded > .petal-branch-flower { display:none; }
+  .matters-page .personal-flower-garden > .petal-recommendations.is-expanded > ul { grid-column:1; max-height:none; overflow:visible; }
+  .matters-page .personal-flower-garden > .petal-recommendations.is-expanded > .petal-add-form,
+  .matters-page .personal-flower-garden > .petal-recommendations.is-expanded > .petal-add-empty,
+  .matters-page .personal-flower-garden > .petal-recommendations.is-expanded > .petal-box-edit-status { grid-column:1; }
+  .personal-flower-garden:has(> .is-expanded) .matters-wheel { container-type:inline-size; }
+  .personal-flower-garden:has(> .is-expanded) .matters-petal-label { font-size:clamp(.7rem,2.8cqw,1.3rem); }
+  .personal-flower-garden:has(> .is-expanded) .matters-wheel-center { font-size:clamp(.8rem,3cqw,1.4rem); }
+}
+@media(min-width:1200px) {
+  .personal-flower-garden:has(> .is-expanded) .personal-petal-flower { container-type:inline-size; }
+  .personal-flower-garden:has(> .is-expanded) .personal-action-label.fitted-petal-label { font-size:clamp(.6rem,4.8cqw,.875rem); gap:.05rem; }
+  .personal-flower-garden:has(> .is-expanded) .personal-action-label > small { font-size:.7em; }
+}
