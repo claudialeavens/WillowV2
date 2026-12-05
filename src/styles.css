@@ -3508,3 +3508,5 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .petal-detail-form textarea { min-height: 14rem; resize: vertical; line-height: 1.6; }
 .petal-detail-form > div { display: flex; gap: .75rem; }
 .petal-detail-form button { padding: .6rem 1rem; border: 1px solid #bac6a9; border-radius: .6rem; background: #eaf0dd; color: inherit; cursor: pointer; }
+
+.pinned-flower-celebration > .pinned-celebration-decor { position:absolute; inset:0; overflow:visible; color:#98ad51; transform:scale(.8); }
