@@ -43,6 +43,14 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = 
         </svg>
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="currentColor" strokeWidth="2.5" /><ellipse cx="35" cy="37" rx="2.5" ry="3.5" fill="currentColor" /><ellipse cx="65" cy="37" rx="2.5" ry="3.5" fill="currentColor" /><path d="M23 51C23 86 77 86 77 51" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg>
       </span>}
+      {completedToday && <span className="pinned-flower-starburst" role="img" aria-label="Celebrating today's progress">
+        <svg viewBox="0 0 100 110" aria-hidden="true">
+          <g fill="none" stroke="#7f9b3c" strokeWidth="3" strokeLinecap="round"><path d="M43 78Q30 43 13 51M51 74Q48 40 62 30M59 78Q72 44 88 48" /><path d="M43 99Q58 103 75 86" strokeWidth="2" /></g>
+          <path d="M51 93Q24 100 19 85Q38 76 51 93ZM61 96Q61 76 84 78Q83 95 61 96Z" fill="#97b344" />
+          <path d="m49 5 5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z" fill="#a6be4e" stroke="#385c32" strokeWidth="2" strokeLinejoin="round" />
+          <g fill="#d9b947"><path d="m16 27 2.5 5 5.5 1-4 4 1 5.5-5-2.5-5 2.5 1-5.5-4-4 5.5-1ZM83 26l2.5 5 5.5 1-4 4 1 5.5-5-2.5-5 2.5 1-5.5-4-4 5.5-1ZM5 46l2 4 4 .5-3 3 .5 4-3.5-2-3.5 2 .5-4-3-3 4-.5ZM96 44l2 4 4 .5-3 3 .5 4-3.5-2-3.5 2 .5-4-3-3 4-.5Z" /></g>
+        </svg>
+      </span>}
       <button type="button" className="pinned-flower-explore" aria-label={`Explore pinned action: ${pinnedItem.text}`} onClick={() => onExplore(pinnedItem)}><ChevronRight aria-hidden="true" /><span>Explore</span></button>
     </> : <button type="button" className={`personal-flower-center${hasPinnedAction ? ' is-pinned-center' : ''}`} aria-label={`Open full ${petal} personalised list, ${items.length} ${items.length === 1 ? 'action' : 'actions'}`} onClick={onExpand}><Icon aria-hidden="true" /><strong>{petal}</strong></button>}
     {items.length > 6 && <button type="button" className="personal-flower-more" onClick={onExpand}>View all {items.length} actions</button>}
