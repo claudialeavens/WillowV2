@@ -3451,8 +3451,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .pinned-flower-completion input { appearance:none; margin:0; width:5.4cqw; height:5.4cqw; border:1.5px solid #61705c; border-radius:1.2cqw; background:#fffef8; cursor:pointer; transition:background-color .15s, border-color .15s; }
 .pinned-flower-completion input:checked { background:#607e35; border-color:#607e35; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12 4 4L19 6' fill='none' stroke='%23fffef8' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 .pinned-flower-completion input:hover:not(:disabled) { border-color:#385739; box-shadow:0 0 0 2px #a5ba7d35; }
-.pinned-completion-leaves { position:absolute; width:6cqw; height:6cqw; left:4.5cqw; top:-4.2cqw; color:#9db76a; pointer-events:none; }
-.pinned-completion-flourish { position:absolute; width:25cqw; height:5cqw; bottom:-4cqw; left:50%; transform:translateX(-50%); color:#bac872; opacity:.8; pointer-events:none; }
+.pinned-completion-leaves { position:absolute; width:4.5cqw; height:4.5cqw; left:4.4cqw; top:-2.8cqw; color:#9db76a; pointer-events:none; }
+.pinned-completion-flourish { position:absolute; width:16cqw; height:3.2cqw; bottom:-1cqw; left:50%; transform:translateX(-50%); color:#bac872; opacity:.8; pointer-events:none; }
 .pinned-flower-completion input:focus-visible { outline:2px solid #40583f; outline-offset:3px; }
 .pinned-flower-completion:has(input:disabled) { opacity:.6; cursor:default; }
 
