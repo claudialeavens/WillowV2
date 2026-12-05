@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 
-export const SortablePetalList = ({ items, disabled, onReorder, getClassName = () => '', className, itemKind = 'action item', children }) => {
+export const SortablePetalList = ({ items, disabled, onReorder, getClassName = () => '', className, itemKind = 'action item', getSortGroup, children }) => {
   const list = useRef(null);
   const drag = useRef(null);
   const autoScrollFrame = useRef(null);
@@ -38,6 +38,7 @@ export const SortablePetalList = ({ items, disabled, onReorder, getClassName = (
     let target = 0;
     current.centers.forEach((center, index) => { if (Math.abs(y - center) < Math.abs(y - current.centers[target])) target = index; });
     const ids = current.original.filter(id => id !== current.id);
+    target=Math.max(current.minimum,Math.min(current.maximum,target));
     ids.splice(target, 0, current.id);
     if (ids.join('\0') !== current.ids.join('\0')) { current.ids = ids; setPreview(ids); }
   };
@@ -64,10 +65,11 @@ export const SortablePetalList = ({ items, disabled, onReorder, getClassName = (
     if(!handle && event.target.closest('input,textarea,select,a,button:not(.petal-recommendation),[contenteditable="true"]'))return;
     if(handle){event.preventDefault();event.stopPropagation();event.currentTarget.focus({preventScroll:true});}
     const original=ordered.map(value=>value.id);
-    drag.current={id:item.id,pointerId:event.pointerId,original,ids:original,active:false,x:event.clientX,y:event.clientY,scrollTop:list.current.scrollTop,windowScroll:window.scrollY,centers:[...list.current.children].map(row=>{const rect=row.getBoundingClientRect();return rect.top+rect.height/2;})};
+    const group=ordered.map((value,index)=>(!getSortGroup || getSortGroup(value)===getSortGroup(item))?index:-1).filter(index=>index>=0);
+    drag.current={minimum:Math.min(...group),maximum:Math.max(...group),id:item.id,pointerId:event.pointerId,original,ids:original,active:false,x:event.clientX,y:event.clientY,scrollTop:list.current.scrollTop,windowScroll:window.scrollY,centers:[...list.current.children].map(row=>{const rect=row.getBoundingClientRect();return rect.top+rect.height/2;})};
   };
   return <>
-    <span className="sr-only" id={instructions}>Drag a row to reorder, or use the drag handle and up and down arrow keys. Your saved order takes priority.</span>
+    <span className="sr-only" id={instructions}>Drag a row to reorder, or use the drag handle and up and down arrow keys. Your saved order takes priority.{getSortGroup && ' Pinned items stay at the top; reorder within each group.'}</span>
     <span className="sr-only" role="status">{announcement}</span>
     <ul ref={list} onPointerMove={movePointer} onPointerUp={() => finish(true)} onPointerCancel={() => finish(false)} onLostPointerCapture={() => finish(false)} onClickCapture={event=>{if(suppressClick.current){event.preventDefault();event.stopPropagation();}}} className={[className,'sortable-rows',dragging ? 'petal-sort-active' : ''].filter(Boolean).join(' ')}>
       {ordered.map(item => <li key={item.id} onPointerDown={event=>startPointer(event,item)} data-sortable-action={item.id} className={[getClassName(item), dragging === item.id ? 'is-dragging' : ''].filter(Boolean).join(' ') || undefined}>
@@ -87,7 +89,7 @@ export const SortablePetalList = ({ items, disabled, onReorder, getClassName = (
             const ids = ordered.map(value => value.id);
             const from = ids.indexOf(item.id);
             const to = Math.max(0, Math.min(ids.length - 1, from + (event.key === 'ArrowUp' ? -1 : 1)));
-            if (from === to) return;
+            if (from === to || (getSortGroup && getSortGroup(ordered[from])!==getSortGroup(ordered[to]))) return;
             ids.splice(from, 1); ids.splice(to, 0, item.id);
             const handle = event.currentTarget;
             onReorder(ids);

@@ -124,3 +124,15 @@ test('daily completion adds once, survives reload, and can undo only the chosen 
  assert.deepEqual(undone.notes,initial.notes);assert.deepEqual(undone.order,initial.order);
  assert.equal(petalCompletionDate(new Date(2026,11,5,23,59)),'2026-12-05');
 });
+
+test('pinned actions lead the list while saved order is retained within both groups',()=>{
+ const petal='Feeling connected';
+ const items=['a','b','c','d'].map(id=>({id,petal}));
+ const preferences={order:{[petal]:['d','b','a','c']},completions:{a:20,c:5}};
+ assert.deepEqual(orderedPetalActions(items,preferences,petal,['a','b']).map(item=>item.id),['b','a','d','c']);
+ const saved=setPetalActionOrder(preferences,petal,['a','b','c','d']);
+ const reloaded=JSON.parse(JSON.stringify(saved));
+ assert.deepEqual(orderedPetalActions(items,reloaded,petal,['a','b']).map(item=>item.id),['a','b','c','d']);
+ assert.deepEqual(orderedPetalActions(items,reloaded,petal,[]).map(item=>item.id),['a','b','c','d']);
+ assert.deepEqual(orderedPetalActions(items,reloaded,petal,['d']).map(item=>item.id),['d','a','b','c']);
+});

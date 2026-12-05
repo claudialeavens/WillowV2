@@ -30,7 +30,7 @@ export function buildContentSummary({ habit, reminders = [], preferences = {}, r
     focus: habit?.title ?? '', intention: habit?.intention ?? '', reflection: habit?.note ?? '',
     goals: habit ? habitGoals(habit).map(goal => ({ title: goal.title, completed: goal.days.includes(day) })) : [],
     reminders: reminders.map(({ title, message }) => ({ title, message })),
-    petals: PETAL_NAMES.map(petal => ({ petal, items: orderedPetalActions(visible, preferences, petal).map(item => ({ text: item.text, pinned: pinned.includes(item.id), primary: primary === item.id, completions: actionCompletionCount(preferences, item.id) })) })).filter(group => group.items.length),
+    petals: PETAL_NAMES.map(petal => ({ petal, items: orderedPetalActions(visible, preferences, petal, pinned).map(item => ({ text: item.text, pinned: pinned.includes(item.id), primary: primary === item.id, completions: actionCompletionCount(preferences, item.id) })) })).filter(group => group.items.length),
   };
 }
 

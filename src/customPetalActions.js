@@ -27,9 +27,10 @@ export function changeActionCompletion(preferences, id, delta) {
   const count = Math.max(0, Math.min(Number.MAX_SAFE_INTEGER, actionCompletionCount(preferences, id) + delta));
   return { ...preferences, dismissed: preferences?.dismissed ?? [], completions: { ...(preferences?.completions ?? {}), [id]: count } };
 }
-export function orderedPetalActions(items, preferences, petal) {
+export function orderedPetalActions(items, preferences, petal, pinnedIds = []) {
+  const pinned = new Set(pinnedIds);
   const ranks = new Map((preferences?.order?.[petal] ?? []).map((id, index) => [id, index]));
-  return items.filter(item => item.petal === petal).sort((a, b) => (ranks.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (ranks.get(b.id) ?? Number.MAX_SAFE_INTEGER) || actionCompletionCount(preferences, b.id) - actionCompletionCount(preferences, a.id));
+  return items.filter(item => item.petal === petal).sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)) || (ranks.get(a.id) ?? Number.MAX_SAFE_INTEGER) - (ranks.get(b.id) ?? Number.MAX_SAFE_INTEGER) || actionCompletionCount(preferences, b.id) - actionCompletionCount(preferences, a.id));
 }
 export function setPetalActionOrder(preferences, petal, ids) {
   if (!PETAL_NAMES.includes(petal) || !Array.isArray(ids) || !ids.every(id => typeof id === 'string')) return preferences;
