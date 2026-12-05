@@ -24,6 +24,8 @@ export const useTrackingRecord = (kind, userId, initialValue, legacyKey) => {
         ? typeof value?.paused === 'boolean' && (value.itemId === null || typeof value.itemId === 'string') && (value.pinnedIds === undefined || (Array.isArray(value.pinnedIds) && value.pinnedIds.every(id => typeof id === 'string')))
       : kind === 'favouritePractices'
         ? Array.isArray(value) && value.every(isFavouritePractice)
+      : kind === 'favouriteQuotes'
+        ? Array.isArray(value) && value.every(id => typeof id === 'string')
       : kind === 'dailyQuote'
         ? value === null || (typeof value?.day === 'string' && typeof value?.quoteId === 'string' && typeof value?.theme === 'string')
         : value === null || (typeof value?.text === 'string' && typeof value?.reason === 'string');

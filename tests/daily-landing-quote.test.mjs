@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { closingTheme, localDay, selectDailyQuote, LANDING_QUOTES } from '../src/dailyLandingQuote.js';
+import { closingTheme, localDay, selectDailyQuote, LANDING_QUOTES, quoteCollection, toggleFavouriteQuote } from '../src/dailyLandingQuote.js';
 const conversation = { user_id: 'account-a', messages: [{ role: 'user', content: 'I am overwhelmed and need sleep' }, { role: 'assistant', content: 'Let us rest.' }], summary: { takeaway: 'You chose a clear career goal and next step toward your purpose.' } };
 test('closing takeaway outweighs the opening issue', () => assert.equal(closingTheme(conversation), 'direction'));
 test('without a takeaway, matching uses closing exchanges instead of opening topic', () => {
@@ -57,7 +57,7 @@ test('collection contains at least twenty distinct quotes and cycles without rep
   assert.equal(new Set(LANDING_QUOTES.map(q => q.text)).size, LANDING_QUOTES.length);
   const displayed = new Set();
   let saved = null;
-  for (let i = 0; i < LANDING_QUOTES.length; i++) {
+  for (let i = 0; i < 30; i++) {
     const day = new Date(Date.UTC(2026, 10, 1 + i)).toISOString().slice(0, 10);
     saved = selectDailyQuote(conversation, day, 'account-a', saved);
     assert.ok(!displayed.has(saved.quoteId));
@@ -71,4 +71,40 @@ test('collection contains at least twenty distinct quotes and cycles without rep
 test('same-day quote stays stable after conversation topic changes', () => {
   const saved = selectDailyQuote(conversation, '2026-11-24', 'account-a');
   assert.deepEqual(selectDailyQuote({ ...conversation, summary: { takeaway: 'rest sleep calm' } }, saved.day, 'account-a', saved), saved);
+});
+
+
+test('each cycle retains twenty and replaces ten, protecting favourites', () => {
+  let saved = null;
+  const ids = [];
+  for (let i = 0; i < 30; i++) {
+    const day = new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10);
+    saved = selectDailyQuote(conversation, day, 'account-a', saved);
+    ids.push(saved.quoteId);
+  }
+  assert.equal(new Set(ids).size, 30);
+  const favourite = saved.collectionIds[25];
+  const next = selectDailyQuote(conversation, '2026-01-31', 'account-a', saved, [favourite]);
+  assert.equal(next.collectionIds.length, 30);
+  assert.equal(next.collectionIds.filter(id => saved.collectionIds.includes(id)).length, 20);
+  assert.ok(next.retainedIds.includes(favourite));
+  assert.equal(next.cycle, 1);
+  assert.equal(next.seenQuoteIds.length, 1);
+  assert.notEqual(next.quoteId, saved.quoteId);
+  const renewed = quoteCollection(next, [favourite], true);
+  assert.ok(renewed.retainedIds.includes(favourite));
+  assert.equal(renewed.collectionIds.filter(id => next.collectionIds.includes(id)).length, 20);
+});
+test('all favourites survive even when more than twenty quotes are hearted', () => {
+  const favourites = LANDING_QUOTES.slice(0, 25).map(quote => quote.id);
+  const collection = quoteCollection(null, favourites, true);
+  assert.ok(favourites.every(id => collection.retainedIds.includes(id)));
+  assert.equal(new Set(collection.collectionIds).size, collection.collectionIds.length);
+});
+test('heart toggles are reversible and ignore unknown quotes', () => {
+  const id = LANDING_QUOTES[0].id;
+  const saved = toggleFavouriteQuote([], id);
+  assert.deepEqual(saved, [id]);
+  assert.deepEqual(toggleFavouriteQuote(saved, id), []);
+  assert.equal(toggleFavouriteQuote(saved, 'unknown'), saved);
 });

@@ -27,6 +27,26 @@ export const LANDING_QUOTES = [
   { id: 'wellbeing-open-mind', text: "It is never too late to give up our prejudices.", author: 'Henry David Thoreau', source: WALDEN, themes: ['connection', 'growth'] },
   { id: 'wellbeing-conscious-endeavor', text: "I know of no more encouraging fact than the unquestionable ability of man to elevate his life by a conscious endeavor.", author: 'Henry David Thoreau', source: WALDEN, themes: ['confidence', 'growth', 'direction'] },
   { id: 'wellbeing-earth', text: "Heaven is under our feet as well as over our heads.", author: 'Henry David Thoreau', source: WALDEN, themes: ['rest', 'acceptance'] },
+  { id: 'wellbeing-sun-today', text: "The sun shines to-day also.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['rest'] },
+  { id: 'wellbeing-new-thoughts', text: "There are new lands, new men, new thoughts.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['growth'] },
+  { id: 'wellbeing-stars', text: "But if a man would be alone, let him look at the stars.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['rest'] },
+  { id: 'wellbeing-curiosity', text: "Neither does the wisest man extort her secret, and lose his curiosity by finding out all her perfection.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['growth'] },
+  { id: 'wellbeing-child-heart', text: "The sun illuminates only the eye of the man, but shines into the eye and the heart of the child.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['growth'] },
+  { id: 'wellbeing-youth', text: "In the woods, is perpetual youth.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['rest'] },
+  { id: 'wellbeing-not-alone', text: "I am not alone and unacknowledged.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['connection'] },
+  { id: 'wellbeing-spirit-colors', text: "Nature always wears the colors of the spirit.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['acceptance'] },
+  { id: 'wellbeing-artist-eye', text: "The eye is the best of artists.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['confidence'] },
+  { id: 'wellbeing-eternal-calm', text: "In their eternal calm, he finds himself.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['rest'] },
+  { id: 'wellbeing-horizon', text: "The health of the eye seems to demand a horizon.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['rest'] },
+  { id: 'wellbeing-see-far', text: "We are never tired, so long as we can see far enough.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['direction'] },
+  { id: 'wellbeing-moment-beauty', text: "To the attentive eye, each moment of the year has its own beauty.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['acceptance'] },
+  { id: 'wellbeing-new-creation', text: "The beauty of nature reforms itself in the mind, and not for barren contemplation, but for new creation.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['growth'] },
+  { id: 'wellbeing-all-good', text: "All good is eternally reproductive.", author: 'Ralph Waldo Emerson', source: NATURE, themes: ['connection'] },
+  { id: 'wellbeing-dreams', text: "Dreams are the seedlings of realities.", author: 'James Allen', source: ALLEN, themes: ['growth'] },
+  { id: 'wellbeing-first-dream', text: "The greatest achievement was at first and for a time a dream.", author: 'James Allen', source: ALLEN, themes: ['direction'] },
+  { id: 'wellbeing-oak', text: "The oak sleeps in the acorn; the bird waits in the egg.", author: 'James Allen', source: ALLEN, themes: ['growth'] },
+  { id: 'wellbeing-dream-lofty', text: "Dream lofty dreams, and as you dream, so shall you become.", author: 'James Allen', source: ALLEN, themes: ['confidence'] },
+  { id: 'wellbeing-sweet-life', text: "Who does not love a tranquil heart, a sweet-tempered, balanced life?", author: 'James Allen', source: ALLEN, themes: ['rest'] },
 ];
 const THEMES = {
   direction: /\b(goal|goals|purpose|direction|decision|decide|plan|career|priority|priorities|meaning|next step|routine|habit)\b/gi,
@@ -49,25 +69,46 @@ export const closingTheme = (conversation) => {
   return theme;
 };
 export const localDay = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-export const selectDailyQuote = (conversation, day, userId, previous = null) => {
-  if (!userId || conversation?.user_id !== userId || !(conversation.messages ?? []).some((message) => message.role === 'user')) return null;
+// Thirty quotes per cycle: retain twenty (including every favourite), refresh ten.
+// If favourites outgrow twenty, retain them all; never discard a hearted quote.
+export const quoteCollection = (previous = null, favouriteIds = [], renew = false) => {
+  const known = new Set(LANDING_QUOTES.map(quote => quote.id));
+  const clean = ids => [...new Set((Array.isArray(ids) ? ids : []).filter(id => known.has(id)))];
+  const current = clean(previous?.collectionIds);
+  const initial = current.length ? current : LANDING_QUOTES.slice(0, 30).map(quote => quote.id);
+  const favourites = clean(favouriteIds);
+  const retainedIds = clean([...favourites, ...(previous?.retainedIds ?? initial.slice(0, 20)), ...initial]).slice(0, Math.max(20, favourites.length));
+  const retained = new Set(retainedIds);
+  const candidates = LANDING_QUOTES.map(quote => quote.id).filter(id => !retained.has(id));
+  // Prefer quotes outside the previous cycle, then fill remaining rotating slots.
+  const rotating = renew ? [...candidates.filter(id => !initial.includes(id)), ...candidates.filter(id => initial.includes(id))] : [...initial.filter(id => !retained.has(id)), ...candidates.filter(id => !initial.includes(id))];
+  return { retainedIds, collectionIds: [...retainedIds, ...rotating.slice(0, 10)] };
+};
+export const selectDailyQuote = (conversation, day, userId, previous = null, favouriteIds = []) => {
+  if (!userId || conversation?.user_id !== userId || !(conversation.messages ?? []).some(message => message.role === 'user')) return null;
   const theme = closingTheme(conversation);
-  // Keep the day's quote stable, including after the conversation changes.
-  const knownIds = new Set(LANDING_QUOTES.map((quote) => quote.id));
+  const knownIds = new Set(LANDING_QUOTES.map(quote => quote.id));
   if (previous?.day === day && knownIds.has(previous.quoteId)) return previous;
   const prior = previous?.day < day ? previous : null;
-  let seen = [...new Set([...(Array.isArray(prior?.seenQuoteIds) ? prior.seenQuoteIds : []), prior?.quoteId].filter((id) => knownIds.has(id)))];
-  let unseen = LANDING_QUOTES.filter((quote) => !seen.includes(quote.id));
+  let collection = quoteCollection(prior, favouriteIds);
+  let seen = [...new Set([...(Array.isArray(prior?.seenQuoteIds) ? prior.seenQuoteIds : []), prior?.quoteId].filter(id => collection.collectionIds.includes(id)))];
+  let unseen = LANDING_QUOTES.filter(quote => collection.collectionIds.includes(quote.id) && !seen.includes(quote.id));
+  let cycle = prior?.cycle ?? 0;
   if (!unseen.length) {
+    collection = quoteCollection({ ...prior, ...collection }, favouriteIds, true);
+    cycle += 1;
     seen = [];
-    unseen = LANDING_QUOTES.filter((quote) => quote.id !== prior?.quoteId);
+    unseen = LANDING_QUOTES.filter(quote => collection.collectionIds.includes(quote.id) && quote.id !== prior?.quoteId);
   }
-  // Prefer the conversation's theme, then explore the remaining Willow themes
-  // so every quote appears once before the collection starts again.
-  const relevant = unseen.filter((quote) => quote.themes.includes(theme));
+  const relevant = unseen.filter(quote => quote.themes.includes(theme));
   const pool = relevant.length ? relevant : unseen;
   const dayNumber = Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000);
   const offset = [...userId].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const quoteId = pool[(dayNumber + offset) % pool.length].id;
-  return { day, theme, quoteId, seenQuoteIds: [...seen, quoteId] };
+  return { day, theme, quoteId, seenQuoteIds: [...seen, quoteId], cycle, ...collection };
+};
+
+export const toggleFavouriteQuote = (ids, id) => {
+  if (!LANDING_QUOTES.some(quote => quote.id === id)) return ids;
+  return ids.includes(id) ? ids.filter(value => value !== id) : [...ids, id];
 };

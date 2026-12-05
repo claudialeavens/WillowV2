@@ -383,3 +383,20 @@ test('all pinned IDs and the primary pin restore across account sessions', async
   assert.equal(saved.itemId, 'two');
   assert.deepEqual(JSON.parse(JSON.stringify(saved.pinnedIds)), ['one', 'two', 'three']);
 });
+
+test('hearted quotes restore in another browser and remain isolated by account', async () => {
+  const owner = account();
+  const first = device(owner);
+  first.render('favouriteQuotes', owner.id, []);
+  await settle();
+  first.render('favouriteQuotes', owner.id, []).update(['wellbeing-calm-power', 'wellbeing-change']);
+  await first.finishSaves();
+  const second = device(owner);
+  second.render('favouriteQuotes', owner.id, []);
+  await settle();
+  assert.deepEqual(JSON.parse(JSON.stringify(second.render('favouriteQuotes', owner.id, []).value)), ['wellbeing-calm-power', 'wellbeing-change']);
+  const stranger = device({ id: 'user-b', metadata: {}, writes: 0 });
+  stranger.render('favouriteQuotes', 'user-b', []);
+  await settle();
+  assert.equal(stranger.render('favouriteQuotes', 'user-b', []).value.length, 0);
+});

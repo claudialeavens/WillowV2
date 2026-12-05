@@ -42,6 +42,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from './useAuth';
 import { useTrackingRecord } from './useTrackingRecord';
+import { FavouriteQuotesProvider, FavouriteQuotesWindow, QuoteHeart } from './FavouriteQuotes';
 import { useDailyLandingQuote } from './useDailyLandingQuote';
 import { setMicrophoneEnabled, setSpeakerEnabled, useAudioModes } from './useAudioModes';
 import { deleteHabitGoal, habitGoals, saveHabitGoal, shortGoalTitle, toggleGoalDay, setHabitGoalOrder } from './habitGoals';
@@ -208,6 +209,7 @@ const AboutContent = () => <>
 </>;
 
 const MainMenu = ({ onHome, onArchive, auth, onSignIn }) => {
+  const [favouriteQuotesOpen, setFavouriteQuotesOpen] = useState(false);
   const [selectedVoice, setVoice] = useVoicePreference();
   const menuRef = useRef(null);
   const [aboutOpen, setAboutOpen] = useState(false);
@@ -280,6 +282,7 @@ const MainMenu = ({ onHome, onArchive, auth, onSignIn }) => {
   }, [stopSample]);
   const choose = (action) => { stopSample(); menuRef.current.open = false; action(); };
   return <>
+    {favouriteQuotesOpen && <FavouriteQuotesWindow onClose={() => setFavouriteQuotesOpen(false)} />}
     <details className="main-menu" ref={menuRef} onToggle={(event) => {
       if (event.target === event.currentTarget && !event.currentTarget.open) {
         stopSample();
@@ -312,6 +315,7 @@ const MainMenu = ({ onHome, onArchive, auth, onSignIn }) => {
           <p>AI-generated voice · Nova plays at 1.1×</p>
         </details>
         <MenuNotes key={auth.user?.id ?? 'guest'} userId={auth.user?.id} onChoose={choose} />
+        <button type="button" onClick={() => choose(() => setFavouriteQuotesOpen(true))}><Heart aria-hidden="true" />Favourite quote</button>
         <button type="button" onClick={() => choose(onArchive)}><ArchiveIcon aria-hidden="true" />Archive</button>
         <button type="button" onClick={() => choose(() => setDownloadOpen(true))}><Download aria-hidden="true" />Download content</button>
         <button type="button" onClick={() => choose(() => setPrivacyOpen(true))}><ShieldCheck aria-hidden="true" />Privacy Policy</button>
@@ -431,7 +435,7 @@ const LandingWelcomeMessage = ({ userId, conversation }) => {
 <header className="intro-heading">
           {dailyQuote ? <figure className="intro-daily-quote">
             <blockquote>“{dailyQuote.text}”</blockquote>
-            <figcaption>— {dailyQuote.author}</figcaption>
+            <figcaption>— {dailyQuote.author}<QuoteHeart quote={dailyQuote} /></figcaption>
           </figure> : <>
           <h2>A little clarity can change a lot.</h2>
           <p>Whatever’s on your mind, Willow helps you work through what’s holding you back and move toward what helps you thrive.</p>
@@ -1518,6 +1522,7 @@ const App = () => {
   return (
     <>
       <PetalPinProvider key={auth.user?.id ?? 'guest'} userId={auth.user?.id} onExplore={item => openPetalAction(item, { explorePinned: true })}>
+      <FavouriteQuotesProvider key={auth.user?.id ?? 'guest'} userId={auth.user?.id}>
       <NavigationContext.Provider value={{ canGoBack: pageHistory.length > 1, goBack, openWeek: () => setStep(9) }}>
       <Suspense fallback={<main className="page"><section className="discovery-content"><p role="status">Finding a place to begin…</p></section></main>}>{page}</Suspense>
       <MainMenu onHome={goHome} onArchive={openArchive} auth={auth} onSignIn={openAuth} />
@@ -1528,6 +1533,7 @@ const App = () => {
         </Suspense>
       )}
       </NavigationContext.Provider>
+      </FavouriteQuotesProvider>
       </PetalPinProvider>
     </>
   );
