@@ -84,3 +84,22 @@ test('completion counts take priority, with saved drag order breaking ties',()=>
  const reordered=setPetalActionOrder(preferences,petal,['b','c','a','d','e']);
  assert.deepEqual(orderedPetalActions(items,reordered,petal).map(item=>item.id),['b','c','a','d','e']);
 });
+
+test('hidden actions can be restored then hidden again without losing notes or other categories',async()=>{
+ const {hidePetalAction,restoreHiddenPetalActions,hidePreviouslyHiddenPetalActions}=await import('../src/customPetalActions.js');
+ const petal='Feeling connected';
+ const before={dismissed:['other'],notes:{a:'Keep this note'},completions:{a:3}};
+ const hidden=hidePetalAction(before,petal,'a');
+ assert.deepEqual(hidden.dismissed,['other','a']);
+ const restored=restoreHiddenPetalActions(hidden,petal,['a']);
+ assert.deepEqual(restored.dismissed,['other']);
+ assert.deepEqual(restored.restoredHiddenItems[petal],['a']);
+ const again=hidePreviouslyHiddenPetalActions(restored,petal);
+ assert.deepEqual(again.dismissed,['other','a']);
+ assert.deepEqual(again.restoredHiddenItems[petal],[]);
+ assert.deepEqual(again.notes,before.notes);
+ assert.deepEqual(again.completions,before.completions);
+ assert.deepEqual(before.dismissed,['other']);
+ const individuallyHidden=hidePetalAction(restored,petal,'a');
+ assert.deepEqual(individuallyHidden.restoredHiddenItems[petal],[]);
+});

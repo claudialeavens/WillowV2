@@ -35,3 +35,13 @@ export function setPetalActionOrder(preferences, petal, ids) {
   if (!PETAL_NAMES.includes(petal) || !Array.isArray(ids) || !ids.every(id => typeof id === 'string')) return preferences;
   return { ...preferences, dismissed: preferences?.dismissed ?? [], order: { ...(preferences?.order ?? {}), [petal]: [...new Set(ids)] } };
 }
+
+export function hidePetalAction(preferences, petal, id) {
+  return { ...preferences, dismissed:[...new Set([...(preferences?.dismissed ?? []),id])], restoredHiddenItems:{...(preferences?.restoredHiddenItems ?? {}),[petal]:(preferences?.restoredHiddenItems?.[petal] ?? []).filter(value=>value!==id)} };
+}
+export function restoreHiddenPetalActions(preferences, petal, ids) {
+  return { ...preferences, dismissed:(preferences?.dismissed ?? []).filter(id=>!ids.includes(id)), restoredHiddenItems:{...(preferences?.restoredHiddenItems ?? {}),[petal]:[...new Set([...(preferences?.restoredHiddenItems?.[petal] ?? []),...ids])]} };
+}
+export function hidePreviouslyHiddenPetalActions(preferences, petal) {
+  return { ...preferences, dismissed:[...new Set([...(preferences?.dismissed ?? []),...(preferences?.restoredHiddenItems?.[petal] ?? [])])], restoredHiddenItems:{...(preferences?.restoredHiddenItems ?? {}),[petal]:[]} };
+}
