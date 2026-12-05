@@ -3493,3 +3493,12 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .radial-pinned-garden .pinned-action-center { padding-inline:2cqw; }
 .radial-pinned-garden .pinned-action-center > svg,
 .radial-pinned-garden .pinned-action-center > strong { transform:translateY(-2cqw); }
+
+.petal-detail-edit { right: 3.75rem; }
+.petal-source-dialog .discovery-eyebrow { margin-right: 5rem; }
+.petal-detail-form { display: grid; gap: 1rem; text-align: left; }
+.petal-detail-form label { display: grid; gap: .4rem; }
+.petal-detail-form input, .petal-detail-form textarea { width: 100%; box-sizing: border-box; padding: .75rem; border: 1px solid #bac6a9; border-radius: .6rem; color: inherit; background: #fffef9; font: inherit; }
+.petal-detail-form textarea { min-height: 14rem; resize: vertical; line-height: 1.6; }
+.petal-detail-form > div { display: flex; gap: .75rem; }
+.petal-detail-form button { padding: .6rem 1rem; border: 1px solid #bac6a9; border-radius: .6rem; background: #eaf0dd; color: inherit; cursor: pointer; }

@@ -183,3 +183,13 @@ test('completion increases promote, decreases demote, and manual order survives 
  prefs=synchronizePetalActionOrders(prefs,items,[]);
  assert.deepEqual(ids(),['d','a','b','c']);
 });
+
+ test('saves an independent action title and full content together', () => {
+  const text = 'A full description. '.repeat(40);
+  const saved = editPetalAction({ dismissed: [] }, 'one', text, '  Meaningful conversations  ');
+  const [item] = applyPetalEdits([{ id: 'one', text: 'Original', petal: 'Feeling connected' }], saved);
+  assert.equal(item.title, 'Meaningful conversations');
+  assert.equal(item.text, text.trim());
+  const revised = editPetalAction(saved, 'one', 'Updated content');
+  assert.equal(applyPetalEdits([item], revised)[0].title, 'Meaningful conversations');
+ });

@@ -7,15 +7,18 @@ export function addCustomPetalAction(preferences, petal, text, id) {
   if (!value || value.length > 500 || !PETAL_NAMES.includes(petal)) return preferences;
   return { ...preferences, dismissed: preferences?.dismissed ?? [], custom: [...(preferences?.custom ?? []), { id, petal, text: value }] };
 }
-export function editPetalAction(preferences, id, text) {
+export function editPetalAction(preferences, id, text, title) {
   const value = text.trim();
-  if (!value || value.length > 500) return preferences;
-  return { ...preferences, dismissed: preferences?.dismissed ?? [], edits: { ...(preferences?.edits ?? {}), [id]: value } };
+  if (!value || value.length > (title === undefined ? 500 : 10000)) return preferences;
+  if (title !== undefined && (typeof title !== 'string' || !title.trim() || title.trim().length > 160)) return preferences;
+  return { ...preferences, dismissed: preferences?.dismissed ?? [], edits: { ...(preferences?.edits ?? {}), [id]: value }, ...(title === undefined ? {} : { titles: { ...(preferences?.titles ?? {}), [id]: title.trim() } }) };
 }
 export function applyPetalEdits(items, preferences, includeDeleted = false) {
   return items.filter(item => includeDeleted || !(preferences?.deleted ?? []).includes(item.id)).map(item => {
     const text = preferences?.edits?.[item.id];
-    return typeof text === 'string' && text.trim() ? { ...item, originalText: item.text, text } : item;
+    const title = preferences?.titles?.[item.id];
+    const updated = typeof text === 'string' && text.trim() ? { ...item, originalText: item.text, text } : item;
+    return typeof title === 'string' && title.trim() ? { ...updated, title } : updated;
   });
 }
 export function actionCompletionCount(preferences, id) {

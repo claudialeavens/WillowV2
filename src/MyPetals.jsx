@@ -24,6 +24,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
   const [itemDraft, setItemDraft] = useState(null);
   const [draft, setDraft] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [detailDraft, setDetailDraft] = useState(null);
   const [notesOpen, setNotesOpen] = useState(false);
   const [expandedPetals, setExpandedPetals] = useState({});
   const returnBlurb=useRef(null);
@@ -185,12 +186,23 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
       })}
     </div>
     {!pinnedOnly && (archive.loading || review.state !== 'complete' || (userId && !archive.synced)) && <p className="my-petals-status" role="status">{archive.loading ? 'Loading your archive…' : review.state === 'loading' ? `Reviewing your archive for action items… ${review.progress}` : ''}{review.state === 'partial' && ' Full review is temporarily unavailable; showing extracted items. Reopen My petals to retry.'}{!archive.loading && userId && !archive.synced && ' Account history is unavailable; showing what is saved on this device.'}</p>}
-    <dialog ref={dialog} className="whole-self-dialog petal-source-dialog" aria-labelledby="petal-source-heading" onClose={() => { setSelected(null); setNotesOpen(false); }} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
+    <dialog ref={dialog} className="whole-self-dialog petal-source-dialog" aria-labelledby="petal-source-heading" onClose={() => { setSelected(null); setNotesOpen(false); setDetailDraft(null); }} onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       {selected && <div className="whole-self-dialog-content">
         <button type="button" className="whole-self-close" aria-label="Close recommendation" onClick={() => dialog.current?.close()} autoFocus><X aria-hidden="true" /></button>
+        <button type="button" className="whole-self-close petal-detail-edit" aria-label="Edit action title and content" title="Edit title and content" disabled={editsLoading} onClick={() => setDetailDraft({ title: selected.title || shortPetalActionTitle(selected.text, { maxWords: 10, maxChars: 90 }), text: selected.text })}><SquarePen aria-hidden="true" /></button>
         <p className="discovery-eyebrow"><Leaf aria-hidden="true" /> Nourish &amp; Flourish · {selected.petal}</p>
-        <h2 id="petal-source-heading">{shortPetalActionTitle(selected.text, { maxWords: 10, maxChars: 90 })}</h2>
-        <p>{selected.text}</p>
+        {detailDraft ? <form className="petal-detail-form" onSubmit={event => {
+          event.preventDefault();
+          if (!detailDraft.title.trim() || !detailDraft.text.trim() || editsLoading) return;
+          savePreferences(current => editPetalAction(current, selected.id, detailDraft.text, detailDraft.title));
+          setSelected(current => ({ ...current, title: detailDraft.title.trim(), text: detailDraft.text.trim() }));
+          setDetailDraft(null);
+        }}>
+          <h2 id="petal-source-heading">Edit action</h2>
+          <label>Title<input aria-label="Title" value={detailDraft.title} onChange={event => setDetailDraft(current => ({ ...current, title: event.target.value }))} maxLength={160} required autoFocus /></label>
+          <label>Content<textarea aria-label="Content" value={detailDraft.text} onChange={event => setDetailDraft(current => ({ ...current, text: event.target.value }))} maxLength={10000} required /></label>
+          <div><button type="submit" disabled={editsLoading || !detailDraft.title.trim() || !detailDraft.text.trim()}>Save changes</button><button type="button" onClick={() => setDetailDraft(null)}>Cancel</button></div>
+        </form> : <><h2 id="petal-source-heading">{selected.title || shortPetalActionTitle(selected.text, { maxWords: 10, maxChars: 90 })}</h2><p>{selected.text}</p></>}
         <PetalActionNote key={selected.id} initialOpen={notesOpen} onWorkspaceClose={() => { if (notesOpen) dialog.current?.close(); }} item={selected} preferences={preferences} onSave={savePreferences} disabled={editsLoading} status={editStatus} />
         {selected.record && <details className="petal-source-conversation">
           <summary>Review source conversation</summary>
