@@ -3,6 +3,7 @@ import { ChevronRight, Pin, Sprout } from 'lucide-react';
 import { shortPetalActionTitle } from './shortPetalActionTitle';
 import { PersonalFlowerArtwork } from './PersonalFlowerArtwork';
 import { petalCompletionDate } from './customPetalActions';
+import { compactPetalActionTitle } from './compactPetalActionTitle';
 import { FittedPetalLabel } from './FittedPetalLabel';
 
 export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = [], multiplePins = false, onOpen, onNotes, onExpand, onExplore, isCompletedOn, onCompleteToday, completionDisabled = false, shadingCount, pinnedOnly = false }) => {
@@ -39,7 +40,7 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = 
   return <div className={`personal-petal-flower${pinnedOnly ? ' pinned-action-flower' : ''}`} role="group" aria-label={`${petal} ${pinnedOnly ? 'pinned action' : 'personalised actions'}`}>
     <PersonalFlowerArtwork petal={petal} growingFrom={shadingCount ?? visible.length} />
     {!pinnedOnly && visible.map((item, index) => <button key={item.id} type="button" className="personal-action-petal" style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} aria-label={`Open action item: ${item.text}`} onClick={() => onOpen(item)}>
-      <FittedPetalLabel text={shortPetalActionTitle(item.text)} index={index} badge={item.id === pinnedId || pinnedIds.includes(item.id) ? 'Pinned' : null} />
+      <FittedPetalLabel text={compactPetalActionTitle(item.flowerTitle || item.title || item.text)} index={index} badge={item.id === pinnedId || pinnedIds.includes(item.id) ? 'Pinned' : null} />
     </button>)}
     {pinnedItem ? <>
       <div className="pinned-flower-heading"><Pin aria-hidden="true" /><span>{multiplePins ? <>Primary<br />Pin</> : <>Pinned<br />Action</>}</span></div>

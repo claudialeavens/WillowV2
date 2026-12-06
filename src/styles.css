@@ -3795,3 +3795,5 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .account-popover .account-reminders .account-reminder summary:hover { background: #f4efd766; }
 .account-popover .account-reminders .account-reminder summary svg { color: #979447; }
 .account-popover .account-reminders .account-reminder-actions button:hover:not(:disabled) { background: #e9e3bc; }
+
+.fitted-petal-label > .fitted-petal-title { overflow-wrap: anywhere; }

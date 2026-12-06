@@ -15,6 +15,8 @@ import { PetalBranchArtwork } from './PetalBranchArtwork';
 import { PersonalPetalFlower } from './PersonalPetalFlower';
 import { shortPetalActionTitle } from './shortPetalActionTitle';
 import { PersonalFlowerConnections } from './PersonalFlowerConnections';
+import { validFlowerTitle } from './compactPetalActionTitle';
+import { useFlowerTitles } from './useFlowerTitles';
 import { PinnedPetalGarden } from './PinnedPetalGarden';
 
 const ICONS = [Users, Sprout, Sun, Leaf, Heart, ListChecks];
@@ -88,6 +90,12 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
     const updated=synchronizePetalActionOrders(preferences,visible,pinnedIds);
     if(updated!==preferences)savePreferences(current=>synchronizePetalActionOrders(current,recommendations.filter(item=>!(current?.dismissed ?? []).includes(item.id)),pinnedIds));
   },[editsLoading,rotationLoading,preferences,visible,recommendations,pinnedIds,savePreferences]);
+  const flowerCandidates=PETAL_NAMES.flatMap(petal=>orderedPetalActions(visible,preferences,petal,pinnedIds).slice(0,6));
+  useFlowerTitles(flowerCandidates, preferences, savePreferences, editsLoading || archive.loading || review.state==='loading' || pinnedOnly, userId);
+  const flowerItems=new Map(visible.map(item=>{
+    const saved=preferences?.flowerTitles?.[item.id];
+    return [item.id,{...item,flowerTitle:item.title || (saved?.text===item.text && validFlowerTitle(saved.title) ? saved.title : undefined)}];
+  }));
   const pinnedItems = pinnedIds.map(id => visible.find(item => item.id === id)).filter(Boolean);
   const primaryPin = pinnedItems.find(item => item.id === rotation.itemId) ?? pinnedItems[0];
   const primaryPinId = primaryPin?.id ?? null;
@@ -141,7 +149,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
           savePreferences(current => addCustomPetalAction(current, petal, draft.text, id));
           setDraft(null);
         };
-        const personalFlower = <PersonalPetalFlower isCompletedOn={(item,date)=>isPetalCompletedOn(preferences,item.id,date)} onCompleteToday={(item,checked,date)=>savePreferences(current=>setPetalCompletedOn(current,item.id,checked,date))} completionDisabled={editsLoading} pinnedOnly={pinnedOnly} onExplore={item => onContinue(item, { explorePinned: true })} petal={petal} items={items} Icon={Icon} pinnedId={primaryPinId} pinnedIds={pinnedIds} multiplePins={pinnedItems.length > 1} onOpen={pinnedOnly ? setSelected : () => resizeFlower(petal, true)} onNotes={item => { setNotesOpen(true); setSelected(item); }} onExpand={() => resizeFlower(petal, true)} />;
+        const personalFlower = <PersonalPetalFlower isCompletedOn={(item,date)=>isPetalCompletedOn(preferences,item.id,date)} onCompleteToday={(item,checked,date)=>savePreferences(current=>setPetalCompletedOn(current,item.id,checked,date))} completionDisabled={editsLoading} pinnedOnly={pinnedOnly} onExplore={item => onContinue(item, { explorePinned: true })} petal={petal} items={items.map(item=>flowerItems.get(item.id) ?? item)} Icon={Icon} pinnedId={primaryPinId} pinnedIds={pinnedIds} multiplePins={pinnedItems.length > 1} onOpen={pinnedOnly ? setSelected : () => resizeFlower(petal, true)} onNotes={item => { setNotesOpen(true); setSelected(item); }} onExpand={() => resizeFlower(petal, true)} />;
         return <React.Fragment key={petal}>
           {!pinnedOnly && expandedPetals[petal] && <section className={`petal-recommendations petal-recommendations-${index} personal-flower-section retained-petal-flower`} aria-label={`${petal} flower`}>
             {personalFlower}
