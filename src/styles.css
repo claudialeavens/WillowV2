@@ -2815,7 +2815,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 
 .account-popover .account-petal-inspiration .petal-explore-play { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; flex: 0 0 auto; gap: .35rem; padding: .25rem; border: 0; background: transparent; color: #304b36; font: inherit; font-size: .75rem; font-weight: 600; cursor: pointer; }
 .petal-play-circle { display: grid; place-items: center; width: 3.7rem; height: 3.7rem; border: 3px solid #fffaf1; border-radius: 50%; background: linear-gradient(135deg, #dfa878, #bb734c); box-shadow: 0 3px 10px #754b3433; }
-.account-popover .account-petal-inspiration .petal-play-circle svg { width: 1.6rem; height: 1.6rem; fill: #fffaf1; color: #fffaf1; margin-left: .15rem; }
+.account-popover .account-petal-inspiration .petal-play-circle svg { width: 1.6rem; height: 1.6rem; fill: none; color: #59633b; margin-left: 0; stroke-width: 2; }
 .petal-explore-play:hover .petal-play-circle { filter: brightness(1.07); }
 .petal-explore-play:focus-visible { outline: 2px solid #536c4d; outline-offset: 3px; border-radius: .7rem; }
 @media (max-width: 480px) {
@@ -3740,12 +3740,12 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .account-popover .account-card-date,
 .account-popover .account-card-body p { color: var(--profile-muted); }
 .account-popover .account-check-in-goals label { border-top-color: var(--profile-line); }
-.account-popover .account-check-in-goals input { border-color: #ac994e; }
+.account-popover .account-check-in-goals input { border-color: #a8ab7f; }
 .account-popover .account-check-in-goals input:checked {
-  border-color: #c69a22;
-  background: linear-gradient(140deg, #f1c743, #e4ad23);
+  border-color: #b9b17f;
+  background: linear-gradient(140deg, #e9e5c7, #d5d0a3);
 }
-.account-popover .account-check-in-goals input:checked::after { border-color: #5c491b; }
+.account-popover .account-check-in-goals input:checked::after { border-color: #59633b; }
 .account-popover .account-check-in .account-week-view,
 .account-popover .account-reminders .account-reminder-add {
   border-color: #dcd3ad;
@@ -3777,8 +3777,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .account-popover .account-petal-inspiration .account-card-body { background: #fffdf6ed; }
 .account-popover .account-petal-inspiration .petal-explore-play { color: #626c39; }
 .account-popover .account-petal-inspiration .petal-play-circle {
-  background: linear-gradient(135deg, #e3b91c, #b38a06);
-  box-shadow: 0 3px 10px #ac8b1d26;
+  background: linear-gradient(135deg, #eee9cc, #d8d4ab);
+  box-shadow: 0 3px 10px #8586531c;
 }
 .account-popover .account-petal-inspiration :is(.petal-next-action, .petal-rotation-toggle) { color: #727c45; background: #fff9e9e6; border-color: #ded09f; }
 .account-popover .account-petal-inspiration .petal-rotation-toggle:hover:not(:disabled),
