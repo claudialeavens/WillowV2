@@ -23,7 +23,7 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
     observer.observe(node); window.addEventListener('resize',measure); measure();
     return () => { observer.disconnect(); window.removeEventListener('resize',measure); };
   }, []);
-  const layout = useMemo(() => radialPinnedLayout(items, width, window.innerWidth > 1000 ? 0 : 960, space.height, exploration ? undefined : Math.min(736, width)), [itemsKey, width, space.height, !!exploration]);
+  const layout = useMemo(() => radialPinnedLayout(items, width, window.innerWidth > 1000 ? 0 : 960, space.height, exploration ? undefined : Math.min(736, width), primaryId), [itemsKey, width, space.height, !!exploration, primaryId]);
   useLayoutEffect(() => {
     const node = viewport.current;
     const selected = exploration && layout.pins[primaryId];

@@ -48,3 +48,16 @@ test('overview keeps the shared main-flower size regardless of pin count',()=>{
   for(const slot of Object.values(layout.pins)) assert.ok(slot.left+slot.size<layout.main.left || slot.left>layout.main.left+diameter);
  }
 });
+
+test('overview uses quiet-bloom space to fit pins in the visible side lanes',()=>{
+ const items=Array.from({length:3},(_,i)=>({id:String(i),petal:PETAL_NAMES[0]}));
+ const layout=radialPinnedLayout(items,1800,0,920,736,'2');
+ const slots=items.map(item=>layout.pins[item.id]);
+ const envelopes=slots.map((slot,i)=>{
+  const height=slot.size*(items[i].id==='2'?1.56:.63);
+  return {top:slot.top+slot.size/2-height/2,bottom:slot.top+slot.size/2+height/2};
+ });
+ assert.ok(envelopes.every(box=>box.top>=0&&box.bottom<=920));
+ for(let i=1;i<envelopes.length;i++)assert.ok(envelopes[i].top-envelopes[i-1].bottom>=23);
+ assert.equal(layout.main.size,736);
+});
