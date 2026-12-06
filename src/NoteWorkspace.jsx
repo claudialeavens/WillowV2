@@ -107,7 +107,13 @@ export default function NoteWorkspace({ item, preferences, onSave, onClose, stat
     window.addEventListener('beforeunload', flush);
     return () => { cancelAnimationFrame(frame); window.removeEventListener('pagehide', flush); window.removeEventListener('beforeunload', flush); persist(false); };
   }, [editor, persist]);
-  const close = () => { persist(); dialog.current?.close(); };
+  const close = () => {
+    // Both close controls save a fresh editor snapshot, including changes made
+    // immediately before closing, without waiting for the autosave debounce.
+    if (editor) pending.current = { document: editor.getJSON(), text: editor.getText({ blockSeparator: '\n' }) };
+    persist();
+    dialog.current?.close();
+  };
   const button = (label, Icon, run, active, disabled = false) => <button type="button" key={label} aria-label={label} title={label} aria-pressed={active} disabled={!editor || disabled} onClick={run}><Icon aria-hidden="true" /></button>;
   return createPortal(<dialog ref={dialog} className={`note-workspace${fullPage ? ' is-full-page' : ''}${isMoving ? ' is-moving' : ''}`} style={windowRect ? { ...windowRect, right: 'auto', bottom: 'auto', margin: 0 } : undefined} aria-labelledby="note-workspace-heading" onClose={event => { event.stopPropagation(); persist(); onClose(); }} onCancel={event => { event.stopPropagation(); persist(); }}>
     {['nw', 'ne', 'sw', 'se'].map(corner => <span key={corner} className={`note-resize-corner note-resize-${corner}`} aria-hidden="true" title="Drag to resize notes window" onPointerDown={event => startResize(event, corner)} onPointerMove={resize} onPointerUp={endResize} onPointerCancel={endResize} onLostPointerCapture={() => { resizing.current = null; }} />)}

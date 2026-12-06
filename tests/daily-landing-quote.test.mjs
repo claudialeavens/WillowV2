@@ -21,7 +21,7 @@ test('daily selection is deterministic, attributed, and changes on consecutive d
 test('day boundary uses local calendar fields', () => assert.equal(localDay(new Date(2026, 10, 11, 23, 59)), '2026-11-11'));
 
 test('every daily quote belongs to the calm, clarity, and wellbeing collection', () => {
-  const authors = new Set(['James Allen', 'Marcus Aurelius', 'Gautama Buddha', 'Ralph Waldo Emerson', 'Henry David Thoreau']);
+  const authors = new Set(['James Allen', 'Marcus Aurelius', 'Gautama Buddha', 'Ralph Waldo Emerson', 'Henry David Thoreau', 'Rabindranath Tagore']);
   for (const quote of LANDING_QUOTES) {
     assert.ok(quote.id.startsWith('wellbeing-'));
     assert.ok(authors.has(quote.author));
@@ -107,4 +107,17 @@ test('heart toggles are reversible and ignore unknown quotes', () => {
   assert.deepEqual(saved, [id]);
   assert.deepEqual(toggleFavouriteQuote(saved, id), []);
   assert.equal(toggleFavouriteQuote(saved, 'unknown'), saved);
+});
+
+test('large favourite collections include every favourite and at least twice as many non-favourites', () => {
+  for (const count of [21, 25, 30, 40, 50, 60]) {
+    const favourites = LANDING_QUOTES.slice(0, count).map(quote => quote.id);
+    let collection = quoteCollection(null, favourites);
+    for (let cycle = 0; cycle < 3; cycle++) {
+      assert.ok(favourites.every(id => collection.collectionIds.includes(id)));
+      assert.ok(collection.collectionIds.filter(id => !favourites.includes(id)).length >= count * 2);
+      assert.equal(new Set(collection.collectionIds).size, collection.collectionIds.length);
+      collection = quoteCollection(collection, favourites, true);
+    }
+  }
 });

@@ -1,3 +1,4 @@
+import { ADDITIONAL_LANDING_QUOTES } from './additionalLandingQuotes.js';
 const WALDEN = 'https://www.gutenberg.org/cache/epub/205/pg205-images.html';
 const NATURE = 'https://www.gutenberg.org/cache/epub/29433/pg29433-images.html';
 const EMERSON = 'https://www.gutenberg.org/files/2944/2944-h/2944-h.htm';
@@ -47,6 +48,7 @@ export const LANDING_QUOTES = [
   { id: 'wellbeing-oak', text: "The oak sleeps in the acorn; the bird waits in the egg.", author: 'James Allen', source: ALLEN, themes: ['growth'] },
   { id: 'wellbeing-dream-lofty', text: "Dream lofty dreams, and as you dream, so shall you become.", author: 'James Allen', source: ALLEN, themes: ['confidence'] },
   { id: 'wellbeing-sweet-life', text: "Who does not love a tranquil heart, a sweet-tempered, balanced life?", author: 'James Allen', source: ALLEN, themes: ['rest'] },
+  ...ADDITIONAL_LANDING_QUOTES,
 ];
 const THEMES = {
   direction: /\b(goal|goals|purpose|direction|decision|decide|plan|career|priority|priorities|meaning|next step|routine|habit)\b/gi,
@@ -70,7 +72,7 @@ export const closingTheme = (conversation) => {
 };
 export const localDay = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 // Thirty quotes per cycle: retain twenty (including every favourite), refresh ten.
-// If favourites outgrow twenty, retain them all; never discard a hearted quote.
+// Above twenty favourites, include them all with at least two unsaved quotes each.
 export const quoteCollection = (previous = null, favouriteIds = [], renew = false) => {
   const known = new Set(LANDING_QUOTES.map(quote => quote.id));
   const clean = ids => [...new Set((Array.isArray(ids) ? ids : []).filter(id => known.has(id)))];
@@ -82,7 +84,9 @@ export const quoteCollection = (previous = null, favouriteIds = [], renew = fals
   const candidates = LANDING_QUOTES.map(quote => quote.id).filter(id => !retained.has(id));
   // Prefer quotes outside the previous cycle, then fill remaining rotating slots.
   const rotating = renew ? [...candidates.filter(id => !initial.includes(id)), ...candidates.filter(id => initial.includes(id))] : [...initial.filter(id => !retained.has(id)), ...candidates.filter(id => !initial.includes(id))];
-  return { retainedIds, collectionIds: [...retainedIds, ...rotating.slice(0, 10)] };
+  const retainedNonFavourites = retainedIds.filter(id => !favourites.includes(id)).length;
+  const rotatingCount = Math.max(10, favourites.length * 2 - retainedNonFavourites);
+  return { retainedIds, collectionIds: [...retainedIds, ...rotating.slice(0, rotatingCount)] };
 };
 export const selectDailyQuote = (conversation, day, userId, previous = null, favouriteIds = []) => {
   if (!userId || conversation?.user_id !== userId || !(conversation.messages ?? []).some(message => message.role === 'user')) return null;
