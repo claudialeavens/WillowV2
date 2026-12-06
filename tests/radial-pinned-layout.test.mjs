@@ -58,6 +58,10 @@ test('overview uses quiet-bloom space to fit pins in the visible side lanes',()=
   return {top:slot.top+slot.size/2-height/2,bottom:slot.top+slot.size/2+height/2};
  });
  assert.ok(envelopes.every(box=>box.top>=0&&box.bottom<=920));
- for(let i=1;i<envelopes.length;i++)assert.ok(envelopes[i].top-envelopes[i-1].bottom>=23);
+ for(let i=0;i<slots.length;i++)for(let j=0;j<i;j++){
+ const a=slots[i],b=slots[j];
+ const radius=280*.51*((items[i].id==='2'?1.56:.63)+(items[j].id==='2'?1.56:.63));
+ assert.ok(Math.hypot(a.left-b.left,a.top-b.top)>radius+21);
+ }
  assert.equal(layout.main.size,736);
 });
