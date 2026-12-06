@@ -8,6 +8,9 @@ const DHAMMAPADA = 'https://www.gutenberg.org/files/2017/2017-h/2017-h.htm';
 // Source-verified quotations/excerpts; excerpt capitalization and final punctuation normalized. Sources are retained for editorial checks,
 // but only the quote and author are displayed. Short excerpts omit surrounding text without changing their meaning.
 export const LANDING_QUOTES = [
+  { id:'wellbeing-dickinson-hope', text:'Hope is the thing with feathers That perches in the soul.', author:'Emily Dickinson', source:'https://poets.org/poem/hope-thing-feathers-254', themes:['growth','confidence'] },
+  { id:'wellbeing-wordsworth-rainbow', text:'My heart leaps up when I behold A rainbow in the sky.', author:'William Wordsworth', source:'https://poets.org/poem/my-heart-leaps', themes:['growth','rest','acceptance'] },
+  { id:'wellbeing-blake-infinity', text:'Hold Infinity in the palm of your hand And Eternity in an hour.', author:'William Blake', source:'https://poets.org/poem/auguries-innocence', themes:['rest','acceptance'] },
   { id: 'wellbeing-calm-power', text: 'Calmness is power.', author: 'James Allen', source: ALLEN, themes: ['confidence', 'direction', 'growth', 'rest'] },
   { id: 'wellbeing-tranquil-action', text: 'The more tranquil a man becomes, the greater is his success, his influence, his power for good.', author: 'James Allen', source: ALLEN, themes: ['direction', 'growth', 'confidence', 'connection'] },
   { id: 'wellbeing-ordered-mind', text: 'Tranquillity is nothing else than the good ordering of the mind.', author: 'Marcus Aurelius', source: MARCUS, themes: ['direction', 'rest', 'acceptance'] },
@@ -95,7 +98,7 @@ export const selectDailyQuote = (conversation, day, userId, previous = null, fav
   if (previous?.day === day && knownIds.has(previous.quoteId)) return previous;
   const prior = previous?.day < day ? previous : null;
   let collection = quoteCollection(prior, favouriteIds);
-  let seen = [...new Set([...(Array.isArray(prior?.seenQuoteIds) ? prior.seenQuoteIds : []), prior?.quoteId].filter(id => collection.collectionIds.includes(id)))];
+  let seen = [...new Set([...(Array.isArray(prior?.seenQuoteIds) ? prior.seenQuoteIds : []), prior?.quoteId].filter(id => knownIds.has(id)))];
   let unseen = LANDING_QUOTES.filter(quote => collection.collectionIds.includes(quote.id) && !seen.includes(quote.id));
   let cycle = prior?.cycle ?? 0;
   if (!unseen.length) {

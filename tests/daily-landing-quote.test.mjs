@@ -21,12 +21,12 @@ test('daily selection is deterministic, attributed, and changes on consecutive d
 test('day boundary uses local calendar fields', () => assert.equal(localDay(new Date(2026, 10, 11, 23, 59)), '2026-11-11'));
 
 test('every daily quote belongs to the calm, clarity, and wellbeing collection', () => {
-  const authors = new Set(['James Allen', 'Marcus Aurelius', 'Gautama Buddha', 'Ralph Waldo Emerson', 'Henry David Thoreau', 'Rabindranath Tagore']);
+  const authors = new Set(['James Allen', 'Marcus Aurelius', 'Gautama Buddha', 'Ralph Waldo Emerson', 'Henry David Thoreau', 'Rabindranath Tagore', 'Emily Dickinson', 'William Wordsworth', 'William Blake']);
   for (const quote of LANDING_QUOTES) {
     assert.ok(quote.id.startsWith('wellbeing-'));
     assert.ok(authors.has(quote.author));
     assert.ok(quote.themes.length > 0);
-    assert.ok(quote.source.startsWith('https://www.gutenberg.org/'));
+    assert.ok(['www.gutenberg.org','poets.org'].includes(new URL(quote.source).hostname));
   }
   for (const theme of ['direction', 'rest', 'connection', 'confidence', 'acceptance', 'growth']) {
     assert.ok(LANDING_QUOTES.filter((quote) => quote.themes.includes(theme)).length >= 2);
@@ -112,4 +112,12 @@ test('large favourite collections include every favourite and at least twice as 
       collection = quoteCollection(collection, favourites, true);
     }
   }
+});
+
+test('legacy saved quote histories keep the author gap after migration',()=>{
+ const history=LANDING_QUOTES.filter((q,i,all)=>all.findIndex(other=>other.author===q.author)===i).slice(0,5);
+ const previous={day:'2026-01-01',quoteId:history.at(-1).id,seenQuoteIds:history.map(q=>q.id)};
+ const next=selectDailyQuote(conversation,'2026-01-02','account-a',previous);
+ assert.ok(!history.some(q=>q.author===LANDING_QUOTES.find(q=>q.id===next.quoteId).author));
+ assert.equal(next.recentQuoteIds.length,5);
 });
