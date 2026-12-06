@@ -14,11 +14,22 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = 
       setToday(petalCompletionDate());
       const now=new Date(),midnight=new Date(now);
       midnight.setDate(now.getDate()+1);midnight.setHours(0,0,0,0);
-      timer=setTimeout(update,midnight-now+50);
+      timer=setTimeout(update,Math.max(1,midnight-now+1));
     };
     const onVisible=()=>{if(!document.hidden)update();};
-    window.addEventListener('focus',update);document.addEventListener('visibilitychange',onVisible);
-    update();return()=>{clearTimeout(timer);window.removeEventListener('focus',update);document.removeEventListener('visibilitychange',onVisible);};
+    // Recheck after sleep, page restoration, or a system-clock change.
+    const clockCheck=setInterval(update,60000);
+    window.addEventListener('focus',update);
+    window.addEventListener('pageshow',update);
+    document.addEventListener('visibilitychange',onVisible);
+    update();
+    return()=>{
+      clearTimeout(timer);
+      clearInterval(clockCheck);
+      window.removeEventListener('focus',update);
+      window.removeEventListener('pageshow',update);
+      document.removeEventListener('visibilitychange',onVisible);
+    };
   },[]);
   const visible = items.slice(0, 6);
   const pinnedItem = pinnedOnly ? visible[0] : null;
@@ -34,7 +45,11 @@ export const PersonalPetalFlower = ({ petal, items, Icon, pinnedId, pinnedIds = 
       <div className="pinned-flower-heading"><Pin aria-hidden="true" /><span>{multiplePins ? <>Primary<br />Pin</> : <>Pinned<br />Action</>}</span></div>
       <button type="button" className="personal-flower-center pinned-action-center is-pinned-center" aria-label={`Open action item: ${pinnedItem.text}`} onClick={() => onOpen(pinnedItem)}><Sprout aria-hidden="true" /><strong>{pinnedTitle}</strong></button>
       <button type="button" className="pinned-flower-notes" aria-label={`My Notes: ${pinnedItem.text}`} onClick={() => onNotes(pinnedItem)}><span>My<br />Notes</span></button>
-      {onCompleteToday && <label className="pinned-flower-completion"><span className="pinned-completion-check"><svg className="pinned-completion-leaves" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 27C7 17 11 9 17 4C21 13 15 20 8 27ZM10 27C15 17 22 15 30 17C26 25 19 28 10 27ZM12 28C21 24 27 25 31 29C24 33 18 31 12 28Z" fill="currentColor" /></svg><input type="checkbox" aria-label={`Completed today: ${pinnedItem.text}`} checked={completedToday} disabled={completionDisabled} onChange={event=>onCompleteToday(pinnedItem,event.target.checked,today)} /></span><span>Completed<br />today</span><svg className="pinned-completion-flourish" viewBox="0 0 100 20" aria-hidden="true"><path d="M2 13C23 0 39 26 65 13S88 2 98 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg></label>}
+      {onCompleteToday && <label className="pinned-flower-completion"><span className="pinned-completion-check"><svg className="pinned-completion-leaves" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 27C7 17 11 9 17 4C21 13 15 20 8 27ZM10 27C15 17 22 15 30 17C26 25 19 28 10 27ZM12 28C21 24 27 25 31 29C24 33 18 31 12 28Z" fill="currentColor" /></svg><input type="checkbox" aria-label={`Completed today: ${pinnedItem.text}`} checked={completedToday} disabled={completionDisabled} onChange={event=>{
+        const date=petalCompletionDate();
+        setToday(date);
+        onCompleteToday(pinnedItem,event.target.checked,date);
+      }} /></span><span>Completed<br />today</span><svg className="pinned-completion-flourish" viewBox="0 0 100 20" aria-hidden="true"><path d="M2 13C23 0 39 26 65 13S88 2 98 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg></label>}
       {completedToday && <span className="pinned-flower-celebration" role="img" aria-label="Completed today — well done!">
         <svg className="pinned-celebration-decor" viewBox="0 0 100 100" aria-hidden="true">
           <path d="M-9 8L-23 3M2 -7L-9 -20M20 -14L15 -29" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
