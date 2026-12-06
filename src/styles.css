@@ -3521,7 +3521,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .pinned-flower-starburst { position:absolute; left:18%; top:57%; width:14%; height:16%; pointer-events:none; }
 .pinned-flower-starburst svg { display:block; width:100%; height:100%; }
 
-.intro-daily-quote blockquote .quote-heart { margin-left:.4rem; vertical-align:middle; }
+.intro-daily-quote blockquote .quote-heart { margin-left:.4rem; vertical-align:super; }
 .quote-heart { display:inline-grid; flex:none; place-items:center; width:2.25rem; height:2.25rem; padding:.4rem; border:1px solid transparent; border-radius:50%; background:transparent; color:#75845d; cursor:pointer; }
 .quote-heart svg { width:1.2rem; height:1.2rem; stroke-width:1.5; }
 .quote-heart:hover { background:#edf0df; }
