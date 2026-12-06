@@ -49,15 +49,40 @@ test('overview keeps the shared main-flower size regardless of pin count',()=>{
  }
 });
 
-test('overview uses quiet-bloom space to fit pins in the visible side lanes',()=>{
- const items=Array.from({length:3},(_,i)=>({id:String(i),petal:PETAL_NAMES[0]}));
+test('packed overview fills two-dimensional space before growing below the wheel',()=>{
+ const items=[0,0,0,1,1,4].map((category,i)=>({id:String(i),petal:PETAL_NAMES[category]}));
  const layout=radialPinnedLayout(items,1800,0,920,736,'2');
- const slots=items.map(item=>layout.pins[item.id]);
- const envelopes=slots.map((slot,i)=>{
-  const height=slot.size*(items[i].id==='2'?1.56:.63);
-  return {top:slot.top+slot.size/2-height/2,bottom:slot.top+slot.size/2+height/2};
- });
- assert.ok(envelopes.every(box=>box.top>=0&&box.bottom<=920));
- for(let i=1;i<envelopes.length;i++)assert.ok(envelopes[i].top-envelopes[i-1].bottom>=23);
+ assert.ok(layout.height<760);
+ const centers=Object.values(layout.pins).map(p=>p.left+p.size/2);
+ assert.ok(new Set(centers.map(x=>Math.round(x/40))).size>2);
  assert.equal(layout.main.size,736);
+ assert.equal(layout.width,1800);
+});
+
+test('packing preserves clearance at every viewport and primary size',()=>{
+ for(const width of [320,390,1000,1280,1620,2200]) for(const items of fixtures) {
+  const diameter=Math.min(736,width);
+  const layout=radialPinnedLayout(items,width,0,900,diameter,items[2].id);
+  const scale=diameter/736;
+  const slots=items.map(item=>{
+   const pin=layout.pins[item.id], expanded=item.id===items[2].id;
+   const half=pin.size*(expanded?1.56:.63*1.06)/2;
+   return {x:pin.left+pin.size/2,y:pin.top+pin.size/2,r:expanded?half*.95:half,half};
+  });
+  for(const p of slots) {
+   assert.ok(p.x-p.half>=-1e-6 && p.x+p.half<=width+1e-6);
+   assert.ok(p.y-p.half>=-1e-6 && p.y+p.half<=layout.height+1e-6);
+  }
+  for(let i=0;i<slots.length;i++)for(let j=0;j<i;j++){
+   const a=slots[i],b=slots[j];
+   assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=a.r+b.r+22*scale-1e-6);
+  }
+ }
+});
+
+test('an unchanged packed garden retains its positions',()=>{
+ const items=fixtures[1];
+ const first=radialPinnedLayout(items,1800,0,920,736,items[0].id);
+ const second=radialPinnedLayout(items,1800,0,920,736,items[0].id,first);
+ assert.deepEqual(second.pins,first.pins);
 });

@@ -28,7 +28,7 @@ function clears(a,b,obstacle) {
 // so adjacent chords and the Béziers fitted through them both have clearance.
 function growthSpace(obstacles,bounds,scale) {
   const waypoints=[];
-  const inside = p => p.x>=0 && p.x<=bounds.width && p.y>=1 && p.y<=bounds.height;
+  const inside = p => p.x>=0 && p.x<=bounds.width && p.y>=-(bounds.rise || 0)+1 && p.y<=bounds.height;
   for (const o of obstacles) {
     const sides=o.main ? 28 : 14;
     const radius=(o.r+5*scale)/Math.cos(Math.PI/sides);
@@ -57,7 +57,7 @@ function growthSpace(obstacles,bounds,scale) {
 function growTo(starts,ports,space,segments,scale) {
   const frontier=new Set(), costs=new Map(), previous=new Map(), visited=new Set();
   const estimate=p=>Math.min(...ports.map(port=>distance(p,port)));
-  const crossingCost=(a,b)=>segments.some(([c,d])=>crosses(a,b,c,d)) ? 300*scale : 0;
+  const crossingCost=(a,b)=>segments.some(([c,d])=>crosses(a,b,c,d)) ? 500*scale : 0;
   for(const p of starts) { costs.set(p,0); frontier.add(p); }
   while(frontier.size) {
     let p, best=Infinity;
@@ -76,7 +76,8 @@ function growTo(starts,ports,space,segments,scale) {
       if(visited.has(q)) continue;
       const direction=heading(p,q);
       const bendCost=(a,b)=>40*scale*(1-Math.cos(a-b))**2;
-      const departure=p.angle===undefined ? 0 : bendCost(p.angle,direction);
+      const incoming=previous.has(p) ? heading(previous.get(p),p) : p.angle;
+      const departure=incoming===undefined ? 0 : bendCost(incoming,direction);
       const arrival=q.end ? bendCost(direction,heading(q,q.end)) : 0;
       const cost=costs.get(p)+distance(p,q)+crossingCost(p,q)+departure+arrival;
       if(cost>=(costs.get(q)??Infinity)) continue;
@@ -105,9 +106,16 @@ export function packedFlowerStems(main,groups,bounds,scale) {
     const starts=[rootExit];
     const buds=[...targets].sort((a,b)=>distance(root,centerOf(a.box))-distance(root,centerOf(b.box)));
     for(const [i,bud] of buds.entries()) {
-      const ports=[[-1,bud.leftSprig],[1,bud.rightSprig]].map(([side,end])=>({
-        x:end.x+side*(bud.box.width*.075+7*scale), y:end.y+bud.box.width*.014, end
-      }));
+      const bloom=centerOf(bud.box);
+      const ports=Array.from({length:6},(_,n)=>{
+        const direction=(n*60-90)*Math.PI/180;
+        const end=polar(bloom,bud.box.width*.456,direction);
+        return {...polar(end,30*scale,direction),end};
+      });
+      for(const [side,end] of [[-1,bud.leftSprig],[1,bud.rightSprig]]) {
+        ports.push({x:end.x+side*(bud.box.width*.075+7*scale),
+          y:end.y+bud.box.width*.014,end});
+      }
       const usable=ports.filter(p=>space.inside(p) && space.visible(p,p));
       let route=growTo(starts,usable.length ? usable : ports,space,segments,scale);
       if(!route) {
@@ -118,7 +126,6 @@ export function packedFlowerStems(main,groups,bounds,scale) {
       }
       const start=route[0], port=route.at(-1);
       const points=start===rootExit ? [root] : [start];
-      if(start===rootExit && Math.cos(heading(root,route[1])-angle)<.3) points.push(rootExit);
       for(let n=1;n<route.length;n++) {
         const a=points.at(-1), b=route[n], length=distance(a,b);
         if(length>80*scale) {
@@ -136,8 +143,7 @@ export function packedFlowerStems(main,groups,bounds,scale) {
       if(Math.cos(heading(points.at(-1),port)-heading(port,port.end))<.85) points.push(port);
       points.push(port.end);
       const firstAngle=heading(points[0],points[1]);
-      const departure=start===rootExit ? angle :
-        firstAngle+.6*Math.atan2(Math.sin(start.angle-firstAngle),Math.cos(start.angle-firstAngle));
+      const departure=firstAngle+.2*Math.atan2(Math.sin(start.angle-firstAngle),Math.cos(start.angle-firstAngle));
       const curves=curvesThrough(points,departure,heading(port,port.end));
       const key='packed-'+index+'-'+bud.id;
       stems.push({key,budId:bud.id,curves,base:start===rootExit ? (2.7+Math.min(1.8,(buds.length-1)*.55))*scale : 1.9*scale,tip:scale});

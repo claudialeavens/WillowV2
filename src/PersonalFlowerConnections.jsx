@@ -51,7 +51,7 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, panelOn
       if (signature === previousGeometry) return;
       previousGeometry = signature;
       const scale = Math.min(1.15,Math.max(.55,main.width/736));
-      const stems = packed ? packedFlowerStems(main,geometry,bounds,scale) : flowerStems(main,geometry,bounds).stems;
+      const stems = packed ? packedFlowerStems(main,geometry,{width:bounds.width,height:bounds.height,rise:layoutKey?.rise},scale) : flowerStems(main,geometry,bounds).stems;
       setBranches(stems.map(stem => ({key:stem.key, budId:stem.budId, ...paintStem(stem,scale)})));
     };
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
