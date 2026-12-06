@@ -38,10 +38,10 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
   const box = slot => ({ left: slot.left, top: slot.top, width: slot.size, height: slot.size });
   return <div className={`pinned-garden-workspace${exploration ? ' has-work-panel' : ''}`}>
     {exploration}
-    {exploringPetal && <PersonalFlowerConnections explorationPetal={exploringPetal} layoutKey={`${exploringPetal}:${layout.width}:${layout.height}`} />}
+    {exploringPetal && <PersonalFlowerConnections panelOnly explorationPetal={exploringPetal} layoutKey={`${exploringPetal}:${layout.width}:${layout.height}`} />}
     <div ref={viewport} className="pinned-garden-viewport" role="region" aria-label="Pinned flower garden" tabIndex={0}>
       <div className="radial-pinned-garden" style={{ width: layout.width, height: layout.height }}>
-        <PersonalFlowerConnections direct layoutKey={`${itemsKey}:${primaryId}:${layout.width}:${layout.height}`} />
+        <PersonalFlowerConnections layoutKey={`${itemsKey}:${primaryId}:${layout.width}:${layout.height}`} />
         <div className="my-petals-flower" style={box(layout.main)}>{flower}</div>
         {items.map(item => {
           const slot = layout.pins[item.id];
