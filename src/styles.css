@@ -3710,7 +3710,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 /* Meadow ivory, honey and olive coordinate the profile cards with Willow. */
 .account-popover {
   --profile-ink: #35402c;
-  --profile-card-cream: #f3ecd5;
+  --profile-card-cream: #f7f0da;
   --profile-muted: #73765e;
   --profile-accent: #a58a34;
   --profile-line: #e5dfcb;
@@ -3763,7 +3763,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .account-popover .account-reminders .account-reminder-editor :is(input, textarea) { color: var(--profile-ink); border-color: #d4cba7; }
 .account-popover .account-petal-inspiration {
   border-color: #e5ddbf;
-  background: linear-gradient(120deg, #f7f0da, #fcf8e9 65%, #fbfaf1);
+  background: linear-gradient(120deg, var(--profile-card-cream), #fcf8e9 65%, #fbfaf1);
   box-shadow: 0 4px 16px #a08a4310;
 }
 .account-popover .account-petal-inspiration.is-pinned {
@@ -3811,7 +3811,13 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   pointer-events: none;
 }
 
-.account-popover :is(.account-check-in, .account-reminders) .account-card-icon {
+.account-popover:has(.account-petal-inspiration.is-pinned) {
+  --profile-card-cream: #f3ecd5;
+}
+.account-popover :is(.account-check-in, .account-reminders) .account-card-icon,
+.account-popover .account-petal-inspiration .petal-rotation-toggle,
+.account-popover .account-petal-inspiration .petal-rotation-toggle:hover:not(:disabled),
+.account-popover .account-petal-inspiration .petal-rotation-toggle[aria-pressed="true"] {
   background: var(--profile-card-cream);
   box-shadow: none;
 }
