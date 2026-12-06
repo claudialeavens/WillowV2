@@ -68,14 +68,6 @@ const AuthModal = lazy(() =>
 const PinnedActionDiscovery = lazy(() => import('./PinnedActionDiscovery.jsx').then(module => ({ default: module.PinnedActionDiscovery })));
 const MeaningDiscovery = lazy(() => import('./MeaningDiscovery.jsx').then((module) => ({ default: module.MeaningDiscovery })));
 
-const HOME_ACTIONS = [
-  'Grounding',
-  'Take a Break',
-  'Clearing',
-  'Deepen your roots',
-  'Follow What Matters',
-];
-
 const AccountDailyCheckIn = ({ userId, onOpenWeek }) => {
   const { value: habit, update: setHabit, loading, status } = useTrackingRecord('habit', userId, null, `willow-daily-habit:${userId}`);
   const [today, setToday] = useState(() => new Date());
@@ -620,46 +612,6 @@ const IntroPage = ({
     </main>
   );
 };
-
-const HomePage = ({ onHome, onBreak, onClearing, auth, onSignIn }) => (
-  <main className="page home-page">
-    <AccountButton auth={auth} onSignIn={onSignIn} />
-    <HomeButton onHome={onHome} />
-    <section className="home-content" aria-labelledby="home-heading">
-      <header className="home-heading">
-        <p className="home-eyebrow">
-          <span className="home-brand-name">WILLOW</span>
-          <span className="home-brand-tagline">~ Your personal sanctuary ~</span>
-        </p>
-        <h1 id="home-heading">What do you need today?</h1>
-      </header>
-
-      <nav className="practice-grid" aria-label="Wellness practices">
-        {HOME_ACTIONS.map((action, index) => (
-          <button
-            className="practice-button"
-            type="button"
-            key={action}
-            onClick={
-              action === 'Clearing'
-                ? onClearing
-                : action === 'Take a Break'
-                  ? onBreak
-                  : undefined
-            }
-          >
-            <span className="practice-number" aria-hidden="true">
-              {String(index + 1).padStart(2, '0')}
-            </span>
-            <span>{action}</span>
-            <ArrowRight aria-hidden="true" />
-          </button>
-        ))}
-      </nav>
-
-    </section>
-  </main>
-);
 
 const BreakChoicePage = ({ onBack, onChat, onSilence, auth, onSignIn }) => (
   <main className="page break-support-page">
@@ -1333,19 +1285,6 @@ const App = () => {
     };
   }, [auth.loading, auth.user?.id]);
 
-  useEffect(() => {
-    const handleKeyDown = (event) => {
-      const target = event.target;
-      const isInteractive = target instanceof HTMLElement && target.closest('input, textarea, button, a');
-      if (event.key === 'Enter' && !authOpen && !isInteractive) {
-        setStep((current) => (current === 0 ? 1 : current));
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [authOpen, setStep]);
-
   const openPetalAction = (item, { explorePinned = false } = {}) => {
     setPinnedDiscoveryItem(item);
     setStep(14);
@@ -1393,24 +1332,6 @@ const App = () => {
           setConversationMode(resumeConversation.mode);
           setActiveConversation(resumeConversation);
           setStep(4);
-        }}
-        auth={auth}
-        onSignIn={openAuth}
-      />
-    );
-  } else if (step === 1) {
-    page = (
-      <HomePage
-        onHome={goHome}
-        onBreak={() => {
-          setActiveConversation(null);
-          setEntryContext(null);
-          setInitialThought('');
-          setConversationMode('break');
-          setStep(3);
-        }}
-        onClearing={() => {
-          setStep(2);
         }}
         auth={auth}
         onSignIn={openAuth}
