@@ -3707,84 +3707,91 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   outline-offset: 3px;
 }
 
-/* Quiet dusk tones tie the profile cards to Willow's sky and botanicals. */
+/* Meadow ivory, honey and olive coordinate the profile cards with Willow. */
 .account-popover {
-  --profile-ink: #454b60;
-  --profile-muted: #73758a;
-  --profile-accent: #927c9c;
-  --profile-line: #ded4e2;
-  border-color: #e4dde7;
-  background: radial-gradient(ellipse at top left, #e6e8f2b8, transparent 60%),
-    radial-gradient(ellipse at bottom right, #f0e1e8a6, transparent 65%), #faf7f9f7;
-  box-shadow: 0 16px 50px #51596e26, 0 2px 8px #8a708014;
+  --profile-ink: #35402c;
+  --profile-muted: #73765e;
+  --profile-accent: #a58a34;
+  --profile-line: #e5dfcb;
+  border-color: #e9e3d3;
+  background: radial-gradient(ellipse at top left, #edf0e2b8, transparent 60%),
+    radial-gradient(ellipse at bottom right, #f7e8bba6, transparent 65%), #fbf9f1f7;
+  box-shadow: 0 16px 50px #555b3926, 0 2px 8px #9b854614;
   color: var(--profile-ink);
-  scrollbar-color: #cdc1d4 transparent;
+  scrollbar-color: #d2c9a4 transparent;
   scrollbar-width: thin;
 }
 .account-popover .account-email { color: var(--profile-ink); }
 .account-popover :is(.account-check-in, .account-reminders) {
   border-color: var(--profile-line);
-  background: radial-gradient(ellipse at top right, #ece3ee66, transparent 65%), #fffafbd9;
-  box-shadow: 0 3px 14px #66627b08, inset 0 1px 0 #fffdfd;
+  background: radial-gradient(ellipse at top right, #f6edcf66, transparent 65%), #fffdf7ed;
+  box-shadow: 0 3px 14px #77734b08, inset 0 1px 0 #fffef9;
   color: var(--profile-ink);
 }
 .account-popover .account-card-heading strong,
 .account-popover .account-check-in-goals span,
 .account-popover .account-reminder summary { color: var(--profile-ink); }
 .account-popover .account-card-icon {
-  color: #66617c;
-  background: linear-gradient(140deg, #e8e2ef, #ead6e2);
-  box-shadow: inset 0 0 0 1px #e1d6e544;
+  color: #6d713d;
+  background: linear-gradient(140deg, #f3edce, #f6e5b0);
+  box-shadow: inset 0 0 0 1px #ddcc9844;
 }
-.account-popover .account-card-heading strong::after { border-top-color: #bfabc9; }
+.account-popover .account-card-heading strong::after { border-top-color: #c8b66d; }
 .account-popover .account-card-date,
 .account-popover .account-card-body p { color: var(--profile-muted); }
 .account-popover .account-check-in-goals label { border-top-color: var(--profile-line); }
-.account-popover .account-check-in-goals input { border-color: #8d819e; }
+.account-popover .account-check-in-goals input { border-color: #ac994e; }
 .account-popover .account-check-in-goals input:checked {
-  border-color: #b49ac2;
-  background: linear-gradient(140deg, #ddcce5, #c5afd2);
+  border-color: #c69a22;
+  background: linear-gradient(140deg, #f1c743, #e4ad23);
 }
-.account-popover .account-check-in-goals input:checked::after { border-color: #56516b; }
+.account-popover .account-check-in-goals input:checked::after { border-color: #5c491b; }
 .account-popover .account-check-in .account-week-view,
 .account-popover .account-reminders .account-reminder-add {
-  border-color: #d9cddd;
-  background: linear-gradient(120deg, #ede5ee, #e0d7e9);
-  color: #57536c;
+  border-color: #dcd3ad;
+  background: linear-gradient(120deg, #efe9cf, #e2dfbf);
+  color: #505b33;
 }
 .account-popover .account-check-in .account-week-view:hover,
-.account-popover .account-reminders .account-reminder-add:hover { background: #ddd2e5; }
-.account-popover .account-reminders .account-reminder { border-color: var(--profile-line); background: #fffafbe6; }
-.account-popover .account-reminders .account-reminder[open] { border-color: #cbbbd4; background: #fffdfc; }
-.account-popover .account-reminders .account-reminder-message { color: #666579; border-left-color: #cbbbd4; }
-.account-popover .account-reminders .account-reminder-actions button { color: #67617a; border-color: #ddd0e2; background: #f1eaf4; }
-.account-popover .account-reminders .account-reminder-editor label { color: #67617a; }
-.account-popover .account-reminders .account-reminder-editor :is(input, textarea) { color: var(--profile-ink); border-color: #d2c5da; }
+.account-popover .account-reminders .account-reminder-add:hover { background: #e3dcad; }
+.account-popover .account-reminders .account-reminder { border-color: var(--profile-line); background: #fffdf6ed; }
+.account-popover .account-reminders .account-reminder[open] { border-color: #cfc18b; background: #fffef9; }
+.account-popover .account-reminders .account-reminder-message { color: #686d51; border-left-color: #cfc18b; }
+.account-popover .account-reminders .account-reminder-actions button { color: #657044; border-color: #dcd4b4; background: #f2efdc; }
+.account-popover .account-reminders .account-reminder-editor label { color: #657044; }
+.account-popover .account-reminders .account-reminder-editor :is(input, textarea) { color: var(--profile-ink); border-color: #d4cba7; }
 .account-popover .account-petal-inspiration {
-  border-color: #ddcddd;
-  background: linear-gradient(120deg, #e8dbe9, #f4e9ed 65%, #f4eef5);
-  box-shadow: 0 4px 16px #72627e15;
+  border-color: #e4d4a0;
+  background: linear-gradient(120deg, #fff0cc, #fff7e3 65%, #fcfaed);
+  box-shadow: 0 4px 16px #a08a4315;
 }
 .account-popover .account-petal-inspiration.is-pinned {
-  border-color: #baa4c5;
-  background: linear-gradient(120deg, #e1d0e5, #f0e0e8 65%, #f0e8f2);
-  box-shadow: 0 4px 18px #7d678d20;
+  border-color: #d7b85d;
+  background: linear-gradient(120deg, #f9e6b0, #fff2d2 65%, #fbf7e4);
+  box-shadow: 0 4px 18px #a58b3020;
 }
-.account-popover .account-petal-inspiration .account-card-icon { background: #faf5f9db; color: #626179; }
-.account-popover .account-petal-inspiration .petal-card-badge { background: #e1d4e4b8; color: #54566b; }
-.account-popover .account-petal-inspiration .account-card-preview { color: #616375; background: transparent; }
-.account-popover .account-petal-inspiration .petal-card-botanical { filter: saturate(.35); opacity: .7; }
-.account-popover .account-petal-inspiration .account-card-body { background: #fffafbe6; }
-.account-popover .account-petal-inspiration .petal-explore-play { color: #59556f; }
+.account-popover .account-petal-inspiration .account-card-icon { background: #fff9e9db; color: #977b28; }
+.account-popover .account-petal-inspiration .petal-card-badge { background: #f1e5bdb8; color: #53603c; }
+.account-popover .account-petal-inspiration .account-card-preview { color: #65704e; background: transparent; }
+.account-popover .account-petal-inspiration .petal-card-botanical { filter: saturate(.85); opacity: .8; }
+.account-popover .account-petal-inspiration .account-card-body { background: #fffdf6ed; }
+.account-popover .account-petal-inspiration .petal-explore-play { color: #626c39; }
 .account-popover .account-petal-inspiration .petal-play-circle {
-  background: linear-gradient(135deg, #b9a1c3, #9785ad);
-  box-shadow: 0 3px 10px #89749426;
+  background: linear-gradient(135deg, #e3b91c, #b38a06);
+  box-shadow: 0 3px 10px #ac8b1d26;
 }
-.account-popover .account-petal-inspiration :is(.petal-next-action, .petal-rotation-toggle) { color: #66617a; background: #faf5fae6; border-color: #d2c1d9; }
+.account-popover .account-petal-inspiration :is(.petal-next-action, .petal-rotation-toggle) { color: #727c45; background: #fff9e9e6; border-color: #ded09f; }
 .account-popover .account-petal-inspiration .petal-rotation-toggle:hover:not(:disabled),
-.account-popover .account-petal-inspiration .petal-rotation-toggle[aria-pressed="true"] { background: #e3d5e8; }
-.account-popover .petal-action-note :is(button, textarea) { color: var(--profile-ink); border-color: #d2c5da; background: #fffafc; }
+.account-popover .account-petal-inspiration .petal-rotation-toggle[aria-pressed="true"] { background: #f0e1b2; }
+.account-popover .petal-action-note :is(button, textarea) { color: var(--profile-ink); border-color: #d4cba7; background: #fffdf6; }
 .account-popover .petal-action-note button.petal-note-link { background: transparent; }
-.account-popover .account-signout { color: #777087; border-color: var(--profile-line); border-radius: 0 0 .6rem .6rem; }
-.account-popover .account-signout:hover:not(:disabled) { background: #e7deeb66; }
-.account-popover :is(summary, button, input, textarea):focus-visible { outline-color: #8d819e; }
+.account-popover .account-signout { color: #737957; border-color: var(--profile-line); border-radius: 0 0 .6rem .6rem; }
+.account-popover .account-signout:hover:not(:disabled) { background: #ece8cc66; }
+.account-popover :is(summary, button, input, textarea):focus-visible { outline-color: #ac994e; }
+
+.account-popover .account-check-in-goals label:hover { background: #f3edcf66; }
+.account-popover .account-check-in-goals label:has(input:focus-visible) { outline-color: #9c8b46; }
+.account-popover .account-check-in-goals label:has(input:checked)::before { filter: sepia(1) saturate(.8) hue-rotate(4deg); }
+.account-popover .account-reminders .account-reminder summary:hover { background: #f4efd766; }
+.account-popover .account-reminders .account-reminder summary svg { color: #979447; }
+.account-popover .account-reminders .account-reminder-actions button:hover:not(:disabled) { background: #e9e3bc; }
