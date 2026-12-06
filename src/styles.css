@@ -3761,14 +3761,14 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .account-popover .account-reminders .account-reminder-editor label { color: #657044; }
 .account-popover .account-reminders .account-reminder-editor :is(input, textarea) { color: var(--profile-ink); border-color: #d4cba7; }
 .account-popover .account-petal-inspiration {
-  border-color: #e4d4a0;
-  background: linear-gradient(120deg, #fff0cc, #fff7e3 65%, #fcfaed);
-  box-shadow: 0 4px 16px #a08a4315;
+  border-color: #e5ddbf;
+  background: linear-gradient(120deg, #f7f0da, #fcf8e9 65%, #fbfaf1);
+  box-shadow: 0 4px 16px #a08a4310;
 }
 .account-popover .account-petal-inspiration.is-pinned {
-  border-color: #d7b85d;
-  background: linear-gradient(120deg, #f9e6b0, #fff2d2 65%, #fbf7e4);
-  box-shadow: 0 4px 18px #a58b3020;
+  border-color: #d9cda4;
+  background: linear-gradient(120deg, #f3ecd5, #faf5e4 65%, #faf8ed);
+  box-shadow: 0 4px 18px #a58b3014;
 }
 .account-popover .account-petal-inspiration .account-card-icon { background: #fff9e9db; color: #977b28; }
 .account-popover .account-petal-inspiration .petal-card-badge { background: #f1e5bdb8; color: #53603c; }
