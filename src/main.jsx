@@ -82,10 +82,10 @@ const AccountDailyCheckIn = ({ userId, onOpenWeek }) => {
   return <details className="account-card account-check-in" open>
     <summary className="account-card-heading"><span className="account-card-icon"><CalendarCheck aria-hidden="true" /></span><strong>Today’s check-in</strong><span className="account-card-date">{today.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span><ChevronDown className="account-card-chevron" aria-hidden="true" /></summary>
     <div className="account-card-body">
-    {loading ? <p role="status">Loading your goals…</p> : habit && habitGoals(habit).length > 0 ? (
+    {loading ? <p role="status">Loading your goals…</p> : habit && habitGoals(habit, dateKey).length > 0 ? (
       <>
         <div className="account-check-in-goals">
-          {habitGoals(habit).map((goal) => <label key={goal.id} title={goal.title}>
+          {habitGoals(habit, dateKey).map((goal) => <label key={goal.id} title={goal.title}>
             <input type="checkbox" checked={goal.days.includes(dateKey)} aria-label={`${goal.title}: completed today`} onChange={() => setHabit((current) => toggleGoalDay(current, goal.id, dateKey))} />
             <span>{shortGoalTitle(goal.title)}</span>
           </label>)}
@@ -178,10 +178,6 @@ const AccountButton = ({ auth, onSignIn }) => {
         {checkInOpen && <AccountPetalInspiration key={`nourishing:${auth.user.id}`} userId={auth.user.id} />}
         {checkInOpen && <AccountDailyCheckIn key={auth.user.id} userId={auth.user.id} onOpenWeek={() => { if (menuRef.current) menuRef.current.open = false; openWeek(); }} />}
         {checkInOpen && <AccountReminders key={`reminders:${auth.user.id}`} userId={auth.user.id} />}
-        <details className="account-card account-history-note" open>
-          <summary className="account-card-heading"><span className="account-card-icon"><MessageCircle aria-hidden="true" /></span><strong>Your saved conversations</strong><ChevronDown className="account-card-chevron" aria-hidden="true" /></summary>
-          <div className="account-card-body"><p>Sign in with this account on any device to continue where you left off.</p></div>
-        </details>
         <button className="account-signout" type="button" onClick={auth.signOut}>
           <LogOut aria-hidden="true" />
           Sign out

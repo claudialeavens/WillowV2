@@ -3538,7 +3538,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .favourite-quotes-dialog .favourite-quotes-status { margin-top:1rem; color:#65735e; font-size:.8rem; }
 
 /* A gentle daily ritual, with a little encouragement for each check-in. */
-.account-popover .account-check-in {
+.account-popover :is(.account-check-in, .account-reminders) {
   padding: 1rem;
   border-color: #eadce9;
   border-radius: 1.65rem;
@@ -3547,15 +3547,15 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   box-shadow: 0 4px 18px #7352760d, inset 0 1px 0 #fffdfb;
   color: #47314f;
 }
-.account-check-in .account-card-icon {
+:is(.account-check-in, .account-reminders) .account-card-icon {
   color: #56345f;
   border-radius: 1.1rem;
   background: linear-gradient(140deg, #efdeef, #efd1dc);
   box-shadow: inset 0 0 0 1px #e5c9e344;
 }
-.account-check-in .account-card-heading { gap: .7rem; padding-bottom: .4rem; }
-.account-check-in .account-card-heading strong { position: relative; color: #47314f; }
-.account-check-in .account-card-heading strong::after {
+:is(.account-check-in, .account-reminders) .account-card-heading { gap: .7rem; padding-bottom: .4rem; }
+:is(.account-check-in, .account-reminders) .account-card-heading strong { position: relative; color: #47314f; }
+:is(.account-check-in, .account-reminders) .account-card-heading strong::after {
   content: "";
   position: absolute;
   left: 12%;
@@ -3568,7 +3568,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   pointer-events: none;
 }
 .account-check-in .account-card-date { color: #806685; }
-.account-check-in .account-card-body { margin-top: .85rem; }
+:is(.account-check-in, .account-reminders) .account-card-body { margin-top: .85rem; }
 .account-check-in .account-check-in-goals { max-height: 18rem; padding-left: 1rem; margin-left: -1rem; scrollbar-color: #d5bdd8 transparent; scrollbar-width: thin; }
 .account-check-in .account-check-in-goals label {
   position: relative;
@@ -3635,12 +3635,74 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 }
 .account-popover .account-check-in .account-week-view:hover { background: #e5d1e8; }
 @media (max-width: 480px) {
-  .account-popover .account-check-in { padding: .85rem; }
-  .account-check-in .account-card-body { margin-left: 1rem; }
-  .account-check-in .account-card-heading { flex-wrap: wrap; }
-  .account-check-in .account-card-heading strong { min-width: 6rem; }
+  .account-popover :is(.account-check-in, .account-reminders) { padding: .85rem; }
+  :is(.account-check-in, .account-reminders) .account-card-body { margin-left: 1rem; }
+  :is(.account-check-in, .account-reminders) .account-card-heading { flex-wrap: wrap; }
+  :is(.account-check-in, .account-reminders) .account-card-heading strong { min-width: 6rem; }
 }
 @media (forced-colors: active) {
   .account-check-in .account-check-in-goals input { appearance: auto; }
   .account-check-in .account-check-in-goals input::after { display: none; }
+}
+
+.account-reminders .account-reminder-list { gap: .65rem; margin-block: .9rem; }
+.account-reminders .account-reminder {
+  border: 1px solid #e5d3e7;
+  border-radius: 1rem;
+  background: #fffafbd9;
+  box-shadow: 0 2px 8px #73527608;
+  overflow: hidden;
+}
+.account-reminders .account-reminder summary { min-height: 2.8rem; box-sizing: border-box; padding: .7rem .8rem; gap: .65rem; color: #51365d; line-height: 1.45; }
+.account-reminders .account-reminder summary:hover { background: #efdfef66; }
+.account-reminders .account-reminder summary svg { color: #96719e; }
+.account-reminders .account-reminder summary > svg:first-child { width: 1.2rem; height: 1.2rem; stroke-width: 1.6; }
+.account-reminders .account-reminder[open] { border-color: #d1b5d6; background: #fffdfb; }
+.account-popover .account-reminders .account-reminder-message {
+  margin: .1rem .8rem .6rem;
+  padding: .1rem 0 .1rem .8rem;
+  border-left: 2px solid #d4b7d9;
+  white-space: pre-wrap;
+  color: #66516c;
+  line-height: 1.65;
+}
+.account-reminders .account-reminder-actions { padding: .35rem .8rem .8rem; gap: .5rem; }
+.account-popover .account-reminders .account-reminder-actions button {
+  width: auto;
+  padding: .45rem .8rem;
+  border: 1px solid #dfcbe3;
+  border-radius: .7rem;
+  background: #f5eaf5;
+  color: #67466f;
+  font-size: .85rem;
+}
+.account-popover .account-reminders .account-reminder-actions button:hover:not(:disabled) { background: #ead8ed; }
+.account-popover .account-reminders .account-reminder-add {
+  width: 100%;
+  padding: .75rem .85rem;
+  border: 1px solid #dfc8e0;
+  border-radius: 1rem;
+  background: linear-gradient(120deg, #f2e5ed, #e9daed);
+  color: #67466f;
+  font-size: .95rem;
+}
+.account-popover .account-reminders .account-reminder-add:hover { background: #e5d1e8; }
+.account-reminders .account-reminder-editor { padding-top: .5rem; gap: .85rem; }
+.account-reminders .account-reminder-editor label { color: #67466f; gap: .4rem; }
+.account-reminders .account-reminder-editor input,
+.account-reminders .account-reminder-editor textarea {
+  box-sizing: border-box;
+  padding: .7rem .75rem;
+  border-color: #d7bddc;
+  border-radius: .75rem;
+  background: #fffdfb;
+  color: #51365d;
+  line-height: 1.5;
+}
+.account-reminders .account-reminder-editor :is(input, textarea):focus-visible,
+.account-reminders .account-reminder summary:focus-visible,
+.account-reminders .account-reminder-actions button:focus-visible,
+.account-reminders .account-reminder-add:focus-visible {
+  outline: 2px solid #96719e;
+  outline-offset: 3px;
 }

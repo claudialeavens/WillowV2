@@ -1,10 +1,11 @@
-export const habitGoals = (habit) => [
+export const habitGoals = (habit, dateKey) => [
   ...(habit.primaryGoalDeleted ? [] : [{ id: 'primary', title: habit.title, days: habit.days }]),
   ...(habit.goals ?? []),
 ].sort((a,b) => {
   const order=habit.goalOrder ?? [];
   const rank=id=>{const index=order.indexOf(id);return index<0?Number.MAX_SAFE_INTEGER:index;};
-  return rank(a.id)-rank(b.id);
+  const completedFirst=dateKey ? Number(b.days.includes(dateKey))-Number(a.days.includes(dateKey)) : 0;
+  return completedFirst || rank(a.id)-rank(b.id);
 });
 
 export const toggleGoalDay = (habit, goalId, dateKey) => {

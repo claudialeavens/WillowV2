@@ -56,3 +56,20 @@ test('manual habit order survives check-ins, editing and newly added goals',()=>
  assert.deepEqual(habitGoals(added).find(goal=>goal.id==='a').days,['2026-12-05']);
  assert.equal(habit.goalOrder,undefined);
 });
+
+test('daily check-in puts checked goals first while preserving saved order within each group',()=>{
+ const day='2026-12-06';
+ let habit={...original,days:[],goals:[
+  {id:'a',title:'Read',days:[day]},
+  {id:'b',title:'Rest',days:[]},
+  {id:'c',title:'Walk',days:[day]}
+ ],goalOrder:['b','c','primary','a']};
+ const ids=date=>habitGoals(habit,date).map(goal=>goal.id);
+ assert.deepEqual(ids(day),['c','a','b','primary']);
+ habit=toggleGoalDay(habit,'b',day);
+ assert.deepEqual(ids(day),['b','c','a','primary']);
+ habit=toggleGoalDay(habit,'c',day);
+ assert.deepEqual(ids(day),['b','a','c','primary']);
+ assert.deepEqual(ids('2026-12-07'),['b','c','primary','a']);
+ assert.deepEqual(ids(),['b','c','primary','a']);
+});
