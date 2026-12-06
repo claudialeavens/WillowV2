@@ -104,12 +104,24 @@ export const selectDailyQuote = (conversation, day, userId, previous = null, fav
     seen = [];
     unseen = LANDING_QUOTES.filter(quote => collection.collectionIds.includes(quote.id) && quote.id !== prior?.quoteId);
   }
-  const relevant = unseen.filter(quote => quote.themes.includes(theme));
-  const pool = relevant.length ? relevant : unseen;
+  const byId = new Map(LANDING_QUOTES.map(quote => [quote.id, quote]));
+  // Persist chronology separately from cycle membership so a new cycle cannot
+  // erase the author cooldown. Older records seed it from their displayed IDs.
+  const recentIds = (Array.isArray(prior?.recentQuoteIds) ? prior.recentQuoteIds :
+    [...(prior?.seenQuoteIds ?? [])].filter(Boolean)).slice(-5);
+  const recentAuthors = new Set(recentIds.map(id => byId.get(id)?.author).filter(Boolean));
+  let eligible = unseen.filter(quote => !recentAuthors.has(quote.author));
+  // Author spacing takes precedence when the active collection has exhausted
+  // an author's quotes. Prefer an unused quotation from the full library.
+  if (!eligible.length) eligible = LANDING_QUOTES.filter(quote =>
+    !recentAuthors.has(quote.author) && !seen.includes(quote.id));
+  if (!eligible.length) eligible = LANDING_QUOTES.filter(quote => !recentAuthors.has(quote.author));
+  const relevant = eligible.filter(quote => quote.themes.includes(theme));
+  const pool = relevant.length ? relevant : eligible;
   const dayNumber = Math.floor(Date.parse(`${day}T00:00:00Z`) / 86400000);
   const offset = [...userId].reduce((sum, char) => sum + char.charCodeAt(0), 0);
   const quoteId = pool[(dayNumber + offset) % pool.length].id;
-  return { day, theme, quoteId, seenQuoteIds: [...seen, quoteId], cycle, ...collection };
+  return { day, theme, quoteId, seenQuoteIds: [...seen, quoteId], cycle, ...collection, recentQuoteIds: [...recentIds, quoteId].slice(-5) };
 };
 
 export const toggleFavouriteQuote = (ids, id) => {
