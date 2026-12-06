@@ -3797,3 +3797,15 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .account-popover .account-reminders .account-reminder-actions button:hover:not(:disabled) { background: #e9e3bc; }
 
 .fitted-petal-label > .fitted-petal-title { overflow-wrap: anywhere; }
+
+.personal-action-petal > .personal-action-pin {
+  position: absolute;
+  left: 50%;
+  top: 9%;
+  width: 4.5%;
+  height: 4.5%;
+  transform: translate(-50%, -50%) rotate(var(--label-angle));
+  color: #607448;
+  stroke-width: 1.7;
+  pointer-events: none;
+}

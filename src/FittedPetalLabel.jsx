@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { fitPetalLabel } from './fitPetalLabel';
 
-export const FittedPetalLabel = ({ text, index, badge, icon }) => {
+export const FittedPetalLabel = ({ text, index, icon }) => {
   const label = useRef(null);
   const title = useRef(null);
   const [fontSize, setFontSize] = useState(null);
@@ -38,6 +38,6 @@ export const FittedPetalLabel = ({ text, index, badge, icon }) => {
     document.fonts.ready.then(() => { if (active) schedule(); });
     measure();
     return () => { active = false; observer.disconnect(); cancelAnimationFrame(frame); };
-  }, [text, index, badge, !!icon]);
-  return <span ref={label} className="personal-action-label fitted-petal-label" style={style}>{icon}<span ref={title} className="fitted-petal-title" style={fontSize ? {fontSize: `${fontSize}px`,lineHeight:1.05} : undefined}>{text}</span>{badge && <small>{badge}</small>}</span>;
+  }, [text, index, !!icon]);
+  return <span ref={label} className="personal-action-label fitted-petal-label" style={style}>{icon}<span ref={title} className="fitted-petal-title" style={fontSize ? {fontSize: `${fontSize}px`,lineHeight:1.05} : undefined}>{text}</span></span>;
 };
