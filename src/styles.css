@@ -3801,7 +3801,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .personal-action-petal > .personal-action-pin {
   position: absolute;
   left: 50%;
-  top: 9%;
+  top: 10.5%;
   width: 4.5%;
   height: 4.5%;
   transform: translate(-50%, -50%) rotate(var(--label-angle));
