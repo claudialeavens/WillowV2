@@ -1,11 +1,12 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { flowerStems } from './botanicalFlowerStems';
+import { packedFlowerStems } from './packedFlowerStems';
 import { paintStem } from './botanicalStem';
 import { flowerSprigs } from './PersonalFlowerArtwork';
 
 const leafColors = ['#a9b982', '#acbb8c', '#bcc69b'];
 
-export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, panelOnly = false }) => {
+export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, panelOnly = false, packed = false }) => {
   const artwork = useRef(null);
   const [branches, setBranches] = useState([]);
   useLayoutEffect(() => {
@@ -38,7 +39,10 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, panelOn
             const p = new DOMPoint(point.x,point.y).matrixTransform(matrix);
             return {x:p.x-bounds.left,y:p.y-bounds.top};
           };
-          return [{id:bloom.dataset.pinId || index,box:relative(svg),
+          const section = bloom.closest('.radial-primary-pin');
+          const controls = section?.querySelector('.radial-pin-controls');
+          return [{id:bloom.dataset.pinId || section?.dataset.pinId || index,box:relative(svg),
+            controls:controls && relative(controls),
             leftSprig:sprig(flowerSprigs.left),rightSprig:sprig(flowerSprigs.right)}];
         }),
       }));
@@ -46,7 +50,8 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, panelOn
       const signature = JSON.stringify([main,bounds.width,geometry]);
       if (signature === previousGeometry) return;
       previousGeometry = signature;
-      const {scale,stems} = flowerStems(main,geometry,bounds);
+      const scale = Math.min(1.15,Math.max(.55,main.width/736));
+      const stems = packed ? packedFlowerStems(main,geometry,bounds,scale) : flowerStems(main,geometry,bounds).stems;
       setBranches(stems.map(stem => ({key:stem.key, budId:stem.budId, ...paintStem(stem,scale)})));
     };
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
@@ -63,7 +68,7 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, panelOn
       garden.removeEventListener('willow-pin-layout',schedule);
       garden.removeEventListener('scroll',schedule,true);
     };
-  }, [layoutKey, explorationPetal, panelOnly]);
+  }, [layoutKey, explorationPetal, panelOnly, packed]);
 
   return <svg ref={artwork} className="personal-flower-connections" aria-hidden="true" focusable="false">
     {branches.map(({key,budId,outline,leaves}) => <g key={key} data-stem={key} data-bloom={budId}>

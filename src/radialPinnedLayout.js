@@ -1,8 +1,8 @@
+import { packPinnedFlowers } from './packPinnedFlowers.js';
 import { PETAL_NAMES } from './petalRecommendations.js';
 
-// The central column is protected: pins use ordered side lanes, never the
-// space above Feeling connected or below Peace of mind.
-export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, availableHeight = Infinity, mainDiameter, primaryId) {
+// The fitted work-panel view keeps ordered side lanes.
+export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, availableHeight = Infinity, mainDiameter, primaryId, previous, header) {
   const mainSize = 736, pinSize = 280, gap = 100, padding = 9.6;
   const order = [[0, 5, 4], [1, 2, 3]];
   const lanes = order.map(categories => categories.flatMap(category => items.filter(item => item.petal === PETAL_NAMES[category]).map(item => ({ id:item.id, category }))));
@@ -16,6 +16,11 @@ export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, av
   // Overview tabs share the same main-flower diameter. Pins may extend
   // sideways instead of shrinking the main flower as more pins are added.
   const scale = mainDiameter == null ? fittedScale : mainDiameter / mainSize;
+  if (mainDiameter > 0 && primaryId) {
+    width = Math.max(availableWidth, mainDiameter);
+    const main = {left:(width-mainDiameter)/2, top:padding*scale, size:mainDiameter};
+    return packPinnedFlowers(lanes.flat(), main, width, primaryId, previous, availableHeight, header);
+  }
   if (mainDiameter != null) width = Math.max(width, naturalWidth * scale);
   const cx = width / 2;
   const pins = {};
@@ -26,28 +31,6 @@ export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, av
     const y = padding + pinSize / 2 + (lane.length > 1 ? index * span / (lane.length - 1) : slot.category === 0 || slot.category === 1 ? 0 : slot.category === 3 || slot.category === 4 ? span : span / 2);
     pins[slot.id] = { left: cx + (side ? mainSize / 2 + gap : -mainSize / 2 - gap - pinSize) * scale, top:(y - pinSize / 2) * scale, size:pinSize * scale, category:slot.category };
   }));
-  if (mainDiameter != null && availableWidth >= 1000 && primaryId) {
-    // Use the rendered bloom sizes to reclaim empty space between quiet pins.
-    // Keep category order and the side lanes, with space around every bloom.
-    const topInset = 12 * scale;
-    let bottom = mainSize * scale + padding * 2 * scale;
-    for (const lane of lanes) {
-      const heights = lane.map(slot => pinSize * scale * (slot.id === primaryId ? 1.56 : .63));
-      const gap = 24 * scale;
-      const needed = heights.reduce((sum,height)=>sum+height,0) + Math.max(0,lane.length-1)*gap;
-      const room = Math.max(needed, Math.min(mainSize*scale, availableHeight-topInset-12));
-      const free = Math.max(0,room-needed);
-      let cursor = topInset;
-      lane.forEach((slot,index)=>{
-        const pin = pins[slot.id];
-        const center = cursor + heights[index]/2;
-        pin.top = center-pin.size/2;
-        cursor += heights[index]+gap+(lane.length>1 ? free/(lane.length-1) : 0);
-        bottom = Math.max(bottom,center+heights[index]/2+12);
-      });
-    }
-    return {width,height:bottom,main:{left:cx-mainSize*scale/2,top:padding*scale,size:mainSize*scale},pins};
-  }
   return { width, height:naturalHeight * scale, main:{ left:cx-mainSize*scale/2,top:padding*scale,size:mainSize*scale },pins };
 }
 

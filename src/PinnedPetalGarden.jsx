@@ -16,14 +16,24 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
   useLayoutEffect(() => {
     const node = viewport.current;
     const measure = () => {
-      const next = { width:node.clientWidth, height:Math.max(240,window.innerHeight-node.getBoundingClientRect().top-window.scrollY-20) };
-      setSpace(current => current.width === next.width && Math.abs(current.height-next.height)<1 ? current : next);
+      const garden = node.firstElementChild.getBoundingClientRect();
+      const page = node.closest('.matters-page');
+      const tabs = page?.querySelector('.petal-view-toggle')?.getBoundingClientRect();
+      const next = {
+        width:node.clientWidth, height:Math.max(0,window.innerHeight-garden.top-window.scrollY-12),
+        rise:Math.max(0,Math.min(parseFloat(getComputedStyle(node).paddingTop)-8,
+          garden.top-(page?.querySelector('.matters-question')?.getBoundingClientRect().bottom ?? garden.top)-8)),
+        left:tabs ? tabs.left-garden.left : 0, right:tabs ? tabs.right-garden.left : node.clientWidth
+      };
+      setSpace(current => Object.keys(next).every(key=>Math.abs(current[key]-next[key])<1) ? current : next);
     };
     const observer = new ResizeObserver(measure);
     observer.observe(node); window.addEventListener('resize',measure); measure();
     return () => { observer.disconnect(); window.removeEventListener('resize',measure); };
   }, []);
-  const layout = useMemo(() => radialPinnedLayout(items, width, window.innerWidth > 1000 ? 0 : 960, space.height, exploration ? undefined : Math.min(736, width), primaryId), [itemsKey, width, space.height, !!exploration, primaryId]);
+  const lastOverview = useRef(null);
+  const layout = useMemo(() => radialPinnedLayout(items, width, window.innerWidth > 1000 ? 0 : 960, space.height, exploration ? undefined : Math.min(736, width), primaryId, lastOverview.current, space), [itemsKey, space, !!exploration, primaryId]);
+  useLayoutEffect(() => { if (layout.packed) lastOverview.current = layout; }, [layout]);
   useLayoutEffect(() => {
     const node = viewport.current;
     const selected = exploration && layout.pins[primaryId];
@@ -40,12 +50,12 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
     {exploration}
     {exploringPetal && <PersonalFlowerConnections panelOnly explorationPetal={exploringPetal} layoutKey={`${exploringPetal}:${layout.width}:${layout.height}`} />}
     <div ref={viewport} className="pinned-garden-viewport" role="region" aria-label="Pinned flower garden" tabIndex={0}>
-      <div className="radial-pinned-garden" style={{ width: layout.width, height: layout.height }}>
-        <PersonalFlowerConnections layoutKey={`${itemsKey}:${primaryId}:${layout.width}:${layout.height}`} />
+      <div className="radial-pinned-garden" style={{ width: layout.width, height: layout.height, overflowX:layout.packed ? 'clip' : undefined }}>
+        <PersonalFlowerConnections packed={layout.packed} layoutKey={layout} />
         <div className="my-petals-flower" style={box(layout.main)}>{flower}</div>
         {items.map(item => {
           const slot = layout.pins[item.id];
-          return item.id === primaryId ? <section key={item.id} className={`pinned-flower-section personal-flower-section petal-recommendations-${slot.category} radial-primary-pin`} style={box(slot)} aria-label={`${item.petal} pinned action`}>
+          return item.id === primaryId ? <section key={item.id} data-pin-id={item.id} className={`pinned-flower-section personal-flower-section petal-recommendations-${slot.category} radial-primary-pin`} style={box(slot)} aria-label={`${item.petal} pinned action`}>
             <PersonalPetalFlower shadingCount={petalCounts[item.petal]} isCompletedOn={isCompletedOn} onCompleteToday={onCompleteToday} completionDisabled={completionDisabled} pinnedOnly multiplePins={items.length > 1} petal={item.petal} items={[item]} Icon={icons[slot.category]} pinnedId={primaryId} onExplore={onExplore} onOpen={onOpen} onNotes={onNotes} />
             <div className="petal-edit-controls radial-pin-controls"><PetalPinButton item={item} /><button type="button" className="petal-window-size" aria-label={`Expand ${item.petal} window`} title="Expand window" onClick={() => onExpand(item.petal)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M11 4H4v16h16v-7M14 3h7v7m0-7L11 13" /></svg></button></div>
           </section> : <div key={item.id} className={`radial-secondary-pin petal-recommendations-${slot.category}`} style={box(slot)}><SmallPin shadingCount={petalCounts[item.petal]} item={item} onSelect={onSelect} disabled={disabled} /></div>;
