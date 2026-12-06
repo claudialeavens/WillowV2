@@ -113,7 +113,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
         <path d="M44 139Q24 139 25 124Q40 123 44 139ZM60 146Q53 127 67 123Q77 138 60 146ZM268 137Q267 117 281 118Q286 132 268 137Z" fill="#b5c58b" stroke="#849362" />
         {[ [35,132], [79,150], [290,123] ].map(([cx,cy]) => <g key={cx} transform={`translate(${cx} ${cy})`} fill="#fff6cb" stroke="#fffdf4" strokeWidth="1"><ellipse rx="4" ry="8" cy="-5" /><ellipse rx="8" ry="4" cx="5" /><ellipse rx="4" ry="8" cy="5" /><ellipse rx="8" ry="4" cx="-5" /><circle r="3" fill="#e8bf65" /></g>)}
       </svg>
-      <p className="tagline"><span>Return to what resonated with you from past conversations.</span></p>
+      <p className="tagline"><span>Return to what resonated in past conversations.</span></p>
     </aside>}
 
     {pinnedOnly && <PinnedPetalGarden petalCounts={Object.fromEntries(PETAL_NAMES.map(petal=>[petal,visible.filter(item=>item.petal===petal).length]))} isCompletedOn={(item,date)=>isPetalCompletedOn(preferences,item.id,date)} onCompleteToday={(item,checked,date)=>savePreferences(current=>setPetalCompletedOn(current,item.id,checked,date))} completionDisabled={editsLoading} items={hideSurroundingFlowers ? [] : pinnedItems} primaryId={primaryPinId} flower={flower} exploration={exploration} exploringPetal={exploringPetal} onSelect={choosePrimaryPin} onOpen={setSelected} onNotes={item => { setNotesOpen(true); setSelected(item); }} onExplore={item => onContinue(item, { explorePinned: true })} onExpand={petal => resizeFlower(petal, true)} disabled={rotationLoading} />}
