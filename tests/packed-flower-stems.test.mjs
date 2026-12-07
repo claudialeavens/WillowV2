@@ -1,3 +1,4 @@
+import { PRIMARY_PIN_SCALE } from '../src/pinnedFlowerMetrics.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { radialPinnedLayout } from '../src/radialPinnedLayout.js';
@@ -10,7 +11,7 @@ test('packed vines reach every pin and share stems within a petal',()=>{
   const items=[0,0,0,1,1,4].map((category,i)=>({id:String(i),petal:PETAL_NAMES[category]}));
   const layout=radialPinnedLayout(items,width,0,920,diameter,'2');
   const groups=PETAL_NAMES.map((petal,index)=>({index,targets:items.filter(item=>item.petal===petal).map(item=>{
-   const pin=layout.pins[item.id], size=pin.size*(item.id==='2'?1.56:.63);
+   const pin=layout.pins[item.id], size=pin.size*(item.id==='2'?PRIMARY_PIN_SCALE:.63);
    const x=pin.left+pin.size/2,y=pin.top+pin.size/2;
    return {id:item.id,box:{left:x-size/2,top:y-size/2,width:size,height:size},
     leftSprig:{x:x-size*.42,y:y+size*.17},rightSprig:{x:x+size*.42,y:y+size*.17}};

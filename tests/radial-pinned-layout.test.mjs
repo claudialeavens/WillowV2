@@ -1,3 +1,4 @@
+import { PRIMARY_PIN_SCALE, DEFAULT_PIN_TOOLBAR } from '../src/pinnedFlowerMetrics.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { radialPinnedLayout, directPetalVine } from '../src/radialPinnedLayout.js';
@@ -65,9 +66,9 @@ test('packing keeps the actual open silhouette and controls within the page',()=
  for(const width of [320,390,1000,1280,1620,2200]) for(const items of fixtures) {
   const diameter=Math.min(736,width),layout=radialPinnedLayout(items,width,0,900,diameter,items[2].id);
   for(const pin of Object.values(layout.pins)) {
-   const x=pin.left+pin.size/2,y=pin.top+pin.size/2,half=pin.size*1.56/2;
-   const toolbar=pin.controlsSide==='left' ? rectangle(-half,-half,-half+Math.min(half*2,124),-half+Math.min(half*2,62)) : rectangle(half-Math.min(half*2,124),-half,half,-half+Math.min(half*2,62));
-   for(const point of [...flowerEnvelope(pin.size*1.56),...toolbar]) {
+   const x=pin.left+pin.size/2,y=pin.top+pin.size/2,half=pin.size*PRIMARY_PIN_SCALE/2;
+   const toolbar=pin.controlsSide==='left' ? rectangle(-half,-half,-half+Math.min(half*2,DEFAULT_PIN_TOOLBAR.width),-half+Math.min(half*2,DEFAULT_PIN_TOOLBAR.height)) : rectangle(half-Math.min(half*2,DEFAULT_PIN_TOOLBAR.width),-half,half,-half+Math.min(half*2,DEFAULT_PIN_TOOLBAR.height));
+   for(const point of [...flowerEnvelope(pin.size*PRIMARY_PIN_SCALE),...toolbar]) {
     assert.ok(x+point.x>=-1e-6 && x+point.x<=width+1e-6);
     assert.ok(y+point.y>=-1e-6 && y+point.y<=layout.height+1e-6);
    }
@@ -113,9 +114,9 @@ test('every pin can open without overlapping the main flower, neighbours or cont
   const main=translatePolygon(flowerEnvelope(size,false),layout.main.left+size/2,layout.main.top+size/2);
   const pins=Object.values(layout.pins);
   for(const pin of pins) {
-   const x=pin.left+pin.size/2,y=pin.top+pin.size/2,half=pin.size*1.56/2;
-   const opened=translatePolygon(flowerEnvelope(pin.size*1.56),x,y);
-   const controls=pin.controlsSide==='left' ? rectangle(-half,-half,-half+Math.min(half*2,124),-half+Math.min(half*2,62)) : rectangle(half-Math.min(half*2,124),-half,half,-half+Math.min(half*2,62));
+   const x=pin.left+pin.size/2,y=pin.top+pin.size/2,half=pin.size*PRIMARY_PIN_SCALE/2;
+   const opened=translatePolygon(flowerEnvelope(pin.size*PRIMARY_PIN_SCALE),x,y);
+   const controls=pin.controlsSide==='left' ? rectangle(-half,-half,-half+Math.min(half*2,DEFAULT_PIN_TOOLBAR.width),-half+Math.min(half*2,DEFAULT_PIN_TOOLBAR.height)) : rectangle(half-Math.min(half*2,DEFAULT_PIN_TOOLBAR.width),-half,half,-half+Math.min(half*2,DEFAULT_PIN_TOOLBAR.height));
    const toolbar=translatePolygon(controls,x,y);
    assert.equal(polygonsOverlap(opened,main),false);
    assert.equal(polygonsOverlap(toolbar,main),false);

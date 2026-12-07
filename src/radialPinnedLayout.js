@@ -1,3 +1,4 @@
+import { PRIMARY_PIN_SCALE } from './pinnedFlowerMetrics.js';
 import { packPinnedFlowers } from './packPinnedFlowers.js';
 import { PETAL_NAMES } from './petalRecommendations.js';
 
@@ -6,7 +7,7 @@ export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, av
   const mainSize = 736, pinSize = 280, gap = 100, padding = 9.6;
   const order = [[0, 5, 4], [1, 2, 3]];
   const lanes = order.map(categories => categories.flatMap(category => items.filter(item => item.petal === PETAL_NAMES[category]).map(item => ({ id:item.id, category }))));
-  const step = pinSize * (1.56 + .63 * 1.06) / 2 + 24;
+  const step = pinSize * (PRIMARY_PIN_SCALE + .63 * 1.06) / 2 + 24;
   const rows = Math.max(...lanes.map(lane => lane.length), 1);
   const laneHeight = (rows - 1) * step + pinSize;
   const naturalHeight = Math.max(mainSize, laneHeight) + padding * 2;

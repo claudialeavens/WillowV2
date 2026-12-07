@@ -1,7 +1,7 @@
 import React, { useId } from 'react';
 import { PETAL_NAMES } from './petalRecommendations';
 
-const pigments=['#eac397','#b7ce97','#ecd17c','#d1b9d8','#efbf99','#9bcdda'];
+const pigments=['#efb66f','#b7ce97','#ecd17c','#d1b9d8','#efbf99','#9bcdda'];
 
 export const flowerSprigs = {left:{x:40,y:335}, right:{x:460,y:335}};
 

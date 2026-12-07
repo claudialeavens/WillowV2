@@ -1,3 +1,4 @@
+import { PRIMARY_PIN_SCALE, DEFAULT_PIN_TOOLBAR } from './pinnedFlowerMetrics.js';
 import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Users, Sprout, Sun, Leaf, Heart, ListChecks } from 'lucide-react';
 import { PETAL_NAMES } from './petalRecommendations';
@@ -37,7 +38,7 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
         rise:Math.max(0,garden.top+window.scrollY-8),
         left:tabs ? Math.min(tabs.left,title?.left ?? tabs.left)-garden.left : 0,
         right:tabs ? Math.max(tabs.right,title?.right ?? tabs.right)-garden.left : node.clientWidth,
-        obstacles,toolbarWidth:rounded(toolbar?.width ?? 124),toolbarHeight:rounded(toolbar?.height ?? 62)
+        obstacles,toolbarWidth:rounded(toolbar?.width ?? DEFAULT_PIN_TOOLBAR.width),toolbarHeight:rounded(toolbar?.height ?? DEFAULT_PIN_TOOLBAR.height)
       };
       setSpace(current => Object.keys(next).every(key=>key==='obstacles'
         ? JSON.stringify(current[key])===JSON.stringify(next[key]) : Math.abs(current[key]-next[key])<1) ? current : next);
@@ -66,7 +67,7 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
     {exploration}
     {exploringPetal && <PersonalFlowerConnections panelOnly explorationPetal={exploringPetal} layoutKey={`${exploringPetal}:${layout.width}:${layout.height}`} />}
     <div ref={viewport} style={!exploration ? {paddingTop:Math.max(79,space.rise+8),marginTop:-Math.max(79,space.rise+8)} : undefined} className="pinned-garden-viewport" role="region" aria-label="Pinned flower garden" tabIndex={0}>
-      <div className="radial-pinned-garden" style={{ width: layout.width, height: layout.height, overflowX:layout.packed ? 'clip' : undefined }}>
+      <div className="radial-pinned-garden" style={{ '--primary-pin-scale':PRIMARY_PIN_SCALE, width: layout.width, height: layout.height, overflowX:layout.packed ? 'clip' : undefined }}>
         <PersonalFlowerConnections primaryId={primaryId} packed={layout.packed} layoutKey={layout} />
         <div className="my-petals-flower" style={box(layout.main)}>{flower}</div>
         {items.map(item => {

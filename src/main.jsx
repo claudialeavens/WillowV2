@@ -749,7 +749,7 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
   const flower = (
     <div className="matters-wheel matters-wheel-explore" role="group" aria-label="Explore what matters to you">
         <svg className="matters-petals" viewBox="0 0 500 500" aria-hidden="true">
-          <defs>{['#e9c99c', '#b9c78c', '#edce7e', '#cbb4d3', '#e9b898', '#a5cfdc'].map((color, index) => <React.Fragment key={color}>
+          <defs>{['#efb66f', '#b9c78c', '#edce7e', '#cbb4d3', '#e9b898', '#a5cfdc'].map((color, index) => <React.Fragment key={color}>
             <radialGradient id={`${flowerId}-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset="1" stopColor={color} /></radialGradient>
             <radialGradient id={`${flowerId}-bright-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffef8" /><stop offset=".32" stopColor={MATTERS_PETALS[index].highlightTint} /><stop offset=".95" stopColor={MATTERS_PETALS[index].highlightColor} /></radialGradient>
           </React.Fragment>)}</defs>

@@ -1,3 +1,5 @@
+import { PRIMARY_PIN_SCALE, DEFAULT_PIN_TOOLBAR } from './pinnedFlowerMetrics.js';
+
 // Collision silhouettes follow the rendered Bézier petals, including foliage.
 // Convex envelopes retain a small safety margin without reserving empty circles.
 const turn=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
@@ -59,10 +61,10 @@ export function insideObstacle(x,y,{polygon,bounds}) {
 
 export function pinPackingGeometry(main,width,header={}) {
   const scale=main.size/736,slot=280*scale,gap=18*scale,inset=8*scale;
-  const half=slot*1.56/2;
-  const open=flowerEnvelope(slot*1.56),quiet=flowerEnvelope(slot*.63*1.06);
-  const toolbarWidth=header.toolbarWidth ?? Math.min(half*2,124);
-  const toolbarHeight=header.toolbarHeight ?? Math.min(half*2,62);
+  const half=slot*PRIMARY_PIN_SCALE/2;
+  const open=flowerEnvelope(slot*PRIMARY_PIN_SCALE),quiet=flowerEnvelope(slot*.63*1.06);
+  const toolbarWidth=header.toolbarWidth ?? Math.min(half*2,DEFAULT_PIN_TOOLBAR.width);
+  const toolbarHeight=header.toolbarHeight ?? Math.min(half*2,DEFAULT_PIN_TOOLBAR.height);
   const controlShapes=[rectangle(half-toolbarWidth,-half,half,-half+toolbarHeight),
     rectangle(-half,-half,-half+toolbarWidth,-half+toolbarHeight)];
   const bounds={...polygonBounds(open),top:-half};
