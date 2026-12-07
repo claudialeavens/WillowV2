@@ -303,7 +303,7 @@ const MainMenu = ({ onHome, onArchive, auth, onSignIn }) => {
           <p>AI-generated voice · Nova plays at 1.1×</p>
         </details>
         <MenuNotes key={auth.user?.id ?? 'guest'} userId={auth.user?.id} onChoose={choose} />
-        <button type="button" onClick={() => choose(() => setFavouriteQuotesOpen(true))}><Heart aria-hidden="true" />Favourite quotes</button>
+        <button type="button" onClick={() => choose(() => setFavouriteQuotesOpen(true))}><Heart aria-hidden="true" />My Favourite Quotes</button>
         <button type="button" onClick={() => choose(onArchive)}><ArchiveIcon aria-hidden="true" />Archive</button>
         <button type="button" onClick={() => choose(() => setDownloadOpen(true))}><Download aria-hidden="true" />Download content</button>
         <button type="button" onClick={() => choose(() => setPrivacyOpen(true))}><ShieldCheck aria-hidden="true" />Privacy Policy</button>
