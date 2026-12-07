@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildContentSummary, summaryText, summaryPdfDefinition } from '../src/contentDownload.js';
 
-test('downloads include today’s goal status, full reminders, edited actions, notes and every pin, but exclude hidden actions and other accounts', () => {
+test('downloads include today’s goal status, full reminders, edited actions, notes and every pin, restore formerly hidden actions and exclude other accounts', () => {
   const summary = buildContentSummary({ now: new Date(2026, 11, 2), userId: 'me',
     habit: { title: 'Movement', intention: 'Feel grounded', days: ['2026-12-2'], note: 'More energy', goals: [{ id: 'read', title: 'Read', days: [] }] },
     reminders: [{ title: 'Slow down', message: 'Take a quiet breath.' }],
@@ -14,7 +14,7 @@ test('downloads include today’s goal status, full reminders, edited actions, n
   assert.deepEqual(summary.goals.map(goal => goal.completed), [true, false]);
   const text = summaryText(summary);
   for (const expected of ['Take a quiet breath.', 'Envision each future path in full [PRIMARY PIN]', 'Listen to music [PINNED]', 'A long personal note\nWith another line', '[x] Movement', '[ ] Read']) assert.ok(text.includes(expected), expected);
-  assert.ok(!text.includes('Hidden content'));
+  assert.ok(text.includes('Hidden content'));
   assert.ok(!text.includes('Private other'));
   const definition = JSON.stringify(summaryPdfDefinition(summary));
   for (const expected of ['PRIMARY PIN', 'PINNED', 'Envision each future path in full', 'More energy']) assert.ok(definition.includes(expected));

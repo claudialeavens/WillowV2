@@ -1,12 +1,13 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Users, Sprout, Sun, Leaf, Heart, ListChecks, ChevronRight, X, SquarePen, Check, Plus, GripVertical, EyeOff, Trash2 } from 'lucide-react';
+import { Users, Sprout, Sun, Leaf, Heart, ListChecks, ChevronRight, X, SquarePen, Check, Plus, GripVertical, Trash2 } from 'lucide-react';
 import { getArchive, getLocalArchive, createConversationId } from './conversationStore';
 import { archiveRecommendations, PETAL_NAMES } from './petalRecommendations';
 import { useTrackingRecord } from './useTrackingRecord';
 import { reviewArchivePetals } from './archivePetalReview';
-import { addCustomPetalAction, customPetalActions, editPetalAction, applyPetalEdits, actionCompletionCount, changeActionCompletion, orderedPetalActions, setPetalActionOrder, synchronizePetalActionOrders, hidePetalAction, restoreHiddenPetalActions, hidePreviouslyHiddenPetalActions, isPetalCompletedOn, setPetalCompletedOn, deletePetalAction } from './customPetalActions';
+import { addCustomPetalAction, customPetalActions, editPetalAction, applyPetalEdits, actionCompletionCount, changeActionCompletion, orderedPetalActions, setPetalActionOrder, synchronizePetalActionOrders, isPetalCompletedOn, setPetalCompletedOn, deletePetalAction } from './customPetalActions';
 
-import { pinnedPetalIds, togglePetalPin } from './petalInspiration';
+import { pinnedPetalIds, togglePetalPin, cancelScheduledPetalPin } from './petalInspiration';
+import { SchedulePetalPin } from './SchedulePetalPin';
 import { PetalPinButton, usePetalPin } from './PetalPin';
 import { PetalActionNote } from './PetalActionNote';
 import { ActionCompletion } from './ActionCompletion';
@@ -83,12 +84,11 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
   useEffect(() => { if (selected) dialog.current?.showModal(); }, [selected]);
   const archiveItems = useMemo(() => archiveRecommendations(archive.records, userId), [archive.records, userId]);
   const recommendations = useMemo(()=>applyPetalEdits([...(review.items ?? archiveItems), ...customPetalActions(preferences)], preferences),[review.items,archiveItems,preferences]);
-  const dismissed = preferences?.dismissed ?? [];
-  const visible = useMemo(()=>recommendations.filter(item => !dismissed.includes(item.id)),[recommendations,dismissed]);
+  const visible = recommendations;
   useEffect(()=>{
     if(editsLoading || rotationLoading)return;
     const updated=synchronizePetalActionOrders(preferences,visible,pinnedIds);
-    if(updated!==preferences)savePreferences(current=>synchronizePetalActionOrders(current,recommendations.filter(item=>!(current?.dismissed ?? []).includes(item.id)),pinnedIds));
+    if(updated!==preferences)savePreferences(current=>synchronizePetalActionOrders(current,recommendations,pinnedIds));
   },[editsLoading,rotationLoading,preferences,visible,recommendations,pinnedIds,savePreferences]);
   const flowerCandidates=PETAL_NAMES.flatMap(petal=>orderedPetalActions(visible,preferences,petal,pinnedIds).slice(0,6));
   useFlowerTitles(flowerCandidates, preferences, savePreferences, editsLoading || archive.loading || review.state==='loading' || pinnedOnly, userId);
@@ -107,9 +107,9 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
   };
   useEffect(() => { onPinnedPetalChange?.(pinnedPetal); }, [pinnedPetal, onPinnedPetalChange]);
   const permanentlyDelete = item => {
-    if(!window.confirm('Permanently delete this action? It cannot be restored from hidden items. Your notes and source conversations will be kept.'))return;
+    if(!window.confirm('Permanently delete this action? Your notes and source conversations will be kept.'))return;
     savePreferences(current=>deletePetalAction(current,item.petal,item.id));
-    saveRotation(current=>pinnedPetalIds(current).includes(item.id)?togglePetalPin(current,item.id):current);
+    saveRotation(current=>cancelScheduledPetalPin(pinnedPetalIds(current).includes(item.id)?togglePetalPin(current,item.id):current,item.id));
   };
   const hideSurroundingFlowers = !!exploration && !(pinnedOnly && pinnedIds.includes(exploringActionId));
   return <>
@@ -135,9 +135,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
         if (hideSurroundingFlowers || (pinnedOnly && !expandedPetals[petal])) return null;
         const Icon = ICONS[index];
         const items = orderedPetalActions(visible, preferences, petal, pinnedIds).filter(item => !pinnedOnly || (primaryPinId === item.id));
-        const hiddenIds = recommendations.filter(item => item.petal === petal && dismissed.includes(item.id)).map(item => item.id);
-        const restoredIds = preferences?.restoredHiddenItems?.[petal] ?? [];
-        if (!items.length && (pinnedOnly || !expandedPetals[petal] || !hiddenIds.length)) return null;
+        if (!items.length) return null;
         const adding = draft?.petal === petal;
         const cancelAdd = () => {
           setDraft(null);
@@ -168,12 +166,12 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
               setItemDraft(null);
             }}>
               <label><span className="sr-only">Edit action item</span><textarea aria-label={`Edit action item: ${item.text}`} value={itemDraft.text} onChange={event => setItemDraft({ id: item.id, text: event.target.value })} maxLength={500} required autoFocus /></label>
-              <div><button type="submit" aria-label="Save action item changes" title="Save changes" disabled={!itemDraft.text.trim() || editsLoading}><Check aria-hidden="true" /></button><button type="button" aria-label="Cancel action item changes" title="Cancel changes" onClick={() => setItemDraft(null)}><X aria-hidden="true" /></button><button type="button" disabled={editsLoading} onClick={() => { savePreferences(current => hidePetalAction(current, petal, item.id)); setItemDraft(null); }}>Remove</button></div>
+              <div><button type="submit" aria-label="Save action item changes" title="Save changes" disabled={!itemDraft.text.trim() || editsLoading}><Check aria-hidden="true" /></button><button type="button" aria-label="Cancel action item changes" title="Cancel changes" onClick={() => setItemDraft(null)}><X aria-hidden="true" /></button></div>
             </form> : <>
               {pinnedOnly ? <Icon className="petal-item-icon" aria-hidden="true" /> : <button {...handleProps}><GripVertical className="petal-item-icon" aria-hidden="true" /></button>}
               <button type="button" className="petal-recommendation" onClick={() => setSelected(item)}><span>{item.text}</span></button>{pinnedOnly && <button type="button" className="pinned-action-explore" aria-label={`Explore pinned action: ${item.text}`} onClick={() => onContinue(item, { explorePinned: true })}>Explore</button>}
               <PetalPinButton item={item} className="petal-item-pin" />
-              <button type="button" className="petal-hide petal-remove-action" aria-label={`Hide action item: ${item.text}`} title="Hide from view" disabled={editsLoading} onClick={() => savePreferences(current => hidePetalAction(current, petal, item.id))}><EyeOff aria-hidden="true" /></button>
+              <SchedulePetalPin item={item} />
               <button type="button" className="petal-hide petal-delete-action" aria-label={`Permanently delete action item: ${item.text}`} title="Permanently delete" disabled={editsLoading || rotationLoading} onClick={()=>permanentlyDelete(item)}><Trash2 aria-hidden="true" /></button>
               {!pinnedOnly && <button type="button" className="petal-hide" aria-label={`Edit action item: ${item.text}`} title="Edit action item" disabled={editsLoading} onClick={() => { setDraft(null); setItemDraft({ id: item.id, text: item.text }); }}><SquarePen aria-hidden="true" /></button>}
               {!pinnedOnly && <ActionCompletion item={item} count={actionCompletionCount(preferences, item.id)} disabled={editsLoading} onChange={delta => savePreferences(current => changeActionCompletion(current, item.id, delta))} />}
@@ -189,7 +187,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
             <label>New action item<textarea aria-label={`New action item for ${petal}`} value={draft.text} onChange={event => setDraft({ petal, text: event.target.value })} maxLength={500} required autoFocus /></label>
             <div><button type="submit" disabled={!draft.text.trim() || editsLoading}>Add</button><button type="button" onClick={cancelAdd}>Cancel</button></div>
           </form> : items.length === 0 && (pinnedOnly || expandedPetals[petal]) && <button type="button" className="petal-add-empty" disabled={editsLoading} onClick={() => { setItemDraft(null); setDraft({ petal, text: '' }); }}><Plus aria-hidden="true" />Add action item</button>}
-          {!pinnedOnly && ((expandedPetals[petal] && (hiddenIds.length > 0 || restoredIds.length > 0)) || adding || items.some(item => item.id === itemDraft?.id)) && <div className="petal-box-edit-status">{expandedPetals[petal] && (hiddenIds.length > 0 || restoredIds.length > 0) && <button type="button" disabled={editsLoading} onClick={() => savePreferences(current => restoredIds.length > 0 ? hidePreviouslyHiddenPetalActions(current, petal) : restoreHiddenPetalActions(current, petal, hiddenIds))}>{restoredIds.length > 0 ? 'Hide previously hidden items' : 'Restore hidden items'}</button>}<p role="status">{editStatus}</p></div>}
+          {!pinnedOnly && (adding || items.some(item => item.id === itemDraft?.id)) && <div className="petal-box-edit-status"><p role="status">{editStatus}</p></div>}
         </section></React.Fragment>;
       })}
     </div>

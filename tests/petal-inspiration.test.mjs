@@ -57,3 +57,54 @@ test('previous arrow reverses next and wraps back to the last item',()=>{
  assert.equal(previousPetalAction([items[0]],'one').id,'one');
  assert.equal(previousPetalAction([],null),null);
 });
+
+test('future pins stay scheduled and activate together on their dates without duplicating pins',async()=>{
+ const {setScheduledPetalPin,activateScheduledPins}=await import('../src/petalInspiration.js');
+ let pins=togglePetalPin({paused:false,itemId:null},'one');
+ pins=setScheduledPetalPin(pins,'two','2027-01-15','2026-12-07');
+ pins=setScheduledPetalPin(pins,'three','2027-01-15','2026-12-07');
+ assert.deepEqual(pinnedPetalIds(pins),['one']);
+ assert.equal(activateScheduledPins(pins,'2027-01-14'),pins);
+ const due=activateScheduledPins(JSON.parse(JSON.stringify(pins)),'2027-01-15');
+ assert.deepEqual(pinnedPetalIds(due),['one','two','three']);
+ assert.equal(primaryPetalPin(due),'three');
+ assert.deepEqual(due.scheduledPins,{});
+ assert.equal(activateScheduledPins(due,'2027-01-16'),due);
+ assert.deepEqual(pinnedPetalIds(activateScheduledPins(pins,'2027-01-20')),['one','two','three']);
+});
+
+test('scheduling moves an existing pin to the chosen future date and supports changing or canceling it',async()=>{
+ const {setScheduledPetalPin,cancelScheduledPetalPin,activateScheduledPins}=await import('../src/petalInspiration.js');
+ const pinned=togglePetalPin(togglePetalPin({},'one'),'two');
+ const scheduled=setScheduledPetalPin(pinned,'two','2027-01-15','2026-12-07');
+ assert.deepEqual(pinnedPetalIds(scheduled),['one']);
+ assert.equal(primaryPetalPin(scheduled),'one');
+ const changed=setScheduledPetalPin(scheduled,'two','2027-01-20','2026-12-07');
+ assert.equal(activateScheduledPins(changed,'2027-01-15'),changed);
+ const canceled=cancelScheduledPetalPin(changed,'two');
+ assert.equal(activateScheduledPins(canceled,'2027-01-20'),canceled);
+ assert.deepEqual(canceled.scheduledPins,{});
+});
+
+test('normal pin changes preserve other schedules and pinning now cancels that item’s future date',async()=>{
+ const {setScheduledPetalPin}=await import('../src/petalInspiration.js');
+ let scheduled=setScheduledPetalPin({paused:true,itemId:'one'},'two','2999-01-15','2026-12-07');
+ scheduled=setScheduledPetalPin(scheduled,'three','2999-01-16','2026-12-07');
+ const added=togglePetalPin(scheduled,'four');
+ assert.deepEqual(added.scheduledPins,scheduled.scheduledPins);
+ const primary=makePrimaryPetalPin(added,'one');
+ assert.deepEqual(primary.scheduledPins,scheduled.scheduledPins);
+ const now=togglePetalPin(primary,'two');
+ assert.deepEqual(pinnedPetalIds(now),['one','four','two']);
+ assert.deepEqual(now.scheduledPins,{three:'2999-01-16'});
+});
+
+test('scheduled pins reject invalid or non-future calendar dates',async()=>{
+ const {setScheduledPetalPin,validPinDate}=await import('../src/petalInspiration.js');
+ const initial={paused:false,itemId:null};
+ for(const date of ['2027-02-30','2027-1-15','2026-12-07','2026-12-06','invalid','']) {
+  assert.equal(setScheduledPetalPin(initial,'one',date,'2026-12-07'),initial);
+ }
+ assert.equal(validPinDate('2028-02-29'),true);
+ assert.equal(validPinDate('2027-02-29'),false);
+});

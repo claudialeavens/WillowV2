@@ -14,7 +14,7 @@ export function buildContentSummary({ habit, reminders = [], preferences = {}, r
     return Array.isArray(cached) ? cached.filter(item => typeof item?.text === 'string' && PETAL_NAMES.includes(item.petal)).map(item => ({ ...item, id: reviewedPetalActionId(record.id, item.text) })) : archiveRecommendations([record], userId);
   });
   const unique = [...new Map([...actions, ...customPetalActions(preferences)].map(item => [item.id, item])).values()];
-  const visible = applyPetalEdits(unique, preferences).filter(item => !(preferences.dismissed ?? []).includes(item.id));
+  const visible = applyPetalEdits(unique, preferences);
   const pinned = pinnedPetalIds(rotation);
   const primary = primaryPetalPin(rotation);
   const noteTexts = { ...(preferences.notes ?? {}) };

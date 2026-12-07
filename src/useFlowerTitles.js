@@ -25,7 +25,7 @@ export function useFlowerTitles(items, preferences, savePreferences, loading, us
           for(const entry of titles) {
             const item=batch.find(item=>item.id===entry?.id);
             if(!item || !validFlowerTitle(entry.title) || current?.titles?.[item.id] ||
-              (current?.dismissed ?? []).includes(item.id) || (current?.deleted ?? []).includes(item.id) ||
+              (current?.deleted ?? []).includes(item.id) ||
               (current?.edits?.[item.id] !== undefined && current.edits[item.id]!==item.text)) continue;
             flowerTitles[item.id]={text:item.text,title:entry.title.trim()};
             changed=true;

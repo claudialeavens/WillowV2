@@ -42,14 +42,14 @@ export const AccountPetalInspiration = ({ userId }) => {
     if (!items || loading || rotationLoading) return;
     if (chosen.current) {
       if (rotation?.paused && rotation.itemId !== selected?.id) {
-        const available = applyPetalEdits([...items, ...customPetalActions(preferences)], preferences).filter(item => !(preferences?.dismissed ?? []).includes(item.id));
+        const available = applyPetalEdits([...items, ...customPetalActions(preferences)], preferences);
         const pinned = available.find(item => item.id === rotation.itemId) ?? available.find(item => pinnedIds.includes(item.id));
         if (pinned) displayItem(pinned);
       }
       return;
     }
     chosen.current = true;
-    const visible = applyPetalEdits([...items, ...customPetalActions(preferences)], preferences).filter(item => !(preferences?.dismissed ?? []).includes(item.id));
+    const visible = applyPetalEdits([...items, ...customPetalActions(preferences)], preferences);
     const key = `willow-menu-petal-rotation-v1:${userId}`;
     let previousId = null;
     try { previousId = sessionStorage.getItem(key); } catch { /* Rotation still starts with the first item. */ }
@@ -78,7 +78,7 @@ export const AccountPetalInspiration = ({ userId }) => {
       }).catch(() => { /* Keep the encouraging version with the original action. */ });
     return () => controller.abort();
   }, [selected, userId]);
-  const visibleItems = applyPetalEdits([...(items ?? []), ...customPetalActions(preferences)], preferences).filter(item => !(preferences?.dismissed ?? []).includes(item.id));
+  const visibleItems = applyPetalEdits([...(items ?? []), ...customPetalActions(preferences)], preferences);
   const browseAction = (event, direction) => {
     event.preventDefault();
     event.stopPropagation();
