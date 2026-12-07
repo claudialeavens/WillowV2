@@ -3847,3 +3847,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 
 /* Reserve the quote's space while restoring an uncached account. */
 .intro-quote-loading { min-height: 9rem; width: min(49rem, 100%); }
+
+/* Give joy's pinned blooms a little more golden depth against the meadow. */
+.radial-primary-pin.petal-recommendations-2,
+.radial-secondary-pin.petal-recommendations-2 { --petal-border: #d5b65e; }
