@@ -3851,3 +3851,9 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 /* Give joy's pinned blooms a little more golden depth against the meadow. */
 .radial-primary-pin.petal-recommendations-2,
 .radial-secondary-pin.petal-recommendations-2 { --petal-border: #d5b65e; }
+
+/* Slightly deeper sage and blue help pinned blooms stand out from the sky. */
+.radial-primary-pin.petal-recommendations-1,
+.radial-secondary-pin.petal-recommendations-1 { --petal-border: #96b574; }
+.radial-primary-pin.petal-recommendations-5,
+.radial-secondary-pin.petal-recommendations-5 { --petal-border: #74b2c5; }
