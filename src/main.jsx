@@ -50,7 +50,7 @@ import { SPEAKER_VOICES, useVoicePreference } from './useVoicePreference';
 import { getVoicePlaybackRate } from './textToSpeech';
 import { setVoicePreviewActive } from './voicePreviewState';
 import { BreakSupport } from './BreakSupport';
-import { getLatestConversation, recordActivity } from './conversationStore';
+import { getLatestConversation, getLocalLatestConversation, recordActivity } from './conversationStore';
 import { Archive } from './Archive';
 import { MenuNotes } from './MenuNotes';
 import { MyPetals } from './MyPetals';
@@ -417,11 +417,11 @@ const WillowLogo = ({ showAboutLink = false, secondaryAction, children }) => {
   );
 };
 
-const LandingWelcomeMessage = ({ userId, conversation }) => {
-  const dailyQuote = useDailyLandingQuote(userId, conversation);
+const LandingWelcomeMessage = ({ userId, conversation, authLoading }) => {
+  const {quote:dailyQuote,pending}=useDailyLandingQuote(userId,conversation);
   return (
 <header className="intro-heading">
-          {dailyQuote ? <figure className="intro-daily-quote">
+          {authLoading || pending ? <div className="intro-quote-loading" role="status" aria-label="Loading today’s quote" /> : dailyQuote ? <figure className="intro-daily-quote">
             <blockquote>“{dailyQuote.text}”<QuoteHeart quote={dailyQuote} /></blockquote>
             <figcaption>— {dailyQuote.author}</figcaption>
           </figure> : <>
@@ -549,6 +549,7 @@ const IntroPage = ({
           key={!auth.loading && !auth.isGuest ? auth.user?.id ?? 'welcome' : 'welcome'}
           userId={!auth.loading && !auth.isGuest ? auth.user?.id : null}
           conversation={resumeConversation}
+          authLoading={auth.loading}
         />
         </WillowLogo>
         <div className="intro-thought">
@@ -1244,7 +1245,7 @@ const App = () => {
   const [initialThought, setInitialThought] = useState('');
   const [conversationMode, setConversationMode] = useState('break');
   const [activeConversation, setActiveConversation] = useState(null);
-  const [resumeConversation, setResumeConversation] = useState(null);
+  const [resumeConversation, setResumeConversation] = useState(undefined);
   const [authOpen, setAuthOpen] = useState(false);
   const auth = useAuth();
   const openAuth = useCallback(() => setAuthOpen(true), []);
@@ -1273,9 +1274,10 @@ const App = () => {
       return undefined;
     }
     let active = true;
+    setResumeConversation(getLocalLatestConversation(auth.user.id) ?? undefined);
     void getLatestConversation(auth.user.id).then((conversation) => {
       if (active) setResumeConversation(conversation);
-    });
+    }).catch(()=>{if(active) setResumeConversation(getLocalLatestConversation(auth.user.id));});
     return () => {
       active = false;
     };

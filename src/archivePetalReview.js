@@ -16,6 +16,31 @@ const sourceTexts = record => [
   ...(record.messages ?? []).filter(message => ['user', 'assistant'].includes(message.role)),
 ].filter(source => typeof source.content === 'string' && source.content.trim());
 
+// Restore reviewed IDs synchronously: pinned actions must not wait for cloud
+// history or another model request before they can be matched to their pins.
+export function cachedArchivePetals(records,userId,storage=window.localStorage) {
+  let cache={};
+  try {cache=JSON.parse(storage.getItem(`willow-petal-review-v${VERSION}:${userId ?? 'guest'}`) ?? '{}') ?? {};} catch { /* Use local extraction. */ }
+  const results=[],seen=new Set();
+  for(const record of records.filter(record=>record.user_id===(userId ?? null) && record.summary?.kind!=='activity')) {
+    const sources=sourceTexts(record);
+    const extracted=Array.isArray(cache[record.id]?.items) ? cache[record.id].items : [];
+    for(const item of extracted) {
+      if(typeof item?.text!=='string' || !PETAL_NAMES.includes(item.petal) ||
+        !sources.some(source=>source.role===item.role && clean(source.content).includes(item.text))) continue;
+      const id=reviewedPetalActionId(record.id,item.text);
+      if(seen.has(keyFor(item.text))) continue;
+      seen.add(keyFor(item.text));
+      results.push({...item,id,sourceId:record.id,sourceTitle:record.title || 'Saved conversation',record});
+    }
+    for(const item of archiveRecommendations([record],userId)) {
+      if(seen.has(keyFor(item.text))) continue;
+      seen.add(keyFor(item.text));results.push(item);
+    }
+  }
+  return results;
+}
+
 // Every archive entry is reviewed. Long conversations are split with overlap,
 // rather than truncating history; output must quote evidence from its own source.
 export async function reviewArchivePetals(records, userId, { signal, onProgress = () => {}, request = streamWillowMessage, storage = window.localStorage } = {}) {

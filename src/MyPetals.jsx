@@ -1,9 +1,9 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Users, Sprout, Sun, Leaf, Heart, ListChecks, ChevronRight, X, SquarePen, Check, Plus, GripVertical, Trash2 } from 'lucide-react';
 import { getArchive, getLocalArchive, createConversationId } from './conversationStore';
-import { archiveRecommendations, PETAL_NAMES } from './petalRecommendations';
+import { PETAL_NAMES } from './petalRecommendations';
 import { useTrackingRecord } from './useTrackingRecord';
-import { reviewArchivePetals } from './archivePetalReview';
+import { reviewArchivePetals, cachedArchivePetals } from './archivePetalReview';
 import { addCustomPetalAction, customPetalActions, editPetalAction, applyPetalEdits, actionCompletionCount, changeActionCompletion, orderedPetalActions, setPetalActionOrder, synchronizePetalActionOrders, isPetalCompletedOn, setPetalCompletedOn, deletePetalAction } from './customPetalActions';
 
 import { pinnedPetalIds, togglePetalPin, cancelScheduledPetalPin } from './petalInspiration';
@@ -82,7 +82,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
     return () => controller.abort();
   }, [archive.records, archive.loading, userId]);
   useEffect(() => { if (selected) dialog.current?.showModal(); }, [selected]);
-  const archiveItems = useMemo(() => archiveRecommendations(archive.records, userId), [archive.records, userId]);
+  const archiveItems = useMemo(() => cachedArchivePetals(archive.records, userId), [archive.records, userId]);
   const recommendations = useMemo(()=>applyPetalEdits([...(review.items ?? archiveItems), ...customPetalActions(preferences)], preferences),[review.items,archiveItems,preferences]);
   const visible = recommendations;
   useEffect(()=>{

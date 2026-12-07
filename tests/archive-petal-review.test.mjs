@@ -53,3 +53,14 @@ test('aborting a review prevents further requests', async () => {
   const controller = new AbortController(); controller.abort();
   await assert.rejects(reviewArchivePetals([record('one', 'a call to Mum')], 'a', { signal: controller.signal, storage: store(), request: async () => '[]' }), { name: 'AbortError' });
 });
+
+test('restores reviewed pin IDs immediately without another network review', async () => {
+  const { cachedArchivePetals } = await import('../src/archivePetalReview.js');
+  const storage = store();
+  const records = [record('one', 'I will call Mum this evening.')];
+  const reviewed = await reviewArchivePetals(records, 'a', { storage, request: async () => JSON.stringify([{ evidence: 'call Mum this evening', petal: 'Feeling connected' }]) });
+  const cached = cachedArchivePetals(records, 'a', storage);
+  assert.ok(cached.some(item => item.id === reviewed.items[0].id));
+  assert.deepEqual(cachedArchivePetals(records, 'b', storage), []);
+  assert.ok(!cachedArchivePetals([record('one', 'A different conversation.')], 'a', storage).some(item => item.id === reviewed.items[0].id));
+});

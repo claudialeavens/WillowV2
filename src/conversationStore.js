@@ -54,6 +54,10 @@ export const buildConversationSummary = (messages, phaseAssessment) => {
 export const getLocalArchive = (userId) =>
   readLocalConversations().filter((record) => record.user_id === (userId ?? null));
 
+export const getLocalLatestConversation = userId => !userId ? null : getLocalArchive(userId)
+  .filter(record=>record.messages?.some(message=>message.role==='user'))
+  .sort((a,b)=>String(b.updated_at ?? '').localeCompare(String(a.updated_at ?? '')))[0] ?? null;
+
 export const getArchive = async (userId) => {
   const records = new Map(getLocalArchive(userId).map((record) => [record.id, record]));
   if (!userId) return { records: [...records.values()], synced: false };

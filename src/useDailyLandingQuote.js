@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTrackingRecord } from './useTrackingRecord';
 import { useFavouriteQuotes } from './FavouriteQuotes';
+import { getLocalLatestConversation } from './conversationStore';
 import { LANDING_QUOTES, localDay, selectDailyQuote } from './dailyLandingQuote';
 
 export const useDailyLandingQuote = (userId, conversation) => {
@@ -22,11 +23,16 @@ export const useDailyLandingQuote = (userId, conversation) => {
       document.removeEventListener('visibilitychange', refreshDay);
     };
   }, [day]);
-  useEffect(() => {
-    if (!userId || loading || favouritesLoading || (saved?.day === day && LANDING_QUOTES.some((quote) => quote.id === saved.quoteId))) return;
-    const selection = selectDailyQuote(conversation, day, userId, saved, favouriteIds);
-    if (selection) update(selection);
-  }, [userId, conversation, day, saved, loading, update, favouriteIds, favouritesLoading]);
-  if (!userId || loading || favouritesLoading || saved?.day !== day || conversation?.user_id !== userId) return null;
-  return LANDING_QUOTES.find((quote) => quote.id === saved.quoteId) ?? null;
+  const source=useMemo(()=>conversation?.user_id===userId ? conversation : getLocalLatestConversation(userId),[userId,conversation]);
+  const selection=useMemo(()=>{
+    if(!userId) return null;
+    if(saved?.day===day && LANDING_QUOTES.some(quote=>quote.id===saved.quoteId)) return saved;
+    return selectDailyQuote(source,day,userId,saved,favouriteIds);
+  },[userId,source,day,saved,favouriteIds]);
+  useEffect(()=>{
+    if(!userId || loading || favouritesLoading || !selection || selection===saved) return;
+    update(selection);
+  },[userId,loading,favouritesLoading,selection,saved,day,update]);
+  const quote=selection ? LANDING_QUOTES.find(quote=>quote.id===selection.quoteId) ?? null : null;
+  return {quote,pending:!!userId && !quote && (loading || favouritesLoading || conversation===undefined)};
 };

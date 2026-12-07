@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from './supabase';
 import { finishTrackingSaves } from './useTrackingRecord';
 
+import { primeSessionTracking } from './sessionTrackingCache';
+
 const GUEST_SESSION_KEY = 'willow_guest_session';
 
 export const useAuth = () => {
@@ -20,6 +22,7 @@ export const useAuth = () => {
         window.localStorage.removeItem(GUEST_SESSION_KEY);
         setIsGuest(false);
       }
+      primeSessionTracking(session?.user);
       setUser(session?.user ?? null);
       setLoading(false);
     });
@@ -31,6 +34,7 @@ export const useAuth = () => {
         window.localStorage.removeItem(GUEST_SESSION_KEY);
         setIsGuest(false);
       }
+      primeSessionTracking(sessionData?.session?.user);
       setUser(sessionData?.session?.user ?? null);
       setLoading(false);
     });
@@ -49,6 +53,7 @@ export const useAuth = () => {
     }
     window.localStorage.removeItem(GUEST_SESSION_KEY);
     setIsGuest(false);
+    primeSessionTracking(data.user);
     setUser(data.user);
     return data.user;
   };
@@ -64,6 +69,7 @@ export const useAuth = () => {
     }
     window.localStorage.removeItem(GUEST_SESSION_KEY);
     setIsGuest(false);
+    primeSessionTracking(data.user);
     setUser(data.user);
     return data.user;
   };

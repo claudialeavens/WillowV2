@@ -3844,3 +3844,6 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .radial-secondary-pin.petal-recommendations-4 { --petal-border:#d67d7d; }
 /* Use the side pockets of wide screens before growing the garden downward. */
 .matters-page .matters-content:has(.pinned-garden-workspace:not(.has-work-panel)) { width:calc(100% - 2rem); max-width:none; }
+
+/* Reserve the quote's space while restoring an uncached account. */
+.intro-quote-loading { min-height: 9rem; width: min(49rem, 100%); }
