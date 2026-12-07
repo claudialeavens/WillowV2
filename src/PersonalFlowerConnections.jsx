@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { flowerStems } from './botanicalFlowerStems';
-import { packedFlowerStems } from './packedFlowerStems';
+import { packedFlowerStems, curveClearsControl } from './packedFlowerStems';
 import { paintStem } from './botanicalStem';
 import { flowerSprigs } from './PersonalFlowerArtwork';
 
@@ -14,6 +14,7 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, panelOn
     const wheel = garden.querySelector('.my-petals-flower .matters-wheel');
     if (!wheel) return;
     const panel = garden.querySelector('.petal-exploration-panel');
+    const tabs = garden.closest('.matters-page')?.querySelector('.petal-view-toggle');
     const labels = [...wheel.querySelectorAll('.matters-petal-label')];
     const groups = labels.map((label,index) => {
       const isPanel = panel && explorationPetal === label.closest('button')?.dataset.petal;
@@ -47,16 +48,31 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, panelOn
         }),
       }));
       const main = relative(wheel);
-      const signature = JSON.stringify([main,bounds.width,geometry]);
+      const exclusions=tabs ? [relative(tabs)] : [];
+      const signature = JSON.stringify([main,bounds.width,geometry,exclusions]);
       if (signature === previousGeometry) return;
       previousGeometry = signature;
       const scale = Math.min(1.15,Math.max(.55,main.width/736));
-      const stems = packed ? packedFlowerStems(main,geometry,{width:bounds.width,height:bounds.height,rise:layoutKey?.rise},scale) : flowerStems(main,geometry,bounds).stems;
-      setBranches(stems.map(stem => ({key:stem.key, budId:stem.budId, ...paintStem(stem,scale)})));
+      const routingBounds={width:bounds.width,height:bounds.height,rise:layoutKey?.rise,exclusions};
+      let stems = packed ? packedFlowerStems(main,geometry,routingBounds,scale) : flowerStems(main,geometry,bounds).stems;
+      if(!packed && !panelOnly && !geometry.some(group=>group.targets.some(target=>target.panel)) &&
+        stems.some(stem=>stem.curves.some(curve=>exclusions.some(box=>!curveClearsControl(curve,box))))) {
+        stems=packedFlowerStems(main,geometry,routingBounds,scale);
+      }
+      setBranches(stems.map(stem => {
+        const painted=paintStem(stem,scale);
+        // Keep the complete leaf silhouette outside the tab control as well.
+        painted.leaves=painted.leaves.filter(leaf=>exclusions.every(box=>{
+          const margin=leaf.size*1.2+6*scale;
+          return leaf.x+margin<box.left || leaf.x-margin>box.left+box.width ||
+            leaf.y+margin<box.top || leaf.y-margin>box.top+box.height;
+        }));
+        return {key:stem.key,budId:stem.budId,...painted};
+      }));
     };
     const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); };
     const observer = new ResizeObserver(schedule);
-    [garden,wheel,...groups.flatMap(g=>g.panel ? [g.panel] : g.blooms)].forEach(node=>observer.observe(node));
+    [garden,wheel,...(tabs ? [tabs] : []),...groups.flatMap(g=>g.panel ? [g.panel] : g.blooms)].forEach(node=>observer.observe(node));
     window.addEventListener('resize',schedule);
     garden.addEventListener('willow-pin-layout',schedule);
     garden.addEventListener('scroll',schedule,true);

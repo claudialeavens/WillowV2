@@ -1,4 +1,4 @@
-import { flowerEnvelope, translatePolygon } from './flowerPackingGeometry.js';
+import { flowerEnvelope, translatePolygon, rectangle } from './flowerPackingGeometry.js';
 import { curvesThrough, distance, mix, polar } from './botanicalStem.js';
 
 const heading = (a,b) => Math.atan2(b.y-a.y,b.x-a.x);
@@ -7,9 +7,20 @@ const turn = (a,b,c) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
 const crosses = (a,b,c,d) => turn(a,b,c)*turn(a,b,d)<0 && turn(c,d,a)*turn(c,d,b)<0;
 const cubic = ([a,b,c,d],t) => mix(mix(mix(a,b,t),mix(b,c,t),t),mix(mix(b,c,t),mix(c,d,t),t),t);
 
+// Subdivision checks the fitted curve, since a clear waypoint chord alone
+// cannot guarantee that its Bézier handles avoid a nearby control.
+export function curveClearsControl(curve,box,depth=0) {
+  if(Math.max(...curve.map(p=>p.x))<box.left || Math.min(...curve.map(p=>p.x))>box.left+box.width ||
+    Math.max(...curve.map(p=>p.y))<box.top || Math.min(...curve.map(p=>p.y))>box.top+box.height) return true;
+  if(depth===12) return false;
+  const [a,b,c,d]=curve,ab=mix(a,b,.5),bc=mix(b,c,.5),cd=mix(c,d,.5);
+  const abc=mix(ab,bc,.5),bcd=mix(bc,cd,.5),mid=mix(abc,bcd,.5);
+  return curveClearsControl([a,ab,abc,mid],box,depth+1) && curveClearsControl([mid,bcd,cd,d],box,depth+1);
+}
+
 function clears(a,b,obstacle) {
   if (obstacle.hull) {
-    // Clip the segment against the six inward half planes.
+    // Clip the segment against the polygon's inward half planes.
     let enter=0, leave=1;
     for (const [i,p] of obstacle.hull.entries()) {
       const q=obstacle.hull[(i+1)%obstacle.hull.length], u=turn(p,q,a), v=turn(p,q,b);
@@ -55,6 +66,7 @@ function growthSpace(obstacles,bounds,scale) {
 // Start on an existing shoot of this petal whenever one exists. Search for
 // either sprig of the target, charging a detour cost for crossing another stem.
 function growTo(starts,ports,space,segments,scale) {
+  if(!starts.length || !ports.length) return;
   const frontier=new Set(), costs=new Map(), previous=new Map(), visited=new Set();
   const estimate=p=>Math.min(...ports.map(port=>distance(p,port)));
   const crossingCost=(a,b)=>segments.some(([c,d])=>crosses(a,b,c,d)) ? 500*scale : 0;
@@ -88,6 +100,10 @@ function growTo(starts,ports,space,segments,scale) {
 
 export function packedFlowerStems(main,groups,bounds,scale) {
   const wheel=centerOf(main), radius=main.width*.456;
+  const protectedControls=(bounds.exclusions ?? []).map(box=>({left:box.left-6*scale,top:box.top-6*scale,
+    width:box.width+12*scale,height:box.height+12*scale}));
+  const controlObstacles=protectedControls.map(box=>({...centerOf(box),r:Math.hypot(box.width,box.height)/2,
+    hull:rectangle(box.left,box.top,box.left+box.width,box.top+box.height)}));
   const obstacles=[{...wheel,r:radius+3*scale,main:true,hull:translatePolygon(flowerEnvelope(main.width,false),wheel.x,wheel.y)}];
   for(const {targets} of groups) for(const target of targets) {
     const bloom=centerOf(target.box);
@@ -98,12 +114,18 @@ export function packedFlowerStems(main,groups,bounds,scale) {
       for(const t of [0,.5,1]) obstacles.push({x:b.left+r+t*(b.width-2*r),y:b.top+r,r:r+4*scale});
     }
   }
-  const space=growthSpace(obstacles,bounds,scale);
+  const space=growthSpace([...obstacles,...controlObstacles],bounds,scale);
+  const controlSpace=growthSpace(controlObstacles,bounds,scale);
   const stems=[], segments=[];
   for(const {index,targets} of groups) {
     const angle=(index*60-90)*Math.PI/180;
     const root=polar(wheel,radius,angle);
-    const rootExit={...polar(root,13*scale,angle),angle};
+    let rootExit={...polar(root,13*scale,angle),angle};
+    if(!controlSpace.visible(root,rootExit)) {
+      const alternatives=[angle+Math.PI/2,angle-Math.PI/2,angle+Math.PI].map(direction=>({...polar(root,13*scale,direction),angle:direction}));
+      alternatives.sort((a,b)=>Math.min(...targets.map(target=>distance(a,centerOf(target.box))))-Math.min(...targets.map(target=>distance(b,centerOf(target.box)))));
+      rootExit=alternatives.find(point=>controlSpace.visible(root,point) && space.visible(point,point)) ?? rootExit;
+    }
     const starts=[rootExit];
     const buds=[...targets].sort((a,b)=>distance(root,centerOf(a.box))-distance(root,centerOf(b.box)));
     for(const [i,bud] of buds.entries()) {
@@ -117,16 +139,19 @@ export function packedFlowerStems(main,groups,bounds,scale) {
         ports.push({x:end.x+side*(bud.box.width*.075+7*scale),
           y:end.y+bud.box.width*.014,end});
       }
-      const usable=ports.filter(p=>space.inside(p) && space.visible(p,p));
-      let route=growTo(starts,usable.length ? usable : ports,space,segments,scale);
+      const safePorts=ports.filter(p=>controlSpace.visible(p,p.end));
+      const usable=safePorts.filter(p=>space.inside(p) && space.visible(p,p));
+      let route=growTo(starts,usable.length ? usable : safePorts,space,segments,scale);
+      if(!route) route=growTo(starts,safePorts,controlSpace,segments,scale);
       if(!route) {
         // At a clipped garden edge there can be too little room to pass a
         // sprig. Keep the attachment on the nearest shoot in that case.
-        const options=starts.flatMap(p=>ports.map(q=>[p,q]));
+        const options=starts.flatMap(p=>safePorts.filter(q=>controlSpace.visible(p,q)).map(q=>[p,q]));
         route=options.sort(([a,b],[c,d])=>distance(a,b)-distance(c,d))[0];
       }
+      if(!route) continue;
       const start=route[0], port=route.at(-1);
-      const points=start===rootExit ? [root] : [start];
+      const points=start===rootExit ? (controlSpace.visible(root,route[1] ?? port) ? [root] : [root,rootExit]) : [start];
       for(let n=1;n<route.length;n++) {
         const a=points.at(-1), b=route[n], length=distance(a,b);
         if(length>80*scale) {
@@ -134,18 +159,26 @@ export function packedFlowerStems(main,groups,bounds,scale) {
           const bend=Math.min(length*.12,26*scale);
           for(const offset of [bend,-bend,bend*.35,-bend*.35]) {
             const arc=polar(mid,offset,theta);
-            if(space.inside(arc) && space.visible(route[n-1],arc) && space.visible(arc,b)) {
+            if(space.inside(arc) && space.visible(route[n-1],arc) && space.visible(arc,b) && controlSpace.visible(points.at(-1),arc)) {
               points.push(arc); break;
             }
           }
         }
         if(n<route.length-1) points.push(b);
       }
-      if(Math.cos(heading(points.at(-1),port)-heading(port,port.end))<.85) points.push(port);
+      if(Math.cos(heading(points.at(-1),port)-heading(port,port.end))<.85 || !controlSpace.visible(points.at(-1),port.end)) points.push(port);
       points.push(port.end);
       const firstAngle=heading(points[0],points[1]);
       const departure=firstAngle+.2*Math.atan2(Math.sin(start.angle-firstAngle),Math.cos(start.angle-firstAngle));
-      const curves=curvesThrough(points,departure,heading(port,port.end));
+      const curves=curvesThrough(points,departure,heading(port,port.end)).map(curve=>{
+        for(const amount of [1,.75,.5,.25,.1,0]) {
+          const candidate=[curve[0],mix(mix(curve[0],curve[3],1/3),curve[1],amount),
+            mix(mix(curve[0],curve[3],2/3),curve[2],amount),curve[3]];
+          if(protectedControls.every(box=>curveClearsControl(candidate,box))) return candidate;
+        }
+        return curve;
+      });
+      if(curves.some(curve=>protectedControls.some(box=>!curveClearsControl(curve,box)))) continue;
       const key='packed-'+index+'-'+bud.id;
       stems.push({key,budId:bud.id,curves,base:start===rootExit ? (2.7+Math.min(1.8,(buds.length-1)*.55))*scale : 1.9*scale,tip:scale});
       if(!i) starts.length=0;
