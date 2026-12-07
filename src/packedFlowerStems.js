@@ -1,4 +1,4 @@
-import { wheelOutline } from './gardenGeometry.js';
+import { flowerEnvelope, translatePolygon } from './flowerPackingGeometry.js';
 import { curvesThrough, distance, mix, polar } from './botanicalStem.js';
 
 const heading = (a,b) => Math.atan2(b.y-a.y,b.x-a.x);
@@ -12,7 +12,7 @@ function clears(a,b,obstacle) {
     // Clip the segment against the six inward half planes.
     let enter=0, leave=1;
     for (const [i,p] of obstacle.hull.entries()) {
-      const q=obstacle.hull[(i+1)%6], u=turn(p,q,a), v=turn(p,q,b);
+      const q=obstacle.hull[(i+1)%obstacle.hull.length], u=turn(p,q,a), v=turn(p,q,b);
       if(u<0 && v<0) return true;
       if(u<0) enter=Math.max(enter,u/(u-v));
       if(v<0) leave=Math.min(leave,u/(u-v));
@@ -36,9 +36,9 @@ function growthSpace(obstacles,bounds,scale) {
       let p=polar(o,radius,2*Math.PI*i/sides);
       if(o.hull) {
         // Follow the outside of each petal tip to keep the route in sight.
-        const sector=i*6/sides, k=Math.floor(sector);
-        const ring=wheelOutline(o,o.r+18*scale);
-        p=mix(ring[k],ring[(k+1)%6],sector-k);
+        const ring=o.hull.map(point=>polar(point,18*scale,heading(o,point)));
+        const sector=i*ring.length/sides,k=Math.floor(sector);
+        p=mix(ring[k],ring[(k+1)%ring.length],sector-k);
       }
       if (inside(p) && obstacles.every(other=>clears(p,p,other))) waypoints.push(p);
     }
@@ -88,9 +88,10 @@ function growTo(starts,ports,space,segments,scale) {
 
 export function packedFlowerStems(main,groups,bounds,scale) {
   const wheel=centerOf(main), radius=main.width*.456;
-  const obstacles=[{...wheel,r:radius+3*scale,main:true,hull:wheelOutline(wheel,radius+3*scale)}];
+  const obstacles=[{...wheel,r:radius+3*scale,main:true,hull:translatePolygon(flowerEnvelope(main.width,false),wheel.x,wheel.y)}];
   for(const {targets} of groups) for(const target of targets) {
-    obstacles.push({...centerOf(target.box),r:target.box.width*.467+3*scale});
+    const bloom=centerOf(target.box);
+    obstacles.push({...bloom,r:target.box.width*.467+3*scale,hull:translatePolygon(flowerEnvelope(target.box.width),bloom.x,bloom.y)});
     if(target.controls) {
       const b=target.controls, r=b.height/2;
       // Round toolbar ends and the middle must all be clear of the vine.

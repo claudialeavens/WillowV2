@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { radialPinnedLayout, directPetalVine } from '../src/radialPinnedLayout.js';
+import { flowerEnvelope, rectangle, translatePolygon } from '../src/flowerPackingGeometry.js';
 import { PETAL_NAMES } from '../src/petalRecommendations.js';
 const fixtures=[1,2,3,4].map(count=>PETAL_NAMES.flatMap((petal,index)=>Array.from({length:count},(_,n)=>({id:`${index}:${n}`,petal}))));
 fixtures.push(PETAL_NAMES.flatMap((petal,index)=>Array.from({length:index===1?3:1},(_,n)=>({id:`${index}:${n}`,petal}))));
@@ -60,23 +61,16 @@ test('reserved expansion space still uses the available horizontal garden',()=>{
  assert.equal(layout.width,1800);
 });
 
-test('packing preserves clearance at every viewport and primary size',()=>{
+test('packing keeps the actual open silhouette and controls within the page',()=>{
  for(const width of [320,390,1000,1280,1620,2200]) for(const items of fixtures) {
-  const diameter=Math.min(736,width);
-  const layout=radialPinnedLayout(items,width,0,900,diameter,items[2].id);
-  const scale=diameter/736;
-  const slots=items.map(item=>{
-   const pin=layout.pins[item.id], expanded=item.id===items[2].id;
-   const half=pin.size*(expanded?1.56:.63*1.06)/2;
-   return {x:pin.left+pin.size/2,y:pin.top+pin.size/2,r:expanded?half*.95:half,half};
-  });
-  for(const p of slots) {
-   assert.ok(p.x-p.half>=-1e-6 && p.x+p.half<=width+1e-6);
-   assert.ok(p.y-p.half>=-1e-6 && p.y+p.half<=layout.height+1e-6);
-  }
-  for(let i=0;i<slots.length;i++)for(let j=0;j<i;j++){
-   const a=slots[i],b=slots[j];
-   assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=a.r+b.r+22*scale-1e-6);
+  const diameter=Math.min(736,width),layout=radialPinnedLayout(items,width,0,900,diameter,items[2].id);
+  for(const pin of Object.values(layout.pins)) {
+   const x=pin.left+pin.size/2,y=pin.top+pin.size/2,half=pin.size*1.56/2;
+   const toolbar=pin.controlsSide==='left' ? rectangle(-half,-half,-half+Math.min(half*2,124),-half+Math.min(half*2,62)) : rectangle(half-Math.min(half*2,124),-half,half,-half+Math.min(half*2,62));
+   for(const point of [...flowerEnvelope(pin.size*1.56),...toolbar]) {
+    assert.ok(x+point.x>=-1e-6 && x+point.x<=width+1e-6);
+    assert.ok(y+point.y>=-1e-6 && y+point.y<=layout.height+1e-6);
+   }
   }
  }
 });
@@ -103,27 +97,32 @@ test('every pin keeps its exact centre through all primary-pin switches',()=>{
  }
 });
 
-test('every reserved centre clears the main flower and every quiet neighbour when opened',async()=>{
- const {wheelOutline,wheelClearance}=await import('../src/gardenGeometry.js');
+// Independent separating-axis checks validate every possible open/quiet state.
+const polygonsOverlap=(a,b)=>{
+ for(const polygon of [a,b]) for(let i=0;i<polygon.length;i++) {
+  const p=polygon[i],q=polygon[(i+1)%polygon.length],axis={x:p.y-q.y,y:q.x-p.x};
+  const project=points=>points.map(v=>v.x*axis.x+v.y*axis.y);
+  const av=project(a),bv=project(b);
+  if(Math.max(...av)<Math.min(...bv)-1e-6 || Math.max(...bv)<Math.min(...av)-1e-6) return false;
+ }
+ return true;
+};
+test('every pin can open without overlapping the main flower, neighbours or controls',()=>{
  for(const width of [320,390,1024,1620,2200]) for(const items of fixtures) {
-  const size=Math.min(736,width),scale=size/736;
-  const layout=radialPinnedLayout(items,width,0,900,size,items[0].id);
-  const main=layout.main,center={x:main.left+size/2,y:main.top+size/2};
-  const hull=wheelOutline(center,size*.456);
+  const size=Math.min(736,width),layout=radialPinnedLayout(items,width,0,900,size,items[0].id);
+  const main=translatePolygon(flowerEnvelope(size,false),layout.main.left+size/2,layout.main.top+size/2);
   const pins=Object.values(layout.pins);
-  const opened=280*scale*1.56/2,quiet=280*scale*.63*1.06/2;
   for(const pin of pins) {
-   const p={x:pin.left+pin.size/2,y:pin.top+pin.size/2};
-   assert.ok(wheelClearance(p,hull)>=opened*.95+22*scale-1e-6);
-   assert.ok(p.x-opened>=0 && p.x+opened<=width);
-   assert.ok(p.y-opened>=0 && p.y+opened<=layout.height);
+   const x=pin.left+pin.size/2,y=pin.top+pin.size/2,half=pin.size*1.56/2;
+   const opened=translatePolygon(flowerEnvelope(pin.size*1.56),x,y);
+   const controls=pin.controlsSide==='left' ? rectangle(-half,-half,-half+Math.min(half*2,124),-half+Math.min(half*2,62)) : rectangle(half-Math.min(half*2,124),-half,half,-half+Math.min(half*2,62));
+   const toolbar=translatePolygon(controls,x,y);
+   assert.equal(polygonsOverlap(opened,main),false);
+   assert.equal(polygonsOverlap(toolbar,main),false);
    for(const other of pins.filter(other=>other!==pin)) {
-    const q={x:other.left+other.size/2,y:other.top+other.size/2};
-    assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>=opened*.95+quiet+22*scale-1e-6);
-    const left=p.x+opened-Math.min(opened*2,152),right=p.x+opened;
-    const top=p.y-opened,bottom=top+Math.min(opened*2,80);
-    const dx=Math.max(left-q.x,0,q.x-right),dy=Math.max(top-q.y,0,q.y-bottom);
-    assert.ok(Math.hypot(dx,dy)>=quiet+22*scale-1e-6);
+    const quiet=translatePolygon(flowerEnvelope(other.size*.63*1.06),other.left+other.size/2,other.top+other.size/2);
+    assert.equal(polygonsOverlap(opened,quiet),false);
+    assert.equal(polygonsOverlap(toolbar,quiet),false);
    }
   }
  }
@@ -140,13 +139,9 @@ test('upper side pockets keep a roomy garden above the bottom petal tip',()=>{
  assert.deepEqual(again.pins,layout.pins);
 });
 
-test('circumference ordering keeps each foreign flower beyond that petal’s own flowers',async()=>{
- const {angularPinConflict}=await import('../src/packPinnedFlowers.js');
- const items=[0,0,0,1,1,4].map((category,i)=>({id:String(i),petal:PETAL_NAMES[category]}));
+test('compact placement does not defer to a taller angularly ordered arrangement',()=>{
+ const items=[0,0,0,1,1,4,4,3].map((category,i)=>({id:String(i),petal:PETAL_NAMES[category]}));
  const width=2200,header={rise:200,left:width/2-240,right:width/2+240};
  const layout=radialPinnedLayout(items,width,0,900,736,true,null,header);
- assert.equal(layout.angularlyOrdered,true);
- const center={x:layout.main.left+368,y:layout.main.top+368};
- const pins=Object.values(layout.pins).map(pin=>({x:pin.left+pin.size/2,y:pin.top+pin.size/2,category:pin.category}));
- for(const [i,pin] of pins.entries()) for(const other of pins.slice(0,i)) assert.equal(angularPinConflict(pin,other,center),false);
+ assert.ok(layout.height<=layout.main.top+layout.main.size*.956+8+1e-6);
 });

@@ -23,15 +23,24 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
       const range = document.createRange();
       if (heading) range.selectNodeContents(heading);
       const title = heading ? range.getBoundingClientRect() : tabs;
+      const rounded=value=>Math.round(value*2)/2;
+      const navigation=[...document.querySelectorAll('.main-menu > summary, .account-menu > summary, .home-button, .sign-in')]
+        .map(element=>element.getBoundingClientRect());
+      const obstacles=[title,page?.querySelector('.matters-question')?.getBoundingClientRect(),tabs,...navigation].filter(Boolean)
+        .map(box=>({left:rounded(box.left-garden.left),right:rounded(box.right-garden.left),
+          top:rounded(box.top-garden.top),bottom:rounded(box.bottom-garden.top)}));
+      const toolbar=node.querySelector('.radial-pin-controls')?.getBoundingClientRect();
       const next = {
         width:node.clientWidth, height:Math.max(0,window.innerHeight-garden.top-window.scrollY-12),
         // Side pockets beside the heading are part of the garden too. Keep
         // the top navigation clear, while the central header stays protected.
-        rise:Math.max(0,Math.min(300,garden.top+window.scrollY-72)),
+        rise:Math.max(0,garden.top+window.scrollY-8),
         left:tabs ? Math.min(tabs.left,title?.left ?? tabs.left)-garden.left : 0,
-        right:tabs ? Math.max(tabs.right,title?.right ?? tabs.right)-garden.left : node.clientWidth
+        right:tabs ? Math.max(tabs.right,title?.right ?? tabs.right)-garden.left : node.clientWidth,
+        obstacles,toolbarWidth:rounded(toolbar?.width ?? 124),toolbarHeight:rounded(toolbar?.height ?? 62)
       };
-      setSpace(current => Object.keys(next).every(key=>Math.abs(current[key]-next[key])<1) ? current : next);
+      setSpace(current => Object.keys(next).every(key=>key==='obstacles'
+        ? JSON.stringify(current[key])===JSON.stringify(next[key]) : Math.abs(current[key]-next[key])<1) ? current : next);
     };
     const observer = new ResizeObserver(measure);
     observer.observe(node); window.addEventListener('resize',measure); measure();
@@ -64,7 +73,7 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
           const slot = layout.pins[item.id];
           return item.id === primaryId ? <section key={item.id} data-pin-id={item.id} className={`pinned-flower-section personal-flower-section petal-recommendations-${slot.category} radial-primary-pin`} style={box(slot)} aria-label={`${item.petal} pinned action`}>
             <PersonalPetalFlower shadingCount={petalCounts[item.petal]} isCompletedOn={isCompletedOn} onCompleteToday={onCompleteToday} completionDisabled={completionDisabled} pinnedOnly multiplePins={items.length > 1} petal={item.petal} items={[item]} Icon={icons[slot.category]} pinnedId={primaryId} onExplore={onExplore} onOpen={onOpen} onNotes={onNotes} />
-            <div className="petal-edit-controls radial-pin-controls"><PetalPinButton item={item} /><button type="button" className="petal-window-size" aria-label={`Expand ${item.petal} window`} title="Expand window" onClick={() => onExpand(item.petal)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M11 4H4v16h16v-7M14 3h7v7m0-7L11 13" /></svg></button></div>
+            <div className="petal-edit-controls radial-pin-controls" style={slot.controlsSide==='left' ? {left:0,right:'auto'} : undefined}><PetalPinButton item={item} /><button type="button" className="petal-window-size" aria-label={`Expand ${item.petal} window`} title="Expand window" onClick={() => onExpand(item.petal)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M11 4H4v16h16v-7M14 3h7v7m0-7L11 13" /></svg></button></div>
           </section> : <div key={item.id} className={`radial-secondary-pin petal-recommendations-${slot.category}`} style={box(slot)}><SmallPin shadingCount={petalCounts[item.petal]} item={item} onSelect={onSelect} disabled={disabled} /></div>;
         })}
       </div>
