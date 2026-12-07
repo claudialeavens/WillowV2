@@ -3857,3 +3857,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .radial-secondary-pin.petal-recommendations-1 { --petal-border: #96b574; }
 .radial-primary-pin.petal-recommendations-5,
 .radial-secondary-pin.petal-recommendations-5 { --petal-border: #74b2c5; }
+
+/* These pinned blooms keep their soft shading without showing the meadow
+   through petals that have no action assigned to them. */
+.radial-pinned-garden :is(.petal-recommendations-1, .petal-recommendations-2, .petal-recommendations-5) .personal-flower-petal.is-growing { opacity: 1; }
