@@ -21,7 +21,7 @@ export const DiscoveryChatZone = ({ choice, item, userId, getContext, onActiveCh
   }}>
     <div className="pinned-chat-entry-links">
       <DiscoveryResumeLink userId={userId} choice={choice} item={item} onResume={saved => { activate(); setSession({ saved }); }} />
-      <label htmlFor={fieldId}>Or start wherever you like</label>
+      <label htmlFor={fieldId}>Or share what's on your mind...</label>
       {focused && <button type="button" className="pinned-resume-link" onClick={() => { setFocused(false); onActiveChange(false); }}>Show choices</button>}
     </div>
     <div><input id={fieldId} value={thought} onFocus={activate} onChange={event => setThought(event.target.value)} placeholder="What’s on your mind?" /><button type="submit" disabled={!thought.trim()} aria-label="Talk with Willow"><ArrowRight aria-hidden="true" /></button></div>

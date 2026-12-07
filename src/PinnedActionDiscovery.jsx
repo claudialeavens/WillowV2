@@ -47,7 +47,7 @@ export const PinnedActionDiscovery = ({ item, userId, onBack, onHome, onChat, on
       {session ? <div className="pinned-inline-chat"><BreakSupport key={session.saved?.id ?? 'new'} mode={session.saved?.mode ?? 'core'} userId={userId} savedConversation={session.saved ?? null} initialMessage={session.message ?? ''} entryContext={{ activity: 'My petals', selection: item.petal, discovery: session.discovery ?? discovery }} onHome={onHome} onConversationChanged={onConversationChanged} /></div> : <form className="discovery-chat" onSubmit={event => { event.preventDefault(); if (thought.trim()) setSession({ message: thought.trim() }); }}>
         <div className="pinned-chat-entry-links">
           {previous && <button type="button" className="pinned-resume-link" onClick={() => { setFocused(true); setSession({ saved: previous }); }}>Pick up where we left off</button>}
-          <label htmlFor="pinned-discovery-thought">Or start wherever you like</label>
+          <label htmlFor="pinned-discovery-thought">Or share what's on your mind...</label>
           {focused && <button type="button" className="pinned-resume-link" onClick={() => setFocused(false)}>Show choices</button>}
         </div>
         <div><input id="pinned-discovery-thought" value={thought} onFocus={() => setFocused(true)} onChange={event => setThought(event.target.value)} placeholder="What’s on your mind?" /><button type="submit" disabled={!thought.trim()} aria-label="Talk with Willow"><ArrowRight aria-hidden="true" /></button></div>
