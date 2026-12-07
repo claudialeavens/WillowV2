@@ -3836,3 +3836,11 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .schedule-pin-actions button[type="submit"] { background: #74845b; border-color: #74845b; color: #fffdf5; }
 .schedule-pin-actions button:disabled { opacity: .5; cursor: default; }
 .schedule-pin-dialog :is(input,button):focus-visible { outline: 2px solid #74845b; outline-offset: 3px; }
+
+/* Distinct botanical pigments for connection and purpose, across pin states. */
+.radial-primary-pin.petal-recommendations-0,
+.radial-secondary-pin.petal-recommendations-0 { --petal-border:#d99ca9; }
+.radial-primary-pin.petal-recommendations-4,
+.radial-secondary-pin.petal-recommendations-4 { --petal-border:#dc956f; }
+/* Use the side pockets of wide screens before growing the garden downward. */
+.matters-page .matters-content:has(.pinned-garden-workspace:not(.has-work-panel)) { width:calc(100% - 2rem); max-width:none; }

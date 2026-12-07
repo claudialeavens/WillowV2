@@ -128,3 +128,25 @@ test('every reserved centre clears the main flower and every quiet neighbour whe
   }
  }
 });
+
+test('upper side pockets keep a roomy garden above the bottom petal tip',()=>{
+ const items=[0,0,0,1,1,4].map((category,i)=>({id:String(i),petal:PETAL_NAMES[category]}));
+ const width=2200;
+ const header={rise:200,left:width/2-240,right:width/2+240};
+ const layout=radialPinnedLayout(items,width,0,900,736,true,null,header);
+ assert.ok(layout.height<=layout.main.top+layout.main.size*.956+8+1e-6);
+ assert.ok(Object.values(layout.pins).some(pin=>pin.top<layout.main.top));
+ const again=radialPinnedLayout(items,width,0,900,736,'another-primary',layout,header);
+ assert.deepEqual(again.pins,layout.pins);
+});
+
+test('circumference ordering keeps each foreign flower beyond that petal’s own flowers',async()=>{
+ const {angularPinConflict}=await import('../src/packPinnedFlowers.js');
+ const items=[0,0,0,1,1,4].map((category,i)=>({id:String(i),petal:PETAL_NAMES[category]}));
+ const width=2200,header={rise:200,left:width/2-240,right:width/2+240};
+ const layout=radialPinnedLayout(items,width,0,900,736,true,null,header);
+ assert.equal(layout.angularlyOrdered,true);
+ const center={x:layout.main.left+368,y:layout.main.top+368};
+ const pins=Object.values(layout.pins).map(pin=>({x:pin.left+pin.size/2,y:pin.top+pin.size/2,category:pin.category}));
+ for(const [i,pin] of pins.entries()) for(const other of pins.slice(0,i)) assert.equal(angularPinConflict(pin,other,center),false);
+});

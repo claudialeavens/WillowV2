@@ -19,11 +19,17 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
       const garden = node.firstElementChild.getBoundingClientRect();
       const page = node.closest('.matters-page');
       const tabs = page?.querySelector('.petal-view-toggle')?.getBoundingClientRect();
+      const heading = page?.querySelector('#matters-heading');
+      const range = document.createRange();
+      if (heading) range.selectNodeContents(heading);
+      const title = heading ? range.getBoundingClientRect() : tabs;
       const next = {
         width:node.clientWidth, height:Math.max(0,window.innerHeight-garden.top-window.scrollY-12),
-        rise:Math.max(0,Math.min(parseFloat(getComputedStyle(node).paddingTop)-8,
-          garden.top-(page?.querySelector('.matters-question')?.getBoundingClientRect().bottom ?? garden.top)-8)),
-        left:tabs ? tabs.left-garden.left : 0, right:tabs ? tabs.right-garden.left : node.clientWidth
+        // Side pockets beside the heading are part of the garden too. Keep
+        // the top navigation clear, while the central header stays protected.
+        rise:Math.max(0,Math.min(300,garden.top+window.scrollY-72)),
+        left:tabs ? Math.min(tabs.left,title?.left ?? tabs.left)-garden.left : 0,
+        right:tabs ? Math.max(tabs.right,title?.right ?? tabs.right)-garden.left : node.clientWidth
       };
       setSpace(current => Object.keys(next).every(key=>Math.abs(current[key]-next[key])<1) ? current : next);
     };
@@ -50,7 +56,7 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
   return <div className={`pinned-garden-workspace${exploration ? ' has-work-panel' : ''}`}>
     {exploration}
     {exploringPetal && <PersonalFlowerConnections panelOnly explorationPetal={exploringPetal} layoutKey={`${exploringPetal}:${layout.width}:${layout.height}`} />}
-    <div ref={viewport} className="pinned-garden-viewport" role="region" aria-label="Pinned flower garden" tabIndex={0}>
+    <div ref={viewport} style={!exploration ? {paddingTop:Math.max(79,space.rise+8),marginTop:-Math.max(79,space.rise+8)} : undefined} className="pinned-garden-viewport" role="region" aria-label="Pinned flower garden" tabIndex={0}>
       <div className="radial-pinned-garden" style={{ width: layout.width, height: layout.height, overflowX:layout.packed ? 'clip' : undefined }}>
         <PersonalFlowerConnections primaryId={primaryId} packed={layout.packed} layoutKey={layout} />
         <div className="my-petals-flower" style={box(layout.main)}>{flower}</div>
