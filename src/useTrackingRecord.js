@@ -5,6 +5,7 @@ import { isFavouritePractice } from './savedPracticeData';
 import { isNoteDocument } from './richNotes';
 
 const queues = new Map();
+const subscribers = new Map();
 export const finishTrackingSaves = () => Promise.allSettled([...queues.values()]);
 const enqueue = (key, task) => {
   const next = (queues.get(key) ?? Promise.resolve()).catch(() => {}).then(task);
@@ -51,6 +52,7 @@ export const useTrackingRecord = (kind, userId, initialValue, legacyKey) => {
   const cache = (record) => {
     cached.current = record;
     try { localStorage.setItem(key, JSON.stringify(record)); } catch { /* Cloud saving can still succeed. */ }
+    for (const listener of subscribers.get(key) ?? []) listener(record);
   };
   const saveCloud = (record) => enqueue(key, async () => {
     // Coalesce rapid reflection edits while retaining the latest pending value.
@@ -63,13 +65,20 @@ export const useTrackingRecord = (kind, userId, initialValue, legacyKey) => {
       cached.current = { ...record, pending: false };
       try {
         const stored = JSON.parse(localStorage.getItem(key));
-        if (stored?.revision === record.revision) localStorage.setItem(key, JSON.stringify(cached.current));
+        if (stored?.revision === record.revision) cache(cached.current);
       } catch { /* The signed-in account remains the source of truth. */ }
     }
   });
 
   useEffect(() => {
     alive.current = true;
+    const receive = record => {
+      cached.current = record;
+      valueRef.current = record.value;
+      setValue(record.value);
+    };
+    if (!subscribers.has(key)) subscribers.set(key, new Set());
+    subscribers.get(key).add(receive);
     let refreshing = false;
     const refresh = async () => {
       if (!userId || refreshing) return;
@@ -114,6 +123,9 @@ export const useTrackingRecord = (kind, userId, initialValue, legacyKey) => {
     window.addEventListener('focus', refresh);
     return () => {
       alive.current = false;
+      const listeners = subscribers.get(key);
+      listeners?.delete(receive);
+      if (!listeners?.size) subscribers.delete(key);
       window.removeEventListener('online', refresh);
       window.removeEventListener('focus', refresh);
     };

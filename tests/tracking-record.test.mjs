@@ -15,8 +15,9 @@ const settle = async () => { for (let i = 0; i < 8; i++) await tick(); };
 
 function device(account, entries = {}) {
   const storage = new Map(Object.entries(entries));
-  const slots = [];
-  const effects = [];
+  let slots = [];
+  let effects = [];
+  const instances = new Map();
   const listeners = new Map();
   let cursor = 0;
   let mounted = false;
@@ -28,7 +29,7 @@ function device(account, entries = {}) {
     localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     window: { addEventListener: (event, fn) => listeners.set(event, fn), removeEventListener: (event) => listeners.delete(event) },
     useRef: (initial) => { const i = cursor++; return slots[i] ??= { current: initial }; },
-    useState: (initial) => { const i = cursor++; if (!(i in slots)) slots[i] = initial; return [slots[i], (value) => { slots[i] = typeof value === 'function' ? value(slots[i]) : value; }]; },
+    useState: (initial) => { const state = slots, i = cursor++; if (!(i in state)) state[i] = initial; return [state[i], (value) => { state[i] = typeof value === 'function' ? value(state[i]) : value; }]; },
     useCallback: (fn) => fn,
     useEffect: (fn) => { if (!mounted) effects.push(fn); },
     supabase: { auth: {
@@ -44,10 +45,13 @@ function device(account, entries = {}) {
   vm.runInNewContext(source, context);
   return {
     storage,
-    render(kind = 'focus', id = 'user-a', initial = null, legacy = 'legacy') {
+    render(kind = 'focus', id = 'user-a', initial = null, legacy = 'legacy', instance = 'default') {
+      if (!instances.has(instance)) instances.set(instance, { slots: [], effects: [], mounted: false });
+      const component = instances.get(instance);
+      slots = component.slots; effects = component.effects; mounted = component.mounted;
       cursor = 0;
       const result = context.hook(kind, id, initial, legacy);
-      if (!mounted) { mounted = true; effects.forEach((fn) => fn()); }
+      if (!mounted) { mounted = true; component.mounted = true; effects.forEach((fn) => fn()); }
       return result;
     },
     focus: () => listeners.get('focus')?.(),
@@ -399,4 +403,22 @@ test('hearted quotes restore in another browser and remain isolated by account',
   stranger.render('favouriteQuotes', 'user-b', []);
   await settle();
   assert.equal(stranger.render('favouriteQuotes', 'user-b', []).value.length, 0);
+});
+
+
+test('weekly title saves immediately update a mounted dropdown while offline, and later checkbox edits preserve the title', async () => {
+  const user = account(); user.offline = true;
+  const original = { title: 'Daily walk', intention: 'Feel well', days: [], note: '', goals: [{ id: 'stretch', title: 'Stretch', days: [] }] };
+  const browser = device(user, { 'willow-tracking-v1:user-a:habit': JSON.stringify({ value: original, pending: false }) });
+  const menu = () => browser.render('habit', 'user-a', null, 'legacy', 'menu');
+  const editor = () => browser.render('habit', 'user-a', null, 'legacy', 'editor');
+  menu(); editor(); await settle();
+  editor().update(current => ({ ...current, title: 'A gentle walk after lunch', goals: current.goals.map(goal => ({ ...goal, title: 'Evening stretch and breathing' })) }));
+  assert.equal(menu().value.title, 'A gentle walk after lunch');
+  assert.equal(menu().value.goals[0].title, 'Evening stretch and breathing');
+  menu().update(current => ({ ...current, days: ['2026-12-07'] }));
+  assert.equal(editor().value.title, 'A gentle walk after lunch');
+  assert.equal(editor().value.days[0], '2026-12-07');
+  await settle();
+  assert.equal(JSON.parse(browser.storage.get('willow-tracking-v1:user-a:habit')).pending, true);
 });

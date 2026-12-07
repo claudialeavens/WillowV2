@@ -45,7 +45,7 @@ import { useTrackingRecord } from './useTrackingRecord';
 import { FavouriteQuotesProvider, FavouriteQuotesWindow, QuoteHeart } from './FavouriteQuotes';
 import { useDailyLandingQuote } from './useDailyLandingQuote';
 import { setMicrophoneEnabled, setSpeakerEnabled, useAudioModes } from './useAudioModes';
-import { deleteHabitGoal, habitGoals, saveHabitGoal, shortGoalTitle, toggleGoalDay, setHabitGoalOrder } from './habitGoals';
+import { deleteHabitGoal, habitGoals, saveHabitGoal, toggleGoalDay, setHabitGoalOrder } from './habitGoals';
 import { SPEAKER_VOICES, useVoicePreference } from './useVoicePreference';
 import { getVoicePlaybackRate } from './textToSpeech';
 import { setVoicePreviewActive } from './voicePreviewState';
@@ -87,7 +87,7 @@ const AccountDailyCheckIn = ({ userId, onOpenWeek }) => {
         <div className="account-check-in-goals">
           {habitGoals(habit, dateKey).map((goal) => <label key={goal.id} title={goal.title}>
             <input type="checkbox" checked={goal.days.includes(dateKey)} aria-label={`${goal.title}: completed today`} onChange={() => setHabit((current) => toggleGoalDay(current, goal.id, dateKey))} />
-            <span>{shortGoalTitle(goal.title)}</span>
+            <span>{goal.title}</span>
           </label>)}
         </div>
         <p className="account-check-in-status" role="status">{status}</p>
