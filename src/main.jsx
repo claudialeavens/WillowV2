@@ -57,7 +57,7 @@ import { MyPetals } from './MyPetals';
 import { SortablePetalList } from './SortablePetalList';
 import { FavouritePractices } from './FavouritePractices';
 import { AccountPetalInspiration } from './AccountPetalInspiration';
-import { PetalPinProvider } from './PetalPin';
+import { PetalPinProvider, usePetalPin } from './PetalPin';
 import './styles.css';
 
 const DownloadContent = lazy(() => import('./DownloadContent').then(module => ({ default: module.DownloadContent })));
@@ -705,6 +705,7 @@ const MATTERS_PETALS = [
 ];
 
 const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
+  const { pinnedIds } = usePetalPin();
   const wholeSelfDialog = useRef(null);
   const [petalView, setPetalView] = useState('explore');
   const [pinnedPetal, setPinnedPetal] = useState(null);
@@ -772,7 +773,7 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
       <h1 id="matters-heading">Move towards what matters</h1>
       <p className="matters-question">Follow your curiosity, wherever it leads you.</p>
       <div className="petal-view-toggle" role="group" aria-label="Petal view">
-        <button type="button" aria-pressed={petalView === 'explore'} onClick={() => { setExplorationTarget(null); setPetalView('explore'); }}><Leaf aria-hidden="true" />Explore petals</button>
+        <button type="button" aria-pressed={petalView === 'explore'} onClick={() => { setExplorationTarget(null); setPetalView('explore'); }}><Leaf aria-hidden="true" />{pinnedIds.length ? 'My pinned petals' : 'Explore petals'}</button>
         <button type="button" aria-pressed={petalView === 'mine'} onClick={() => { setExplorationTarget(null); setPetalView('mine'); }}><User aria-hidden="true" />My petals</button>
       </div>
       <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} exploration={exploration} exploringPetal={explorationTarget?.item ? null : explorationTarget?.choice} exploringActionId={explorationTarget?.item?.id} onContinue={continueAction} onPinnedPetalChange={setPinnedPetal} pinnedOnly={petalView === 'explore'} />
