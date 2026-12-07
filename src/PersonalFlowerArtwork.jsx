@@ -1,14 +1,14 @@
 import React, { useId } from 'react';
 import { PETAL_NAMES } from './petalRecommendations';
 
-const pigments=['#efb66f','#b7ce97','#ecd17c','#d1b9d8','#efbf99','#9bcdda'];
+const pigments=['#ed9950','#b7ce97','#ecd17c','#d1b9d8','#d67d7d','#9bcdda'];
 
 export const flowerSprigs = {left:{x:40,y:335}, right:{x:460,y:335}};
 
 // Both tabs use the same pastel petals, fine outline and botanical foliage.
 export const PersonalFlowerArtwork = ({ petal, growingFrom = 6, center = false }) => {
   const gradient=useId().replace(/:/g,'');
-  const pigment=pigments[PETAL_NAMES.indexOf(petal)] ?? '#efbf99';
+  const pigment=pigments[PETAL_NAMES.indexOf(petal)] ?? '#d67d7d';
   return <svg className="personal-flower-art" viewBox="0 0 500 500" aria-hidden="true">
     <defs>
       <radialGradient id={gradient} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset="1" className="personal-flower-pigment" style={{stopColor:`var(--petal-border, ${pigment})`}} /></radialGradient>

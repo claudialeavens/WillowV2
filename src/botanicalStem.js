@@ -40,7 +40,7 @@ const cubicCommand = points => ' C' + points.slice(1).map(coords).join(' ');
 
 // A filled outline gives continuous taper even along a long, curving shoot.
 // Sample by distance so leaf spacing and taper do not depend on control-point spacing.
-export function paintStem({ curves, base, tip, key }, scale) {
+export function paintStem({ curves, base, tip, key, radiusAt }, scale) {
   const samples = [];
   let length = 0;
   for (const curve of curves) {
@@ -55,7 +55,8 @@ export function paintStem({ curves, base, tip, key }, scale) {
   }
   if (!length) return { outline:'', leaves:[] };
   const edge = sign => samples.map(({p,tangent,length:along}) => {
-    const r = sign * (base + (tip-base)*along/length) * .5;
+    const requested=(base+(tip-base)*along/length)*.5;
+    const r=sign*(radiusAt ? radiusAt(p,requested) : requested);
     return { x:p.x-tangent.y*r, y:p.y+tangent.x*r };
   });
   // Refit the sampled silhouettes with smooth cubics along their own tangents.

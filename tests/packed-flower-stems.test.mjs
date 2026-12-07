@@ -51,3 +51,27 @@ test('vines route around the tab control, including a blocked outward root direc
   }
  }
 });
+
+test('energy and joy stems never cross when an energy pin opens below the joy petal',async()=>{
+ const {segmentDistanceSquared}=await import('../src/vineClearance.js');
+ const main={left:500,top:200,width:736,height:736};
+ const target=(id,x,y,size)=>({id,box:{left:x-size/2,top:y-size/2,width:size,height:size},
+  leftSprig:{x:x-size*.42,y:y+size*.17},rightSprig:{x:x+size*.42,y:y+size*.17}});
+ for(const primary of ['upper-energy','lower-energy']) {
+  const groups=[{index:1,targets:[target('upper-energy',1580,480,primary==='upper-energy'?280*PRIMARY_PIN_SCALE:176),
+   target('lower-energy',1280,1080,primary==='lower-energy'?280*PRIMARY_PIN_SCALE:176)]},
+   {index:2,targets:[target('joy',1580,1000,176)]}];
+  const stems=packedFlowerStems(main,groups,{width:1800,height:1500},1);
+  assert.deepEqual(stems.map(stem=>stem.budId).sort(),['joy','lower-energy','upper-energy']);
+  const sample=stem=>stem.curves.flatMap(([a,b,c,d])=>Array.from({length:81},(_,i)=>{
+   const t=i/80,u=1-t;return {x:u**3*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t**3*d.x,
+    y:u**3*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t**3*d.y};
+  }));
+  const joy=sample(stems.find(stem=>stem.budId==='joy'));
+  for(const stem of stems.filter(stem=>stem.budId!=='joy')) {
+   const energy=sample(stem);
+   for(let i=1;i<energy.length;i++) for(let j=1;j<joy.length;j++)
+    assert.ok(segmentDistanceSquared(energy[i-1],energy[i],joy[j-1],joy[j])>1,'Energy and joy vines crossed or touched');
+  }
+ }
+});

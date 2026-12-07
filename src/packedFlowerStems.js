@@ -1,10 +1,10 @@
 import { flowerEnvelope, translatePolygon, rectangle } from './flowerPackingGeometry.js';
+import { vineClearance } from './vineClearance.js';
 import { curvesThrough, distance, mix, polar } from './botanicalStem.js';
 
 const heading = (a,b) => Math.atan2(b.y-a.y,b.x-a.x);
 const centerOf = box => ({x:box.left+box.width/2,y:box.top+box.height/2});
 const turn = (a,b,c) => (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
-const crosses = (a,b,c,d) => turn(a,b,c)*turn(a,b,d)<0 && turn(c,d,a)*turn(c,d,b)<0;
 const cubic = ([a,b,c,d],t) => mix(mix(mix(a,b,t),mix(b,c,t),t),mix(mix(b,c,t),mix(c,d,t),t),t);
 
 // Subdivision checks the fitted curve, since a clear waypoint chord alone
@@ -37,7 +37,7 @@ function clears(a,b,obstacle) {
 
 // Visibility graph around bloom outlines. Waypoints sit outside the obstacles
 // so adjacent chords and the Béziers fitted through them both have clearance.
-function growthSpace(obstacles,bounds,scale) {
+function growthSpace(obstacles,bounds,scale,barriers) {
   const waypoints=[];
   const inside = p => p.x>=0 && p.x<=bounds.width && p.y>=-(bounds.rise || 0)+1 && p.y<=bounds.height;
   for (const o of obstacles) {
@@ -51,27 +51,29 @@ function growthSpace(obstacles,bounds,scale) {
         const sector=i*ring.length/sides,k=Math.floor(sector);
         p=mix(ring[k],ring[(k+1)%ring.length],sector-k);
       }
-      if (inside(p) && obstacles.every(other=>clears(p,p,other))) waypoints.push(p);
+      if (inside(p) && obstacles.every(other=>clears(p,p,other)) && (!barriers || barriers.visible(p,p))) waypoints.push(p);
     }
   }
-  const visible=(a,b)=>obstacles.every(o=>clears(a,b,o));
+  const visible=(a,b)=>obstacles.every(o=>clears(a,b,o)) && (!barriers || barriers.visible(a,b));
+  for(const p of barriers?.waypoints ?? []) if(inside(p) && visible(p,p)) waypoints.push(p);
   const edges=new Map();
   function neighbors(p) {
     if (!edges.has(p)) edges.set(p,waypoints.filter(q=>q!==p && visible(p,q)));
     return edges.get(p);
   }
-  return {neighbors,visible,inside};
+  return {neighbors,visible,inside,deadline:bounds.deadline};
 }
 
 // Start on an existing shoot of this petal whenever one exists. Search for
-// either sprig of the target, charging a detour cost for crossing another stem.
-function growTo(starts,ports,space,segments,scale) {
+// either sprig of the target while keeping other petals’ stems impassable.
+function growTo(starts,ports,space,scale) {
   if(!starts.length || !ports.length) return;
   const frontier=new Set(), costs=new Map(), previous=new Map(), visited=new Set();
-  const estimate=p=>Math.min(...ports.map(port=>distance(p,port)));
-  const crossingCost=(a,b)=>segments.some(([c,d])=>crosses(a,b,c,d)) ? 500*scale : 0;
+  const estimates=new Map();
+  const estimate=p=>{if(!estimates.has(p)) estimates.set(p,Math.min(...ports.map(port=>distance(p,port))));return estimates.get(p);};
   for(const p of starts) { costs.set(p,0); frontier.add(p); }
   while(frontier.size) {
+    if(space.deadline && performance.now()>space.deadline) return;
     let p, best=Infinity;
     for(const q of frontier) {
       const f=costs.get(q)+estimate(q);
@@ -91,14 +93,14 @@ function growTo(starts,ports,space,segments,scale) {
       const incoming=previous.has(p) ? heading(previous.get(p),p) : p.angle;
       const departure=incoming===undefined ? 0 : bendCost(incoming,direction);
       const arrival=q.end ? bendCost(direction,heading(q,q.end)) : 0;
-      const cost=costs.get(p)+distance(p,q)+crossingCost(p,q)+departure+arrival;
+      const cost=costs.get(p)+distance(p,q)+departure+arrival;
       if(cost>=(costs.get(q)??Infinity)) continue;
       costs.set(q,cost); previous.set(q,p); frontier.add(q);
     }
   }
 }
 
-export function packedFlowerStems(main,groups,bounds,scale) {
+function routePackedFlowerStems(main,groups,bounds,scale) {
   const wheel=centerOf(main), radius=main.width*.456;
   const protectedControls=(bounds.exclusions ?? []).map(box=>({left:box.left-6*scale,top:box.top-6*scale,
     width:box.width+12*scale,height:box.height+12*scale}));
@@ -114,21 +116,31 @@ export function packedFlowerStems(main,groups,bounds,scale) {
       for(const t of [0,.5,1]) obstacles.push({x:b.left+r+t*(b.width-2*r),y:b.top+r,r:r+4*scale});
     }
   }
-  const space=growthSpace([...obstacles,...controlObstacles],bounds,scale);
-  const controlSpace=growthSpace(controlObstacles,bounds,scale);
-  const stems=[], segments=[];
+  const stems=[],segments=[];
   for(const {index,targets} of groups) {
+    if(!targets.length) continue;
+    const corridors=groups.filter(group=>group.index!==index && group.targets.length).map(group=>{
+      const direction=(group.index*60-90)*Math.PI/180,origin=polar(wheel,radius,direction);
+      return [origin,polar(origin,30*scale,direction)];
+    });
+    // Each category's completed curves are hard barriers for later categories.
+    // Its own shoots remain available as natural branch points.
+    const barriers=vineClearance([...segments,...corridors],scale);
+    const space=growthSpace([...obstacles,...controlObstacles],bounds,scale,barriers);
+    const controlSpace=growthSpace([obstacles[0],...controlObstacles],bounds,scale,barriers);
+    const clearOrigin=(a,b)=>controlObstacles.every(obstacle=>clears(a,b,obstacle)) && barriers.visible(a,b);
     const angle=(index*60-90)*Math.PI/180;
     const root=polar(wheel,radius,angle);
     let rootExit={...polar(root,13*scale,angle),angle};
-    if(!controlSpace.visible(root,rootExit)) {
+    if(!clearOrigin(root,rootExit)) {
       const alternatives=[angle+Math.PI/2,angle-Math.PI/2,angle+Math.PI].map(direction=>({...polar(root,13*scale,direction),angle:direction}));
       alternatives.sort((a,b)=>Math.min(...targets.map(target=>distance(a,centerOf(target.box))))-Math.min(...targets.map(target=>distance(b,centerOf(target.box)))));
-      rootExit=alternatives.find(point=>controlSpace.visible(root,point) && space.visible(point,point)) ?? rootExit;
+      rootExit=alternatives.find(point=>clearOrigin(root,point) && space.visible(point,point)) ?? rootExit;
     }
     const starts=[rootExit];
     const buds=[...targets].sort((a,b)=>distance(root,centerOf(a.box))-distance(root,centerOf(b.box)));
     for(const [i,bud] of buds.entries()) {
+      if(bounds.deadline && performance.now()>bounds.deadline) break;
       const bloom=centerOf(bud.box);
       const ports=Array.from({length:6},(_,n)=>{
         const direction=(n*60-90)*Math.PI/180;
@@ -141,8 +153,8 @@ export function packedFlowerStems(main,groups,bounds,scale) {
       }
       const safePorts=ports.filter(p=>controlSpace.visible(p,p.end));
       const usable=safePorts.filter(p=>space.inside(p) && space.visible(p,p));
-      let route=growTo(starts,usable.length ? usable : safePorts,space,segments,scale);
-      if(!route) route=growTo(starts,safePorts,controlSpace,segments,scale);
+      let route=growTo(starts,usable.length ? usable : safePorts,space,scale);
+      if(!route) route=growTo(starts,safePorts,controlSpace,scale);
       if(!route) {
         // At a clipped garden edge there can be too little room to pass a
         // sprig. Keep the attachment on the nearest shoot in that case.
@@ -174,25 +186,31 @@ export function packedFlowerStems(main,groups,bounds,scale) {
         for(const amount of [1,.75,.5,.25,.1,0]) {
           const candidate=[curve[0],mix(mix(curve[0],curve[3],1/3),curve[1],amount),
             mix(mix(curve[0],curve[3],2/3),curve[2],amount),curve[3]];
-          if(protectedControls.every(box=>curveClearsControl(candidate,box))) return candidate;
+          if(protectedControls.every(box=>curveClearsControl(candidate,box)) && barriers.curveClear(candidate)) return candidate;
         }
         return curve;
       });
-      if(curves.some(curve=>protectedControls.some(box=>!curveClearsControl(curve,box)))) continue;
+      if(curves.some(curve=>protectedControls.some(box=>!curveClearsControl(curve,box)) || !barriers.curveClear(curve))) continue;
       const key='packed-'+index+'-'+bud.id;
-      stems.push({key,budId:bud.id,curves,base:start===rootExit ? (2.7+Math.min(1.8,(buds.length-1)*.55))*scale : 1.9*scale,tip:scale});
+      const stem={key,budId:bud.id,curves,base:start===rootExit ? (2.7+Math.min(1.8,(buds.length-1)*.55))*scale : 1.9*scale,tip:scale,radiusAt:barriers.radiusAt};
+      stems.push(stem);
       if(!i) starts.length=0;
       let along=0;
-      const samples=[];
+      const samples=[],newSegments=[];
       for(const curve of curves) {
         let prev=curve[0];
         const count=Math.max(4,Math.ceil(distance(prev,curve[3])/(12*scale)));
         for(let k=1;k<=count;k++) {
           const p=cubic(curve,k/count);
-          along+=distance(prev,p); segments.push([prev,p]);
+          const before=along;along+=distance(prev,p);newSegments.push({a:prev,b:p,before,after:along});
           samples.push({...p,angle:heading(prev,p),along});
           prev=p;
         }
+      }
+      for(const {a,b,before,after} of newSegments) {
+        const r=Math.max(barriers.radiusAt(a,(stem.base+(stem.tip-stem.base)*before/along)/2),
+          barriers.radiusAt(b,(stem.base+(stem.tip-stem.base)*after/along)/2));
+        segments.push(Object.assign([a,b],{radius:r}));
       }
       if (!i) {
         const early=samples.find(p=>p.along>=15*scale && space.visible(p,p));
@@ -206,4 +224,29 @@ export function packedFlowerStems(main,groups,bounds,scale) {
     }
   }
   return stems;
+}
+
+export function packedFlowerStems(main,groups,bounds,scale) {
+  const active=groups.filter(group=>group.targets.length);
+  const count=active.reduce((sum,group)=>sum+group.targets.length,0);
+  const routingBounds={...bounds,deadline:performance.now()+4000};
+  let best=routePackedFlowerStems(main,active,routingBounds,scale);
+  if(best.length===count) return best;
+  // Rip up and reroute when an earlier tree blocks another category: give
+  // the missing category first choice, rather than permitting a crossing.
+  let order=active,current=best;
+  const seen=new Set();
+  for(let attempt=0;attempt<6 && performance.now()<routingBounds.deadline;attempt++) {
+    const reached=new Set(current.map(stem=>stem.budId));
+    const missing=new Set(active.filter(group=>group.targets.some(target=>!reached.has(target.id))).map(group=>group.index));
+    order=[...order.filter(group=>missing.has(group.index)),...order.filter(group=>!missing.has(group.index))];
+    const key=order.map(group=>group.index).join(',');
+    if(seen.has(key)) order=[...order].reverse();
+    seen.add(key);
+    const stems=routePackedFlowerStems(main,order,routingBounds,scale);
+    current=stems;
+    if(stems.length>=best.length) best=stems;
+    if(best.length===count) break;
+  }
+  return best;
 }

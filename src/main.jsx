@@ -695,11 +695,11 @@ const GroundingPage = ({ onHome, onSelect, auth, onSignIn }) => (
 );
 
 const MATTERS_PETALS = [
-  { choice: 'Feeling connected', Icon: Users, highlightTint: '#f6d096', highlightColor: '#ebae6e' },
+  { choice: 'Feeling connected', Icon: Users, highlightTint: '#f6b778', highlightColor: '#dc792e' },
   { choice: 'Energy & vitality', Icon: Sprout, highlightTint: '#cde499', highlightColor: '#96ba46' },
   { choice: 'Joy & enjoyment', Icon: Sun, highlightTint: '#fde683', highlightColor: '#ecbe3e' },
   { choice: 'Peace of mind', Icon: Leaf, highlightTint: '#dfc7f0', highlightColor: '#ac7cc3' },
-  { choice: 'Meaning & purpose', Icon: Heart, highlightTint: '#fdceb2', highlightColor: '#e89e75' },
+  { choice: 'Meaning & purpose', Icon: Heart, highlightTint: '#efa3a3', highlightColor: '#bf5056' },
   { choice: 'Managing everyday life', Icon: ListChecks, highlightTint: '#bde4f5', highlightColor: '#68b6d2' },
 ];
 
@@ -749,7 +749,7 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
   const flower = (
     <div className="matters-wheel matters-wheel-explore" role="group" aria-label="Explore what matters to you">
         <svg className="matters-petals" viewBox="0 0 500 500" aria-hidden="true">
-          <defs>{['#efb66f', '#b9c78c', '#edce7e', '#cbb4d3', '#e9b898', '#a5cfdc'].map((color, index) => <React.Fragment key={color}>
+          <defs>{['#ed9950', '#b9c78c', '#edce7e', '#cbb4d3', '#d67d7d', '#a5cfdc'].map((color, index) => <React.Fragment key={color}>
             <radialGradient id={`${flowerId}-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffdf6" /><stop offset="1" stopColor={color} /></radialGradient>
             <radialGradient id={`${flowerId}-bright-${index}`} cx="50%" cy="35%" r="75%"><stop offset="0" stopColor="#fffef8" /><stop offset=".32" stopColor={MATTERS_PETALS[index].highlightTint} /><stop offset=".95" stopColor={MATTERS_PETALS[index].highlightColor} /></radialGradient>
           </React.Fragment>)}</defs>

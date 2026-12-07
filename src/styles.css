@@ -2617,11 +2617,11 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .my-petals-flower .matters-petal-label svg { width: 1.6rem; height: 1.6rem; }
 .my-petals-flower .matters-wheel-center { font-size: clamp(1rem, 2.1vw, 1.6rem); }
 .petal-recommendations { position: relative; border: 1px solid var(--petal-border); background: var(--petal-background); border-radius: 1.1rem; box-shadow: 0 5px 12px #635e341a; text-align: left; padding: .75rem; min-width: 0; }
-.petal-recommendations-0 { grid-area: 1 / 2; --petal-background: #fff5e6ed; --petal-border: #efb66f; }
+.petal-recommendations-0 { grid-area: 1 / 2; --petal-background: #fff5e6ed; --petal-border: #ed9950; }
 .petal-recommendations-1 { grid-area: 2 / 3; --petal-background: #eef4e4ed; --petal-border: #b7ce97; }
 .petal-recommendations-2 { grid-area: 3 / 3; --petal-background: #fff7dced; --petal-border: #ecd17c; }
 .petal-recommendations-3 { grid-area: 4 / 2; --petal-background: #f0e8f2ed; --petal-border: #d1b9d8; }
-.petal-recommendations-4 { grid-area: 3 / 1; --petal-background: #fff0e2ed; --petal-border: #efbf99; }
+.petal-recommendations-4 { grid-area: 3 / 1; --petal-background: #fff0e2ed; --petal-border: #d67d7d; }
 .petal-recommendations-5 { grid-area: 2 / 1; --petal-background: #e5f3f8ed; --petal-border: #9bcdda; }
 .petal-recommendations h2 { display: flex; align-items: center; gap: .4rem; margin: 0 0 .4rem; font: inherit; font-size: .9rem; font-weight: 600; color: #40583f; }
 .petal-recommendations h2 svg { flex-shrink: 0; width: 1.2rem; height: 1.2rem; }
@@ -3839,8 +3839,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 
 /* Distinct botanical pigments for connection and purpose, across pin states. */
 .radial-primary-pin.petal-recommendations-0,
-.radial-secondary-pin.petal-recommendations-0 { --petal-border:#efb66f; }
+.radial-secondary-pin.petal-recommendations-0 { --petal-border:#ed9950; }
 .radial-primary-pin.petal-recommendations-4,
-.radial-secondary-pin.petal-recommendations-4 { --petal-border:#dc956f; }
+.radial-secondary-pin.petal-recommendations-4 { --petal-border:#d67d7d; }
 /* Use the side pockets of wide screens before growing the garden downward. */
 .matters-page .matters-content:has(.pinned-garden-workspace:not(.has-work-panel)) { width:calc(100% - 2rem); max-width:none; }
