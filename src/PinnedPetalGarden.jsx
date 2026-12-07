@@ -32,7 +32,8 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
     return () => { observer.disconnect(); window.removeEventListener('resize',measure); };
   }, []);
   const lastOverview = useRef(null);
-  const layout = useMemo(() => radialPinnedLayout(items, width, window.innerWidth > 1000 ? 0 : 960, space.height, exploration ? undefined : Math.min(736, width), primaryId, lastOverview.current, space), [itemsKey, space, !!exploration, primaryId]);
+  const hasPrimary=!!primaryId;
+  const layout = useMemo(() => radialPinnedLayout(items, width, window.innerWidth > 1000 ? 0 : 960, space.height, exploration ? undefined : Math.min(736, width), hasPrimary, lastOverview.current, space), [itemsKey, space, !!exploration, hasPrimary]);
   useLayoutEffect(() => { if (layout.packed) lastOverview.current = layout; }, [layout]);
   useLayoutEffect(() => {
     const node = viewport.current;
@@ -51,7 +52,7 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
     {exploringPetal && <PersonalFlowerConnections panelOnly explorationPetal={exploringPetal} layoutKey={`${exploringPetal}:${layout.width}:${layout.height}`} />}
     <div ref={viewport} className="pinned-garden-viewport" role="region" aria-label="Pinned flower garden" tabIndex={0}>
       <div className="radial-pinned-garden" style={{ width: layout.width, height: layout.height, overflowX:layout.packed ? 'clip' : undefined }}>
-        <PersonalFlowerConnections packed={layout.packed} layoutKey={layout} />
+        <PersonalFlowerConnections primaryId={primaryId} packed={layout.packed} layoutKey={layout} />
         <div className="my-petals-flower" style={box(layout.main)}>{flower}</div>
         {items.map(item => {
           const slot = layout.pins[item.id];

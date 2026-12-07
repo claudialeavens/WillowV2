@@ -6,7 +6,7 @@ import { flowerSprigs } from './PersonalFlowerArtwork';
 
 const leafColors = ['#a9b982', '#acbb8c', '#bcc69b'];
 
-export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, panelOnly = false, packed = false }) => {
+export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, panelOnly = false, packed = false, primaryId }) => {
   const artwork = useRef(null);
   const [branches, setBranches] = useState([]);
   useLayoutEffect(() => {
@@ -68,7 +68,7 @@ export const PersonalFlowerConnections = ({ layoutKey, explorationPetal, panelOn
       garden.removeEventListener('willow-pin-layout',schedule);
       garden.removeEventListener('scroll',schedule,true);
     };
-  }, [layoutKey, explorationPetal, panelOnly, packed]);
+  }, [layoutKey, explorationPetal, panelOnly, packed, primaryId]);
 
   return <svg ref={artwork} className="personal-flower-connections" aria-hidden="true" focusable="false">
     {branches.map(({key,budId,outline,leaves}) => <g key={key} data-stem={key} data-bloom={budId}>

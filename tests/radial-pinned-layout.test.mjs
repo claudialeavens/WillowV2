@@ -49,10 +49,11 @@ test('overview keeps the shared main-flower size regardless of pin count',()=>{
  }
 });
 
-test('packed overview fills two-dimensional space before growing below the wheel',()=>{
+test('reserved expansion space still uses the available horizontal garden',()=>{
  const items=[0,0,0,1,1,4].map((category,i)=>({id:String(i),petal:PETAL_NAMES[category]}));
  const layout=radialPinnedLayout(items,1800,0,920,736,'2');
- assert.ok(layout.height<760);
+ const narrow=radialPinnedLayout(items,1024,0,920,736,'2');
+ assert.ok(layout.height<narrow.height);
  const centers=Object.values(layout.pins).map(p=>p.left+p.size/2);
  assert.ok(new Set(centers.map(x=>Math.round(x/40))).size>2);
  assert.equal(layout.main.size,736);
@@ -85,4 +86,45 @@ test('an unchanged packed garden retains its positions',()=>{
  const first=radialPinnedLayout(items,1800,0,920,736,items[0].id);
  const second=radialPinnedLayout(items,1800,0,920,736,items[0].id,first);
  assert.deepEqual(second.pins,first.pins);
+});
+
+
+test('every pin keeps its exact centre through all primary-pin switches',()=>{
+ for(const width of [320,390,1024,1620,2200]) for(const items of fixtures) {
+  const size=Math.min(736,width);
+  const initial=radialPinnedLayout(items,width,0,900,size,items[0].id);
+  for(const item of items) {
+   const selected=radialPinnedLayout(items,width,0,900,size,item.id,initial);
+   assert.deepEqual(selected.pins,initial.pins);
+   assert.equal(selected.height,initial.height);
+   const fresh=radialPinnedLayout(items,width,0,900,size,item.id);
+   assert.deepEqual(fresh.pins,initial.pins);
+  }
+ }
+});
+
+test('every reserved centre clears the main flower and every quiet neighbour when opened',async()=>{
+ const {wheelOutline,wheelClearance}=await import('../src/gardenGeometry.js');
+ for(const width of [320,390,1024,1620,2200]) for(const items of fixtures) {
+  const size=Math.min(736,width),scale=size/736;
+  const layout=radialPinnedLayout(items,width,0,900,size,items[0].id);
+  const main=layout.main,center={x:main.left+size/2,y:main.top+size/2};
+  const hull=wheelOutline(center,size*.456);
+  const pins=Object.values(layout.pins);
+  const opened=280*scale*1.56/2,quiet=280*scale*.63*1.06/2;
+  for(const pin of pins) {
+   const p={x:pin.left+pin.size/2,y:pin.top+pin.size/2};
+   assert.ok(wheelClearance(p,hull)>=opened*.95+22*scale-1e-6);
+   assert.ok(p.x-opened>=0 && p.x+opened<=width);
+   assert.ok(p.y-opened>=0 && p.y+opened<=layout.height);
+   for(const other of pins.filter(other=>other!==pin)) {
+    const q={x:other.left+other.size/2,y:other.top+other.size/2};
+    assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>=opened*.95+quiet+22*scale-1e-6);
+    const left=p.x+opened-Math.min(opened*2,152),right=p.x+opened;
+    const top=p.y-opened,bottom=top+Math.min(opened*2,80);
+    const dx=Math.max(left-q.x,0,q.x-right),dy=Math.max(top-q.y,0,q.y-bottom);
+    assert.ok(Math.hypot(dx,dy)>=quiet+22*scale-1e-6);
+   }
+  }
+ }
 });

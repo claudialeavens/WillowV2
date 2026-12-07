@@ -1,10 +1,21 @@
 import { wheelOutline, wheelClearance } from './gardenGeometry.js';
 
-// Quiet blooms include their hover scale. The primary's floating toolbar
-// occupies its own upper-right rectangle outside the circular artwork.
-export function packPinnedFlowers(items, main, width, primaryId, previous, visibleHeight, header) {
+// Every centre reserves its open bloom and toolbar. Only one flower opens
+// at a time, so neighbours need clearance for one open and one quiet bloom.
+export function packPinnedFlowers(items, main, width, previous, visibleHeight, header) {
   const scale = main.size / 736;
   const slot = 280 * scale, gap = 22 * scale, inset = 8 * scale;
+  const half=slot*1.56/2;
+  const radius=half*.95;
+  const quietRadius=slot*.63*1.06/2;
+  const toolbarWidth=Math.min(half*2,152), toolbarHeight=Math.min(half*2,80);
+  const controlsAt=(x,y)=>({left:x+half-toolbarWidth,right:x+half,
+    top:y-half,bottom:y-half+toolbarHeight});
+  const clearsControls=(x,y,box)=>{
+    const dx=Math.max(box.left-x,0,x-box.right);
+    const dy=Math.max(box.top-y,0,y-box.bottom);
+    return dx*dx+dy*dy >= (quietRadius+gap)**2;
+  };
   const center = { x:main.left + main.size / 2, y:main.top + main.size / 2 };
   const wheel = { ...center, radius:main.size * .456 };
 
@@ -12,6 +23,12 @@ export function packPinnedFlowers(items, main, width, primaryId, previous, visib
   const hull = wheelOutline(center,wheel.radius);
   const step = Math.max(6, 12 * scale);
   const prior = previous?.width === width && previous.main.size === main.size && previous.rise===rise ? previous.pins : {};
+  if(previous?.reservesExpansion && previous.width===width &&
+    previous.main.size===main.size && previous.main.left===main.left && previous.main.top===main.top &&
+    previous.rise===rise && previous.visibleHeight===visibleHeight &&
+    previous.headerLeft===header?.left && previous.headerRight===header?.right &&
+    Object.keys(previous.pins).length===items.length &&
+    items.every(item=>previous.pins[item.id]?.category===item.category)) return previous;
   const depth = new Map();
   const rounds = items.map(item=>{
     const ring = depth.get(item.category) || 0;
@@ -19,20 +36,15 @@ export function packPinnedFlowers(items, main, width, primaryId, previous, visib
     return {...item,ring};
   });
   const sorted = rounds.sort((a,b) =>
-    Number(b.id === primaryId) - Number(a.id === primaryId) ||
     Number(!!prior[b.id]) - Number(!!prior[a.id]) || a.ring-b.ring);
   // The top and bottom petals can grow either way. Try both orientations
   // before committing a large bloom to space another category may need.
   function trial(topSide,bottomSide,order) {
     const placed = [], pins = {};
-    let controls;
+
     let height = main.top + main.size + inset;
     const preferences = new Map();
     for (const item of order) {
-      const expanded = item.id === primaryId;
-      const half = slot * (expanded ? 1.56 : .63 * 1.06) / 2;
-      const radius = expanded ? half*.95 : half;
-      const toolbarWidth=Math.min(half*2,128), toolbarHeight=Math.min(half*2,60);
       const angle = (item.category * 60 - 90) * Math.PI / 180;
       const parent = { x:center.x + wheel.radius * Math.cos(angle), y:center.y + wheel.radius * Math.sin(angle) };
       const side = item.category===0 ? topSide : item.category===3 ? bottomSide : Math.sign(Math.cos(angle));
@@ -54,21 +66,13 @@ export function packPinnedFlowers(items, main, width, primaryId, previous, visib
         const bottom = Math.max(height, y+half+inset);
         if (best && bottom > best.bottom) return;
         if (wheelClearance({x,y},hull)<radius+gap) return;
-        if (expanded) {
-          const corner={x:x+half-toolbarWidth/2,y:y-half+toolbarHeight/2};
-          if(wheelClearance(corner,hull)<Math.hypot(toolbarWidth,toolbarHeight)/2+gap) return;
-          for(const p of placed) {
-            const dx=Math.max(0,Math.abs(p.x-corner.x)-toolbarWidth/2);
-            const dy=Math.max(0,Math.abs(p.y-corner.y)-toolbarHeight/2);
-            if(dx*dx+dy*dy<(p.radius+gap)**2) return;
-          }
+        const corner={x:x+half-toolbarWidth/2,y:y-half+toolbarHeight/2};
+        if(wheelClearance(corner,hull)<Math.hypot(toolbarWidth,toolbarHeight)/2+gap) return;
+        const controls=controlsAt(x,y);
+        for(const other of placed) {
+          if((other.x-x)**2+(other.y-y)**2 < (radius+quietRadius+gap)**2) return;
+          if(!clearsControls(other.x,other.y,controls) || !clearsControls(x,y,other.controls)) return;
         }
-        if (controls) {
-          const dx=Math.max(controls.left-x,0,x-controls.right);
-          const dy=Math.max(controls.top-y,0,y-controls.bottom);
-          if(dx*dx+dy*dy<(radius+gap)**2) return;
-        }
-        if (placed.some(p=>(p.x-x)**2+(p.y-y)**2 < (p.radius+radius+gap)**2)) return;
         const score = preference(x,y);
         if (!best || bottom < best.bottom || score < best.score) best = {x,y,bottom,score};
       }
@@ -81,14 +85,12 @@ export function packPinnedFlowers(items, main, width, primaryId, previous, visib
         for (const x of xs) consider(x,y);
       }
       height = best.bottom;
-      placed.push({...best,radius});
-      if(expanded) controls={left:best.x+half-toolbarWidth,right:best.x+half,
-        top:best.y-half,bottom:best.y-half+toolbarHeight};
+      placed.push({...best,controls:controlsAt(best.x,best.y)});
       pins[item.id] = {left:best.x-slot/2,top:best.y-slot/2,size:slot,category:item.category};
     }
-    // Collapsed blooms have equal footprints. Swap assignments when it brings
-    // them closer to their parents without adding height or moving the primary.
-    const quiet = sorted.filter(item=>item.id!==primaryId);
+    // Equal reserved footprints let assignments improve parent proximity
+    // without changing clearance or the total garden height.
+    const quiet = sorted;
     const score = (item,pin) => preferences.get(item.id)(pin.left+slot/2,pin.top+slot/2);
     let improved;
     do {
@@ -112,13 +114,12 @@ export function packPinnedFlowers(items, main, width, primaryId, previous, visib
       const [c,d]=routes[j];
       if(turn(a,b,c)*turn(a,b,d)<0 && turn(c,d,a)*turn(c,d,b)<0) cost+=140*scale;
     }
-    return {width,height,main,pins,packed:true,cost,rise};
+    return {width,height,main,pins,packed:true,cost,rise,reservesExpansion:true,visibleHeight,headerLeft:header?.left,headerRight:header?.right};
   }
   const layouts=[];
   const orders=[sorted];
-  // Also try reserving the nearest quiet buds first. The open flower may
-  // fit beside that cluster, freeing a whole lower pocket for another petal.
-  const siblings = sorted.filter(item=>item.id!==primaryId && item.category===sorted[0]?.category).slice(0,2);
+  // Try a second category ordering to make use of diagonal pockets.
+  const siblings = sorted.filter(item=>item.category===sorted[0]?.category).slice(0,2);
   if(siblings.length) orders.push([...siblings,...sorted.filter(item=>!siblings.includes(item))]);
   for(const order of orders) {
     for(const top of depth.has(0) ? [-1,1] : [-1]) {

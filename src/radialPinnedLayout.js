@@ -2,11 +2,11 @@ import { packPinnedFlowers } from './packPinnedFlowers.js';
 import { PETAL_NAMES } from './petalRecommendations.js';
 
 // The fitted work-panel view keeps ordered side lanes.
-export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, availableHeight = Infinity, mainDiameter, primaryId, previous, header) {
+export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, availableHeight = Infinity, mainDiameter, hasPrimary, previous, header) {
   const mainSize = 736, pinSize = 280, gap = 100, padding = 9.6;
   const order = [[0, 5, 4], [1, 2, 3]];
   const lanes = order.map(categories => categories.flatMap(category => items.filter(item => item.petal === PETAL_NAMES[category]).map(item => ({ id:item.id, category }))));
-  const step = pinSize * .456 * 2.19 + 28;
+  const step = pinSize * (1.56 + .63 * 1.06) / 2 + 24;
   const rows = Math.max(...lanes.map(lane => lane.length), 1);
   const laneHeight = (rows - 1) * step + pinSize;
   const naturalHeight = Math.max(mainSize, laneHeight) + padding * 2;
@@ -16,10 +16,10 @@ export function radialPinnedLayout(items, availableWidth, minimumWidth = 960, av
   // Overview tabs share the same main-flower diameter. Pins may extend
   // sideways instead of shrinking the main flower as more pins are added.
   const scale = mainDiameter == null ? fittedScale : mainDiameter / mainSize;
-  if (mainDiameter > 0 && primaryId) {
+  if (mainDiameter > 0 && hasPrimary) {
     width = Math.max(availableWidth, mainDiameter);
     const main = {left:(width-mainDiameter)/2, top:padding*scale, size:mainDiameter};
-    return packPinnedFlowers(lanes.flat(), main, width, primaryId, previous, availableHeight, header);
+    return packPinnedFlowers(lanes.flat(), main, width, previous, availableHeight, header);
   }
   if (mainDiameter != null) width = Math.max(width, naturalWidth * scale);
   const cx = width / 2;
