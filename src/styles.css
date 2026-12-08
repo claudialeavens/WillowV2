@@ -3865,12 +3865,12 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 /* Exploration consistently reads as a garden on the left, writing on the right. */
 .pinned-garden-workspace.has-work-panel {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 1.23fr) minmax(0, .92fr);
 }
-.pinned-garden-workspace.has-work-panel > .pinned-garden-viewport { grid-area: 1 / 1; }
+.pinned-garden-workspace.has-work-panel > .pinned-garden-viewport { grid-area: 1 / 1; align-self: center; }
 .pinned-garden-workspace.has-work-panel > .petal-exploration-panel { grid-area: 1 / 2; }
 .matters-page .stable-petal-garden.is-exploring {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 4.4fr);
+  grid-template-columns: minmax(0, 1.2316fr) minmax(0, 2.2168fr) minmax(0, 1.2316fr) minmax(0, 3.52fr);
   grid-template-rows: repeat(3, auto);
   align-items: start;
 }
@@ -3883,7 +3883,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .matters-page .stable-petal-garden.is-exploring > .petal-recommendations-4:not(.is-expanded) { grid-area: 3 / 1; }
 .matters-page .stable-petal-garden.is-exploring > .petal-recommendations-5:not(.is-expanded) { grid-area: 2 / 1; }
 @media (max-width: 700px) {
-  .pinned-garden-workspace.has-work-panel { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .65rem; }
+  .pinned-garden-workspace.has-work-panel { grid-template-columns: minmax(0, 2.6fr) minmax(0, 2.4fr); gap: .65rem; }
   .pinned-garden-workspace.has-work-panel > .petal-exploration-panel,
   .matters-page .stable-petal-garden.is-exploring > .petal-exploration-panel { padding: 2.5rem .75rem .75rem; }
   .matters-page .stable-petal-garden.is-exploring { gap: .65rem .25rem; }
@@ -3898,3 +3898,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   .matters-page .stable-petal-garden.is-exploring .matters-wheel-center { font-size: clamp(.5rem, 3cqw, 1.3rem); }
   .matters-page .stable-petal-garden.is-exploring .matters-petal-symbol svg { width: 3.5cqw; height: 3.5cqw; }
 }
+
+/* Six points smaller keeps long action descriptions from dominating the panel. */
+.matters-page .petal-exploration-panel .discovery-content h1,
+.matters-page .petal-exploration-panel .managing-life-content h1 { font-size: clamp(calc(1.8rem - 6pt), calc(2.2vw - 6pt), calc(2.5rem - 6pt)); }

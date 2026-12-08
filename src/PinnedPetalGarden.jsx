@@ -7,6 +7,7 @@ import { PersonalFlowerConnections } from './PersonalFlowerConnections';
 import { SmallPin } from './SecondaryPinnedFlowers';
 import { PetalPinButton } from './PetalPin';
 import { radialPinnedLayout } from './radialPinnedLayout';
+import { explorationFlowerLayout } from './explorationFlowerLayout.js';
 
 const icons = [Users, Sprout, Sun, Leaf, Heart, ListChecks];
 export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, exploration, exploringPetal, onSelect, onOpen, onNotes, onExplore, onExpand, isCompletedOn, onCompleteToday, completionDisabled, disabled }) => {
@@ -31,8 +32,9 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
         .map(box=>({left:rounded(box.left-garden.left),right:rounded(box.right-garden.left),
           top:rounded(box.top-garden.top),bottom:rounded(box.bottom-garden.top)}));
       const toolbar=node.querySelector('.radial-pin-controls')?.getBoundingClientRect();
+      const panel=node.parentElement.querySelector(':scope > .petal-exploration-panel');
       const next = {
-        width:node.clientWidth, height:Math.max(0,window.innerHeight-garden.top-window.scrollY-12),
+        width:node.clientWidth, panelHeight:rounded(panel?.getBoundingClientRect().height ?? 0), height:Math.max(0,window.innerHeight-garden.top-window.scrollY-12),
         // Side pockets beside the heading are part of the garden too. Keep
         // the top navigation clear, while the central header stays protected.
         rise:Math.max(0,garden.top+window.scrollY-8),
@@ -44,13 +46,16 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
         ? JSON.stringify(current[key])===JSON.stringify(next[key]) : Math.abs(current[key]-next[key])<1) ? current : next);
     };
     const observer = new ResizeObserver(measure);
-    observer.observe(node); window.addEventListener('resize',measure); measure();
+    observer.observe(node);
+    const panel=node.parentElement.querySelector(':scope > .petal-exploration-panel');
+    if(panel) observer.observe(panel);
+    window.addEventListener('resize',measure); measure();
     return () => { observer.disconnect(); window.removeEventListener('resize',measure); };
-  }, []);
+  }, [!!exploration]);
   const lastOverview = useRef(null);
   const hasPrimary=!!primaryId;
-  const layout = useMemo(() => radialPinnedLayout(items, width, window.innerWidth > 1000 ? 0 : 960, space.height, exploration ? undefined : Math.min(736, width), hasPrimary, lastOverview.current, space), [itemsKey, space, !!exploration, hasPrimary]);
-  useLayoutEffect(() => { if (layout.packed) lastOverview.current = layout; }, [layout]);
+  const layout = useMemo(() => exploration ? explorationFlowerLayout(items, width, space.panelHeight) : radialPinnedLayout(items, width, window.innerWidth > 1000 ? 0 : 960, space.height, exploration ? undefined : Math.min(736, width), hasPrimary, lastOverview.current, space), [itemsKey, space, !!exploration, hasPrimary]);
+  useLayoutEffect(() => { if (layout.packed && !exploration) lastOverview.current = layout; }, [layout, !!exploration]);
   useLayoutEffect(() => {
     const node = viewport.current;
     const selected = exploration && layout.pins[primaryId];
