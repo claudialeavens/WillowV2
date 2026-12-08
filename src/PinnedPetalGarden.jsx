@@ -71,8 +71,8 @@ export const PinnedPetalGarden = ({ items, petalCounts = {}, primaryId, flower, 
   return <div className={`pinned-garden-workspace${exploration ? ' has-work-panel' : ''}`}>
     {exploration}
     {exploringPetal && <PersonalFlowerConnections panelOnly explorationPetal={exploringPetal} layoutKey={`${exploringPetal}:${layout.width}:${layout.height}`} />}
-    <div ref={viewport} style={!exploration ? {paddingTop:Math.max(79,space.rise+8),marginTop:-Math.max(79,space.rise+8)} : undefined} className="pinned-garden-viewport" role="region" aria-label="Pinned flower garden" tabIndex={0}>
-      <div className="radial-pinned-garden" style={{ '--primary-pin-scale':PRIMARY_PIN_SCALE, width: layout.width, height: layout.height, overflowX:layout.packed ? 'clip' : undefined }}>
+    <div ref={viewport} style={!exploration ? {paddingTop:Math.max(79,space.rise+8),marginTop:-Math.max(79,space.rise+8)} : {height:space.panelHeight || undefined, overflow:'visible'}} className="pinned-garden-viewport" role="region" aria-label="Pinned flower garden" tabIndex={0}>
+      <div className="radial-pinned-garden" style={{ '--primary-pin-scale':PRIMARY_PIN_SCALE, width: layout.width, height: layout.height, top: exploration && space.panelHeight ? (space.panelHeight-layout.height)/2 : undefined, overflowX:layout.packed ? 'clip' : undefined }}>
         <PersonalFlowerConnections primaryId={primaryId} packed={layout.packed} layoutKey={layout} />
         <div className="my-petals-flower" style={box(layout.main)}>{flower}</div>
         {items.map(item => {
