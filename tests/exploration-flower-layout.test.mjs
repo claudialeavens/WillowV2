@@ -30,10 +30,10 @@ test('enlarged layout retains width and collision clearance for every expanded p
 });
 
 
-test('the garden grows each flower to 150% of its former fitted size when width permits', () => {
+test('the garden applies the additional 120% to the enlarged exploration flowers when width permits', () => {
   const layout = explorationFlowerLayout(items(8), 1600, 800);
   const formerMainSize = 341.2602146230002;
-  assert.ok(Math.abs(layout.main.size / formerMainSize - 1.5) < .000001);
+  assert.ok(Math.abs(layout.main.size / formerMainSize - 1.8) < .000001);
   assert.ok(layout.height > 800, 'Garden uses sky outside the panel height');
   for (const pin of Object.values(layout.pins)) assert.ok(Math.abs(pin.size / layout.main.size - 280 / 736) < .000001);
 });

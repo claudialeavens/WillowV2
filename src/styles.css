@@ -3907,3 +3907,15 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .matters-page .petal-exploration-panel:has(#pinned-discovery-heading) { padding-top: .625rem; }
 .petal-exploration-panel:has(#pinned-discovery-heading) .discovery-eyebrow { padding-right: 2rem; }
 .petal-exploration-panel #pinned-discovery-heading + .discovery-starting-points { margin-top: 1rem; }
+
+/* Overview flowers stay at their saved centres while using 85% of their size. */
+.pinned-garden-workspace:not(.has-work-panel) .radial-pinned-garden > .my-petals-flower,
+.pinned-garden-workspace:not(.has-work-panel) .radial-secondary-pin,
+.matters-page .stable-petal-garden:not(.is-exploring) > .my-petals-flower,
+.matters-page .stable-petal-garden:not(.is-exploring) > .personal-flower-section:not(.is-expanded) .personal-petal-flower { scale: .85; }
+.pinned-garden-workspace:not(.has-work-panel) .radial-pinned-garden > .radial-primary-pin { scale: calc(var(--primary-pin-scale, 1.326) * .85); }
+.matters-page .stable-petal-garden.is-exploring > .my-petals-flower,
+.matters-page .stable-petal-garden.is-exploring > .personal-flower-section:not(.is-expanded) .personal-petal-flower { scale: 1.2; }
+@media (max-width: 700px) {
+  .matters-page .stable-petal-garden.is-exploring > .my-petals-flower { width: calc(100% - .65rem); justify-self: center; }
+}

@@ -8,7 +8,7 @@ export function explorationFlowerLayout(items, availableWidth, panelHeight = Inf
   const mainSize = 736, pinSize = 280, clearance = 16;
   const pinRadius = pinSize * PRIMARY_PIN_SCALE * .52;
   const mainRadius = mainSize * .465;
-  // Preserve the former fitted size as the reference for the requested 150%.
+  // Preserve the former fitted size as the reference for cumulative exploration sizing.
   const formerPinRadius = pinSize * PRIMARY_PIN_SCALE * .58;
   let formerRadius = mainSize / 2 + formerPinRadius + 32, formerExtent = mainSize / 2 + 32;
   const ordered = items.map(item => ({ id: item.id, category: PETAL_NAMES.indexOf(item.petal) }))
@@ -47,7 +47,7 @@ export function explorationFlowerLayout(items, availableWidth, panelHeight = Inf
   const width = Math.max(1, availableWidth);
   const heightLimit = Number.isFinite(panelHeight) && panelHeight > 0 ? panelHeight : width;
   const formerDiameter = formerExtent * 2;
-  const desiredScale = Math.min(1, width / formerDiameter, heightLimit / formerDiameter) * (items.length ? 1.5 : 1);
+  const desiredScale = Math.min(1, width / formerDiameter, heightLimit / formerDiameter) * (items.length ? 1.8 : 1.2);
   // Use the sky above and below the panel instead of shrinking the whole garden
   // to the panel's height. Narrow windows still retain all blooms within width.
   const scale = Math.min(desiredScale, width / ((extentX + 12) * 2));
