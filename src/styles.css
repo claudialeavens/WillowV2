@@ -3902,3 +3902,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 /* Six points smaller keeps long action descriptions from dominating the panel. */
 .matters-page .petal-exploration-panel .discovery-content h1,
 .matters-page .petal-exploration-panel .managing-life-content h1 { font-size: clamp(calc(1.8rem - 6pt), calc(2.2vw - 6pt), calc(2.5rem - 6pt)); }
+
+/* Bring the pinned-action content up while keeping the close control clear. */
+.matters-page .petal-exploration-panel:has(#pinned-discovery-heading) { padding-top: .625rem; }
+.petal-exploration-panel:has(#pinned-discovery-heading) .discovery-eyebrow { padding-right: 2rem; }
+.petal-exploration-panel #pinned-discovery-heading + .discovery-starting-points { margin-top: 1rem; }

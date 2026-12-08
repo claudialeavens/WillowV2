@@ -38,7 +38,6 @@ export const PinnedActionDiscovery = ({ item, userId, onBack, onHome, onChat, on
     <section className="discovery-content" aria-labelledby="pinned-discovery-heading">
       <p className="discovery-eyebrow"><Leaf aria-hidden="true" /> Nourish &amp; Flourish · {item.petal}</p>
       <h1 id="pinned-discovery-heading">{item.text.charAt(0).toUpperCase() + item.text.slice(1)}</h1>
-      <p className="discovery-intro">Let’s explore this possibility together.</p>
       <div hidden={focused || !!session} className="discovery-starting-points" role="group" aria-labelledby="pinned-question-heading">
         <h2 id="pinned-question-heading">How would you like to explore this?</h2>
         {OPTIONS.map(option => <button key={option.title} type="button" onClick={() => setAnswer(option.title)}><span className="discovery-choice-icon"><Heart aria-hidden="true" /></span><span><strong>{option.title}</strong><small>{option.caption}</small></span><ChevronRight aria-hidden="true" /></button>)}
