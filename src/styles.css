@@ -3946,3 +3946,11 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 /* Keep loved hearts in their original muted rose, independent of menu themes. */
 .quote-heart.is-hearted svg,
 .main-menu-items .favourite-quotes-menu-heart { color: var(--favourite-quote-heart); stroke: var(--favourite-quote-heart); fill: var(--favourite-quote-heart); }
+
+/* Three equally sized views stay together in the existing pill navigation. */
+.matters-page .petal-view-toggle { width: min(100%, 44rem); box-sizing: border-box; }
+.matters-page .petal-view-toggle button { min-width: 0; flex-basis: 0; }
+@media (max-width: 600px) {
+  .matters-page .petal-view-toggle button { flex-direction: column; gap: .3rem; padding: .6rem .35rem; font-size: .85rem; line-height: 1.2; }
+  .matters-page .petal-view-toggle svg { width: 1.15rem; height: 1.15rem; }
+}

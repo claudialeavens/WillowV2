@@ -738,7 +738,7 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
     setExplorationTarget(target);
   };
   const continueAction = item => openExploration({ item, choice: item.petal });
-  const highlightedPetal = explorationTarget?.choice ?? pinnedPetal;
+  const highlightedPetal = explorationTarget?.choice ?? (petalView === 'fresh' ? null : pinnedPetal);
   const exploration = explorationTarget && <aside className="petal-exploration-panel" data-exploration-petal={explorationTarget.item ? undefined : explorationTarget.choice} aria-label={explorationTarget.item ? 'Explore pinned action' : `Explore ${explorationTarget.choice}`}>
     <button ref={explorationClose} type="button" className="petal-exploration-close" aria-label="Close petal exploration" onClick={closeExploration}><X aria-hidden="true" /></button>
     <Suspense fallback={<p role="status">Opening your exploration…</p>}>
@@ -758,8 +758,8 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
           {MATTERS_PETALS.map(({ choice }, index) => <path key={choice} className={`matters-petal matters-petal-${index}${highlightedPetal === choice ? ' is-pinned-origin' : ''}`} style={{ fill: `url(#${flowerId}-${highlightedPetal === choice ? 'bright-' : ''}${index})` }} transform={`rotate(${index * 60} 250 250)`} d="M250 250C164 232 134 117 250 22C366 117 336 232 250 250Z" />)}
         </svg>
         {MATTERS_PETALS.map(({ choice, Icon }, index) => (
-          <button data-petal={choice} className={`matters-petal-button${highlightedPetal === choice ? ' is-pinned-origin' : ''}`} aria-label={explorationTarget?.choice === choice ? `${choice} — currently exploring` : pinnedPetal === choice ? `${choice} — source of your pinned action` : undefined} aria-pressed={explorationTarget?.choice === choice} style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} key={choice} type="button" onClick={() => openExploration({ choice })}>
-            <span className="matters-petal-label"><span className="matters-petal-symbol"><Icon aria-hidden="true" />{pinnedPetal === choice && <Pin className="matters-pinned-origin-mark" aria-hidden="true" />}</span><span>{choice}</span><span className="matters-petal-explore">Explore <ChevronRight aria-hidden="true" /></span></span>
+          <button data-petal={choice} className={`matters-petal-button${highlightedPetal === choice ? ' is-pinned-origin' : ''}`} aria-label={explorationTarget?.choice === choice ? `${choice} — currently exploring` : petalView !== 'fresh' && pinnedPetal === choice ? `${choice} — source of your pinned action` : undefined} aria-pressed={explorationTarget?.choice === choice} style={{ '--petal-angle': `${index * 60}deg`, '--label-angle': `${-index * 60}deg` }} key={choice} type="button" onClick={() => openExploration({ choice })}>
+            <span className="matters-petal-label"><span className="matters-petal-symbol"><Icon aria-hidden="true" />{petalView !== 'fresh' && pinnedPetal === choice && <Pin className="matters-pinned-origin-mark" aria-hidden="true" />}</span><span>{choice}</span><span className="matters-petal-explore">Explore <ChevronRight aria-hidden="true" /></span></span>
           </button>
         ))}
         <button type="button" className="matters-wheel-center" aria-haspopup="dialog" onClick={() => wholeSelfDialog.current?.showModal()}><Leaf aria-hidden="true" /><span>Nourishing<br />Your Whole<br />Self</span></button>
@@ -775,8 +775,9 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
       <div className="petal-view-toggle" role="group" aria-label="Petal view">
         <button type="button" aria-pressed={petalView === 'explore'} onClick={() => { setExplorationTarget(null); setPetalView('explore'); }}><Leaf aria-hidden="true" />{pinnedIds.length ? 'My pinned petals' : 'Explore petals'}</button>
         <button type="button" aria-pressed={petalView === 'mine'} onClick={() => { setExplorationTarget(null); setPetalView('mine'); }}><User aria-hidden="true" />My petals</button>
+        <button type="button" aria-pressed={petalView === 'fresh'} onClick={() => { setExplorationTarget(null); setPetalView('fresh'); }}><Sprout aria-hidden="true" />Explore afresh</button>
       </div>
-      <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} exploration={exploration} exploringPetal={explorationTarget?.item ? null : explorationTarget?.choice} exploringActionId={explorationTarget?.item?.id} onContinue={continueAction} onPinnedPetalChange={setPinnedPetal} pinnedOnly={petalView === 'explore'} />
+      <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} exploration={exploration} exploringPetal={explorationTarget?.item ? null : explorationTarget?.choice} exploringActionId={explorationTarget?.item?.id} onContinue={continueAction} onPinnedPetalChange={setPinnedPetal} pinnedOnly={petalView !== 'mine'} freshOnly={petalView === 'fresh'} />
       <div className="matters-divider" aria-hidden="true"><Leaf /></div>
     </section>
     <dialog ref={wholeSelfDialog} className="whole-self-dialog" aria-labelledby="whole-self-heading" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>

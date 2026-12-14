@@ -21,7 +21,7 @@ import { useFlowerTitles } from './useFlowerTitles';
 import { PinnedPetalGarden } from './PinnedPetalGarden';
 
 const ICONS = [Users, Sprout, Sun, Leaf, Heart, ListChecks];
-export const MyPetals = ({ userId, flower, exploration, exploringPetal, exploringActionId, onContinue, onPinnedPetalChange, pinnedOnly = false }) => {
+export const MyPetals = ({ userId, flower, exploration, exploringPetal, exploringActionId, onContinue, onPinnedPetalChange, pinnedOnly = false, freshOnly = false }) => {
   const [archive, setArchive] = useState(() => ({ records: getLocalArchive(userId), loading: true, synced: false }));
   const [review, setReview] = useState({ items: null, state: 'loading', progress: '' });
   const [itemDraft, setItemDraft] = useState(null);
@@ -111,7 +111,7 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
     savePreferences(current=>deletePetalAction(current,item.petal,item.id));
     saveRotation(current=>cancelScheduledPetalPin(pinnedPetalIds(current).includes(item.id)?togglePetalPin(current,item.id):current,item.id));
   };
-  const hideSurroundingFlowers = !!exploration && !(pinnedOnly && pinnedIds.includes(exploringActionId));
+  const hideSurroundingFlowers = freshOnly || !!exploration && !(pinnedOnly && pinnedIds.includes(exploringActionId));
   return <>
     <div className="petal-stage-spacer" />
     {!pinnedOnly && <aside ref={returnBlurb} className="petal-return-blurb" aria-label="Your petals">
