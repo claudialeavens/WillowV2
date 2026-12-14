@@ -707,7 +707,15 @@ const MATTERS_PETALS = [
 const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
   const { pinnedIds } = usePetalPin();
   const wholeSelfDialog = useRef(null);
-  const [petalView, setPetalView] = useState('explore');
+  const [petalView, setPetalView] = useState('fresh');
+  const welcomeDialog = useRef(null);
+  useEffect(() => {
+    if (welcomeDialog.current && !welcomeDialog.current.open) welcomeDialog.current.showModal();
+  }, []);
+  const chooseWelcomeView = view => {
+    setPetalView(view);
+    welcomeDialog.current?.close();
+  };
   const [pinnedPetal, setPinnedPetal] = useState(null);
   const [explorationTarget, setExplorationTarget] = useState(null);
   const explorationClose = useRef(null);
@@ -780,6 +788,20 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
       <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} exploration={exploration} exploringPetal={explorationTarget?.item ? null : explorationTarget?.choice} exploringActionId={explorationTarget?.item?.id} onContinue={continueAction} onPinnedPetalChange={setPinnedPetal} pinnedOnly={petalView !== 'mine'} freshOnly={petalView === 'fresh'} />
       <div className="matters-divider" aria-hidden="true"><Leaf /></div>
     </section>
+    <dialog ref={welcomeDialog} className="whole-self-dialog matters-welcome-dialog" aria-labelledby="matters-welcome-heading" aria-describedby="matters-welcome-intro">
+      <div className="whole-self-dialog-content">
+        <h2 id="matters-welcome-heading">Move towards what matters</h2>
+        <p id="matters-welcome-intro" className="matters-welcome-intro">Before you begin, take a moment to notice how you’re feeling.</p>
+        <h3>What feels important to you today?</h3>
+        <p>You may be drawn to something familiar or something entirely new. Set aside what you think you should be doing and notice what naturally resonates.</p>
+        <p className="matters-welcome-permission">There is no right or wrong place to begin.</p>
+        <div className="matters-welcome-choices">
+          <button type="button" onClick={() => chooseWelcomeView('explore')}><Leaf aria-hidden="true" />My pinned petals</button>
+          <button type="button" onClick={() => chooseWelcomeView('mine')}><User aria-hidden="true" />My petals</button>
+          <button type="button" onClick={() => chooseWelcomeView('fresh')} autoFocus><Sprout aria-hidden="true" />Explore afresh</button>
+        </div>
+      </div>
+    </dialog>
     <dialog ref={wholeSelfDialog} className="whole-self-dialog" aria-labelledby="whole-self-heading" onClick={(event) => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
       <div className="whole-self-dialog-content">
         <button type="button" className="whole-self-close" aria-label="Close Nourishing Your Whole Self" onClick={() => wholeSelfDialog.current?.close()} autoFocus><X aria-hidden="true" /></button>
