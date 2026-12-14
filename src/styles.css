@@ -1,4 +1,5 @@
 :root {
+  --favourite-quote-heart: #8b625a;
   color: #4d4a43;
   background: #eef2e6;
   font-family: "DM Sans", ui-sans-serif, system-ui, sans-serif;
@@ -3526,7 +3527,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .quote-heart { display:inline-grid; flex:none; place-items:center; width:2.25rem; height:2.25rem; padding:.4rem; border:1px solid transparent; border-radius:50%; background:transparent; color:#75845d; cursor:pointer; }
 .quote-heart svg { width:1.2rem; height:1.2rem; stroke-width:1.5; }
 .quote-heart:hover { background:#edf0df; }
-.quote-heart.is-hearted { color:#8b625a; }
+.quote-heart.is-hearted { color:var(--favourite-quote-heart); }
 .quote-heart:focus-visible { outline:2px solid #536c4d; outline-offset:2px; }
 .quote-heart:disabled { opacity:.5; cursor:wait; }
 .favourite-quotes-dialog { width:min(44rem,calc(100vw - 2rem)); text-align:left; }
@@ -3919,3 +3920,9 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 @media (max-width: 700px) {
   .matters-page .stable-petal-garden.is-exploring > .my-petals-flower { width: calc(100% - .65rem); justify-self: center; }
 }
+
+/* Give the central and selected blooms more presence during exploration. */
+.pinned-garden-workspace.has-work-panel .radial-pinned-garden > .my-petals-flower { scale: 1.2; }
+.pinned-garden-workspace.has-work-panel .radial-pinned-garden > .radial-primary-pin { scale: calc(var(--primary-pin-scale, 1.326) * 1.2); }
+
+.main-menu-items .favourite-quotes-menu-heart { color: var(--favourite-quote-heart); fill: currentColor; }
