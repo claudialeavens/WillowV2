@@ -747,10 +747,11 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
   };
   const continueAction = item => openExploration({ item, choice: item.petal });
   const highlightedPetal = explorationTarget?.choice ?? (petalView === 'fresh' ? null : pinnedPetal);
-  const exploration = explorationTarget && <aside className="petal-exploration-panel" data-exploration-petal={explorationTarget.item ? undefined : explorationTarget.choice} aria-label={explorationTarget.item ? 'Explore pinned action' : `Explore ${explorationTarget.choice}`}>
+  const exploration = explorationTarget && <aside className="petal-exploration-panel" data-exploration-petal={explorationTarget.item ? undefined : explorationTarget.choice} aria-label={explorationTarget.tuneIn ? 'Help me tune in' : explorationTarget.item ? 'Explore pinned action' : `Explore ${explorationTarget.choice}`}>
     <button ref={explorationClose} type="button" className="petal-exploration-close" aria-label="Close petal exploration" onClick={closeExploration}><X aria-hidden="true" /></button>
     <Suspense fallback={<p role="status">Opening your exploration…</p>}>
-      {explorationTarget.item ? <PinnedActionDiscovery embedded key={`${explorationTarget.item.id}:${auth.user?.id ?? 'guest'}`} item={explorationTarget.item} userId={auth.user?.id ?? null} onConversationChanged={onConversationChanged} onBack={closeExploration} onHome={closeExploration} />
+      {explorationTarget.tuneIn ? <div className="embedded-discovery discovery-page"><section className="discovery-content"><h1>Help me tune in</h1><div className="pinned-inline-chat"><BreakSupport mode="core" userId={auth.user?.id ?? null} entryContext={{ activity: 'Help me tune in', selection: 'What needs attention today' }} onHome={closeExploration} onConversationChanged={onConversationChanged} /></div></section></div>
+        : explorationTarget.item ? <PinnedActionDiscovery embedded key={`${explorationTarget.item.id}:${auth.user?.id ?? 'guest'}`} item={explorationTarget.item} userId={auth.user?.id ?? null} onConversationChanged={onConversationChanged} onBack={closeExploration} onHome={closeExploration} />
         : explorationTarget.choice === 'Managing everyday life' ? <ManagingLifePage embedded userId={auth.user?.id} onConversationChanged={onConversationChanged} onBack={closeExploration} onHome={closeExploration} />
         : <MeaningDiscovery embedded key={`${explorationTarget.choice}:${auth.user?.id ?? 'guest'}`} choice={explorationTarget.choice} userId={auth.user?.id} onConversationChanged={onConversationChanged} onBack={closeExploration} onHome={closeExploration} />}
     </Suspense>
@@ -791,14 +792,18 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
     <dialog ref={welcomeDialog} className="whole-self-dialog matters-welcome-dialog" aria-labelledby="matters-welcome-heading" aria-describedby="matters-welcome-intro">
       <div className="whole-self-dialog-content">
         <h2 id="matters-welcome-heading">Move towards what matters</h2>
-        <p id="matters-welcome-intro" className="matters-welcome-intro">Before you begin, take a moment to notice how you’re feeling.</p>
-        <h3>What feels important to you today?</h3>
-        <p>You may be drawn to something familiar or something entirely new. Set aside what you think you should be doing and notice what naturally resonates.</p>
+        <p id="matters-welcome-intro" className="matters-welcome-intro">For a moment, set aside what you think you should be doing.</p>
+        <h3>What is asking for your attention today?</h3>
+        <p>As you explore the petals, notice what draws you in. Trust what resonates, even if you don't quite understand why.</p>
         <p className="matters-welcome-permission">There is no right or wrong place to begin.</p>
         <div className="matters-welcome-choices">
           <button type="button" onClick={() => chooseWelcomeView('fresh')} autoFocus><Sprout aria-hidden="true" />Explore afresh</button>
           <button type="button" onClick={() => chooseWelcomeView('explore')}><Leaf aria-hidden="true" />My pinned petals</button>
           <button type="button" onClick={() => chooseWelcomeView('mine')}><User aria-hidden="true" />All of my petals</button>
+        </div>
+        <div className="matters-welcome-tune-in">
+          <p>Not sure what you need right now?</p>
+          <button type="button" onClick={() => { chooseWelcomeView('fresh'); openExploration({ tuneIn: true }); }}><Compass aria-hidden="true" />Help me tune in</button>
         </div>
       </div>
     </dialog>

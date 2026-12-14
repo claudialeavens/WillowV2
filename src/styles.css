@@ -3974,3 +3974,10 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   .matters-welcome-choices { flex-direction: column; }
   .matters-welcome-choices button { width: 100%; }
 }
+
+.matters-welcome-tune-in { border-top: 1px solid #dedfce; margin-top: 1.6rem; padding-top: .65rem; }
+.matters-welcome-dialog .matters-welcome-tune-in p { color: #626d57; font-style: italic; }
+.matters-welcome-tune-in button { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .65rem; border: 0; border-radius: .5rem; background: transparent; color: #626d57; font: inherit; text-decoration: underline; text-underline-offset: .3rem; cursor: pointer; }
+.matters-welcome-tune-in button:hover { background: #e9ecd9; }
+.matters-welcome-tune-in button:focus-visible { outline: 2px solid #536c4d; outline-offset: 3px; }
+.matters-welcome-tune-in svg { width: 1.2rem; height: 1.2rem; }

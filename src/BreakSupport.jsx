@@ -10,6 +10,7 @@ import { getResearchMessage, TURNER_THEMES_SOURCE } from './researchMessages';
 import { discoveryInstructions } from './meaningDiscovery';
 import willowVariant from './willowVariant.json';
 import { managingLifeInstructions } from './managingLife';
+import { TUNE_IN_OPENING, tuneInInstructions } from './tuneIn';
 import {
   buildConversationSummary,
   createConversationId,
@@ -138,7 +139,9 @@ export const BreakSupport = ({
   const [messages, setMessages] = useState(() =>
     savedConversation?.messages?.length
       ? savedConversation.messages
-      : isCoreConversation
+      : (entryContext ?? savedConversation?.summary)?.activity === 'Help me tune in'
+        ? [{ role: 'assistant', content: TUNE_IN_OPENING }]
+        : isCoreConversation
         ? []
         : [{ role: 'assistant', content: BREAK_INTRO_MESSAGE }],
   );
@@ -231,6 +234,7 @@ export const BreakSupport = ({
               `${discoveryInstructions(entryContext?.discovery ?? savedConversation?.summary?.discovery)}\n\n` +
               `${managingLifeInstructions(entryContext ?? savedConversation?.summary)}\n\n` +
               (isCoreConversation ? `${PHASE_ASSESSMENT_INSTRUCTIONS}\n\n` : '') +
+              `${tuneInInstructions(entryContext ?? savedConversation?.summary)}\n\n` +
               (previousReply ? `Avoid reusing wording from your previous reply: "${previousReply}".\n\n` : '') +
               `User input: ${trimmed}`,
           }
