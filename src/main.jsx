@@ -781,9 +781,9 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
       <h1 id="matters-heading">Move towards what matters</h1>
       <p className="matters-question">Follow your curiosity, wherever it leads you.</p>
       <div className="petal-view-toggle" role="group" aria-label="Petal view">
-        <button type="button" aria-pressed={petalView === 'explore'} onClick={() => { setExplorationTarget(null); setPetalView('explore'); }}><Leaf aria-hidden="true" />{pinnedIds.length ? 'My pinned petals' : 'Explore petals'}</button>
-        <button type="button" aria-pressed={petalView === 'mine'} onClick={() => { setExplorationTarget(null); setPetalView('mine'); }}><User aria-hidden="true" />My petals</button>
         <button type="button" aria-pressed={petalView === 'fresh'} onClick={() => { setExplorationTarget(null); setPetalView('fresh'); }}><Sprout aria-hidden="true" />Explore afresh</button>
+        <button type="button" aria-pressed={petalView === 'explore'} onClick={() => { setExplorationTarget(null); setPetalView('explore'); }}><Leaf aria-hidden="true" />{pinnedIds.length ? 'My pinned petals' : 'Explore petals'}</button>
+        <button type="button" aria-pressed={petalView === 'mine'} onClick={() => { setExplorationTarget(null); setPetalView('mine'); }}><User aria-hidden="true" />All of my petals</button>
       </div>
       <MyPetals key={auth.user?.id ?? 'guest'} userId={auth.user?.id} flower={flower} exploration={exploration} exploringPetal={explorationTarget?.item ? null : explorationTarget?.choice} exploringActionId={explorationTarget?.item?.id} onContinue={continueAction} onPinnedPetalChange={setPinnedPetal} pinnedOnly={petalView !== 'mine'} freshOnly={petalView === 'fresh'} />
       <div className="matters-divider" aria-hidden="true"><Leaf /></div>
@@ -796,9 +796,9 @@ const MattersPage = ({ onHome, onConversationChanged, auth, onSignIn }) => {
         <p>You may be drawn to something familiar or something entirely new. Set aside what you think you should be doing and notice what naturally resonates.</p>
         <p className="matters-welcome-permission">There is no right or wrong place to begin.</p>
         <div className="matters-welcome-choices">
-          <button type="button" onClick={() => chooseWelcomeView('explore')}><Leaf aria-hidden="true" />My pinned petals</button>
-          <button type="button" onClick={() => chooseWelcomeView('mine')}><User aria-hidden="true" />My petals</button>
           <button type="button" onClick={() => chooseWelcomeView('fresh')} autoFocus><Sprout aria-hidden="true" />Explore afresh</button>
+          <button type="button" onClick={() => chooseWelcomeView('explore')}><Leaf aria-hidden="true" />My pinned petals</button>
+          <button type="button" onClick={() => chooseWelcomeView('mine')}><User aria-hidden="true" />All of my petals</button>
         </div>
       </div>
     </dialog>
