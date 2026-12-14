@@ -3708,95 +3708,95 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
   outline-offset: 3px;
 }
 
-/* Golden peach highlights coordinate the profile cards and their controls. */
+/* Warm Apricot highlights coordinate the profile cards and their controls. */
 .account-popover {
   --profile-ink: #35402c;
-  --profile-card-cream: #F0DCC2;
+  --profile-card-cream: #FACFA8;
   --profile-muted: #7a6e5e;
-  --profile-accent: #B58B60;
-  --profile-line: #eadfce;
-  border-color: #eadfce;
-  background: radial-gradient(ellipse at top left, #f8efdfb8, transparent 60%),
-    radial-gradient(ellipse at bottom right, #F0DCC266, transparent 65%), #fbf9f1f7;
-  box-shadow: 0 16px 50px #80634326, 0 2px 8px #B58B6014;
+  --profile-accent: #B67F53;
+  --profile-line: #efddcc;
+  border-color: #efddcc;
+  background: radial-gradient(ellipse at top left, #fff0e2b8, transparent 60%),
+    radial-gradient(ellipse at bottom right, #FACFA866, transparent 65%), #fbf9f1f7;
+  box-shadow: 0 16px 50px #80634326, 0 2px 8px #B67F5314;
   color: var(--profile-ink);
-  scrollbar-color: #d6b995 transparent;
+  scrollbar-color: #dfb590 transparent;
   scrollbar-width: thin;
 }
 .account-popover .account-email { color: var(--profile-ink); }
 .account-popover :is(.account-check-in, .account-reminders) {
   border-color: var(--profile-line);
-  background: radial-gradient(ellipse at top right, #F0DCC240, transparent 65%), #fffdf7ed;
-  box-shadow: 0 3px 14px #B58B6008, inset 0 1px 0 #fffef9;
+  background: radial-gradient(ellipse at top right, #FACFA840, transparent 65%), #fffdf7ed;
+  box-shadow: 0 3px 14px #B67F5308, inset 0 1px 0 #fffef9;
   color: var(--profile-ink);
 }
 .account-popover .account-card-heading strong,
 .account-popover .account-check-in-goals span,
 .account-popover .account-reminder summary { color: var(--profile-ink); }
 .account-popover .account-card-icon {
-  color: #86623f;
-  background: linear-gradient(140deg, #f5e7d5, #F0DCC2);
-  box-shadow: inset 0 0 0 1px #B58B6033;
+  color: #8b5d3b;
+  background: linear-gradient(140deg, #fbe0c8, #FACFA8);
+  box-shadow: inset 0 0 0 1px #B67F5333;
 }
-.account-popover .account-card-heading strong::after { border-top-color: #B58B60; }
+.account-popover .account-card-heading strong::after { border-top-color: #B67F53; }
 .account-popover .account-card-date,
 .account-popover .account-card-body p { color: var(--profile-muted); }
 .account-popover .account-check-in-goals label { border-top-color: var(--profile-line); }
-.account-popover .account-check-in-goals input { border-color: #bca17e; }
+.account-popover .account-check-in-goals input { border-color: #c59b78; }
 .account-popover .account-check-in-goals input:checked {
-  border-color: #B58B60;
-  background: linear-gradient(140deg, #f5e7d5, #F0DCC2);
+  border-color: #B67F53;
+  background: linear-gradient(140deg, #fbe0c8, #FACFA8);
 }
-.account-popover .account-check-in-goals input:checked::after { border-color: #755334; }
+.account-popover .account-check-in-goals input:checked::after { border-color: #795033; }
 .account-popover .account-check-in .account-week-view,
 .account-popover .account-reminders .account-reminder-add {
-  border-color: #e1c9a8;
-  background: linear-gradient(120deg, #f5e7d5, #F0DCC2);
-  color: #6e5135;
+  border-color: #e9c6a7;
+  background: linear-gradient(120deg, #fbe0c8, #FACFA8);
+  color: #754e32;
 }
 .account-popover .account-check-in .account-week-view:hover,
-.account-popover .account-reminders .account-reminder-add:hover { background: #e5c9a6; }
+.account-popover .account-reminders .account-reminder-add:hover { background: #efbc94; }
 .account-popover .account-reminders .account-reminder { border-color: var(--profile-line); background: #fffdf6ed; }
-.account-popover .account-reminders .account-reminder[open] { border-color: #c9aa81; background: #fffef9; }
-.account-popover .account-reminders .account-reminder-message { color: #77634d; border-left-color: #c9aa81; }
-.account-popover .account-reminders .account-reminder-actions button { color: #805b38; border-color: #e1c9a8; background: #f8eddd; }
-.account-popover .account-reminders .account-reminder-editor label { color: #805b38; }
-.account-popover .account-reminders .account-reminder-editor :is(input, textarea) { color: var(--profile-ink); border-color: #ddc3a1; }
+.account-popover .account-reminders .account-reminder[open] { border-color: #d2a17c; background: #fffef9; }
+.account-popover .account-reminders .account-reminder-message { color: #7d614c; border-left-color: #d2a17c; }
+.account-popover .account-reminders .account-reminder-actions button { color: #875735; border-color: #e9c6a7; background: #fcebdc; }
+.account-popover .account-reminders .account-reminder-editor label { color: #875735; }
+.account-popover .account-reminders .account-reminder-editor :is(input, textarea) { color: var(--profile-ink); border-color: #e7bfa0; }
 .account-popover .account-petal-inspiration {
-  border-color: #e1c9a8;
-  background: linear-gradient(120deg, var(--profile-card-cream), #fcf7ee 65%, #fdfaf3);
-  box-shadow: 0 4px 16px #B58B6010;
+  border-color: #e9c6a7;
+  background: linear-gradient(120deg, var(--profile-card-cream), #fff7ef 65%, #fffaf5);
+  box-shadow: 0 4px 16px #B67F5310;
 }
 .account-popover .account-petal-inspiration.is-pinned {
-  border-color: #dabe98;
-  background: linear-gradient(120deg, var(--profile-card-cream), #fbf2e5 65%, #fcf8ef);
-  box-shadow: 0 4px 18px #B58B6014;
+  border-color: #e2b995;
+  background: linear-gradient(120deg, var(--profile-card-cream), #fff0e3 65%, #fff8f0);
+  box-shadow: 0 4px 18px #B67F5314;
 }
-.account-popover .account-petal-inspiration .account-card-icon { background: #faf0dfdb; color: #B58B60; }
-.account-popover .account-petal-inspiration .petal-card-badge { background: #F0DCC2; color: #7a5b3c; }
-.account-popover .account-petal-inspiration .account-card-preview { color: #75654f; background: transparent; }
+.account-popover .account-petal-inspiration .account-card-icon { background: #fde6d2db; color: #B67F53; }
+.account-popover .account-petal-inspiration .petal-card-badge { background: #FACFA8; color: #805737; }
+.account-popover .account-petal-inspiration .account-card-preview { color: #7b624f; background: transparent; }
 .account-popover .account-petal-inspiration .petal-card-botanical { filter: saturate(.85); opacity: .8; }
 .account-popover .account-petal-inspiration .account-card-body { background: #fffdf6ed; }
-.account-popover .account-petal-inspiration .petal-explore-play { color: #805b38; }
+.account-popover .account-petal-inspiration .petal-explore-play { color: #875735; }
 .account-popover .account-petal-inspiration .petal-play-circle {
-  background: linear-gradient(135deg, #f5e7d5, #F0DCC2);
-  box-shadow: 0 3px 10px #B58B601c;
+  background: linear-gradient(135deg, #fbe0c8, #FACFA8);
+  box-shadow: 0 3px 10px #B67F531c;
 }
-.account-popover .account-petal-inspiration :is(.petal-next-action, .petal-rotation-toggle) { color: #B58B60; background: #fbf2e2e6; border-color: #ddc09a; }
+.account-popover .account-petal-inspiration :is(.petal-next-action, .petal-rotation-toggle) { color: #B67F53; background: #fff0e0e6; border-color: #e5b994; }
 .account-popover .account-petal-inspiration .petal-rotation-toggle:hover:not(:disabled),
-.account-popover .account-petal-inspiration .petal-rotation-toggle[aria-pressed="true"] { background: #F0DCC2; }
-.account-popover .petal-action-note :is(button, textarea) { color: var(--profile-ink); border-color: #ddc3a1; background: #fffdf6; }
+.account-popover .account-petal-inspiration .petal-rotation-toggle[aria-pressed="true"] { background: #FACFA8; }
+.account-popover .petal-action-note :is(button, textarea) { color: var(--profile-ink); border-color: #e7bfa0; background: #fffdf6; }
 .account-popover .petal-action-note button.petal-note-link { background: transparent; }
 .account-popover .account-signout { color: #7a6e5e; border-color: var(--profile-line); border-radius: 0 0 .6rem .6rem; }
-.account-popover .account-signout:hover:not(:disabled) { background: #F0DCC266; }
-.account-popover :is(summary, button, input, textarea):focus-visible { outline-color: #B58B60; }
+.account-popover .account-signout:hover:not(:disabled) { background: #FACFA866; }
+.account-popover :is(summary, button, input, textarea):focus-visible { outline-color: #B67F53; }
 
-.account-popover .account-check-in-goals label:hover { background: #F0DCC266; }
-.account-popover .account-check-in-goals label:has(input:focus-visible) { outline-color: #B58B60; }
+.account-popover .account-check-in-goals label:hover { background: #FACFA866; }
+.account-popover .account-check-in-goals label:has(input:focus-visible) { outline-color: #B67F53; }
 .account-popover .account-check-in-goals label:has(input:checked)::before { filter: none; }
-.account-popover .account-reminders .account-reminder summary:hover { background: #F0DCC266; }
-.account-popover .account-reminders .account-reminder summary svg { color: #B58B60; }
-.account-popover .account-reminders .account-reminder-actions button:hover:not(:disabled) { background: #F0DCC2; }
+.account-popover .account-reminders .account-reminder summary:hover { background: #FACFA866; }
+.account-popover .account-reminders .account-reminder summary svg { color: #B67F53; }
+.account-popover .account-reminders .account-reminder-actions button:hover:not(:disabled) { background: #FACFA8; }
 
 .fitted-petal-label > .fitted-petal-title { overflow-wrap: anywhere; }
 
@@ -3813,7 +3813,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 }
 
 .account-popover:has(.account-petal-inspiration.is-pinned) {
-  --profile-card-cream: #F0DCC2;
+  --profile-card-cream: #FACFA8;
 }
 .account-popover :is(.account-check-in, .account-reminders) .account-card-icon,
 .account-popover .account-petal-inspiration .petal-rotation-toggle,
@@ -3927,18 +3927,18 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 
 .main-menu-items .favourite-quotes-menu-heart { color: var(--favourite-quote-heart); fill: currentColor; }
 
-/* Keep editing and keyboard focus within the same golden peach palette. */
-.account-popover .account-reminders .account-reminder-actions button:hover:not(:disabled) { background: #F0DCC2; }
+/* Keep editing and keyboard focus within the same warm apricot palette. */
+.account-popover .account-reminders .account-reminder-actions button:hover:not(:disabled) { background: #FACFA8; }
 .account-popover .account-reminders .account-reminder-editor :is(input, textarea):focus-visible,
 .account-popover .account-reminders .account-reminder summary:focus-visible,
 .account-popover .account-reminders .account-reminder-actions button:focus-visible,
 .account-popover .account-reminders .account-reminder-add:focus-visible { outline-color: var(--profile-accent); }
-.account-popover .account-check-in-goals { scrollbar-color: #d6b995 transparent; }
-.account-popover .account-petal-inspiration .petal-play-circle svg { color: #805b38; }
+.account-popover .account-check-in-goals { scrollbar-color: #dfb590 transparent; }
+.account-popover .account-petal-inspiration .petal-play-circle svg { color: #875735; }
 
 .previously-loved-quotes { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: 1.5rem auto 0; padding: .65rem 1.1rem; border: 1px solid #d4b6aa; border-radius: 2rem; background: #f7eeea; color: var(--favourite-quote-heart); font: inherit; cursor: pointer; }
 .previously-loved-quotes svg { width: 1.2rem; height: 1.2rem; stroke-width: 1.6; }
 .previously-loved-quotes:hover, .previously-loved-quotes[aria-expanded="true"] { background: #E6D3CC; }
 .previously-loved-quotes:focus-visible { outline: 2px solid #A77C72; outline-offset: 3px; }
 
-.account-popover .account-check-in-goals label:has(input:checked)::before { background-image: linear-gradient(35deg, transparent 40%, #B58B60 42% 57%, transparent 59%), linear-gradient(10deg, transparent 40%, #B58B60 42% 57%, transparent 59%), linear-gradient(-20deg, transparent 40%, #B58B60 42% 57%, transparent 59%); }
+.account-popover .account-check-in-goals label:has(input:checked)::before { background-image: linear-gradient(35deg, transparent 40%, #B67F53 42% 57%, transparent 59%), linear-gradient(10deg, transparent 40%, #B67F53 42% 57%, transparent 59%), linear-gradient(-20deg, transparent 40%, #B67F53 42% 57%, transparent 59%); }
