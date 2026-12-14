@@ -3935,3 +3935,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .account-popover .account-reminders .account-reminder-add:focus-visible { outline-color: var(--profile-accent); }
 .account-popover .account-check-in-goals { scrollbar-color: #cfb1a6 transparent; }
 .account-popover .account-petal-inspiration .petal-play-circle svg { color: #78574e; }
+
+.previously-loved-quotes { display: flex; align-items: center; justify-content: center; gap: .6rem; margin: 1.5rem auto 0; padding: .65rem 1.1rem; border: 1px solid #d4b6aa; border-radius: 2rem; background: #f7eeea; color: var(--favourite-quote-heart); font: inherit; cursor: pointer; }
+.previously-loved-quotes svg { width: 1.2rem; height: 1.2rem; stroke-width: 1.6; }
+.previously-loved-quotes:hover, .previously-loved-quotes[aria-expanded="true"] { background: #E6D3CC; }
+.previously-loved-quotes:focus-visible { outline: 2px solid #A77C72; outline-offset: 3px; }

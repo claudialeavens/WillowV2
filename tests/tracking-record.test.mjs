@@ -422,3 +422,19 @@ test('weekly title saves immediately update a mounted dropdown while offline, an
   await settle();
   assert.equal(JSON.parse(browser.storage.get('willow-tracking-v1:user-a:habit')).pending, true);
 });
+
+test('previously loved quotes survive offline removal history saves, reconnect, and a different browser without leaking accounts', async () => {
+  const owner = account(); owner.offline = true;
+  const first = device(owner);
+  first.render('removedFavouriteQuotes', owner.id, []); await settle();
+  first.render('removedFavouriteQuotes', owner.id, []).update(['wellbeing-calm-power']);
+  await first.finishSaves();
+  assert.equal(JSON.parse(first.storage.get(`willow-tracking-v1:${owner.id}:removedFavouriteQuotes`)).pending, true);
+  owner.offline = false; first.online(); await settle();
+  const second = device(owner);
+  second.render('removedFavouriteQuotes', owner.id, []); await settle();
+  assert.equal(second.render('removedFavouriteQuotes', owner.id, []).value[0], 'wellbeing-calm-power');
+  const stranger = device({ id: 'user-b', metadata: {}, writes: 0 });
+  stranger.render('removedFavouriteQuotes', 'user-b', []); await settle();
+  assert.equal(stranger.render('removedFavouriteQuotes', 'user-b', []).value.length, 0);
+});
