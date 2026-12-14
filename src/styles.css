@@ -3942,3 +3942,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .previously-loved-quotes:focus-visible { outline: 2px solid #A77C72; outline-offset: 3px; }
 
 .account-popover .account-check-in-goals label:has(input:checked)::before { background-image: linear-gradient(35deg, transparent 40%, #B67F53 42% 57%, transparent 59%), linear-gradient(10deg, transparent 40%, #B67F53 42% 57%, transparent 59%), linear-gradient(-20deg, transparent 40%, #B67F53 42% 57%, transparent 59%); }
+
+/* Keep loved hearts in their original muted rose, independent of menu themes. */
+.quote-heart.is-hearted svg,
+.main-menu-items .favourite-quotes-menu-heart { color: var(--favourite-quote-heart); stroke: var(--favourite-quote-heart); fill: var(--favourite-quote-heart); }
