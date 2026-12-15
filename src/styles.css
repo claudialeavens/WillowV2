@@ -3981,3 +3981,8 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .matters-welcome-tune-in button:hover { background: #e9ecd9; }
 .matters-welcome-tune-in button:focus-visible { outline: 2px solid #536c4d; outline-offset: 3px; }
 .matters-welcome-tune-in svg { width: 1.2rem; height: 1.2rem; }
+
+/* The routed stems replace the old straight connectors above stacked blooms. */
+.matters-page .personal-flower-garden > .personal-flower-section:not(.is-expanded)::before { display: none; }
+/* An open action window sits in front of the garden behind it. */
+.matters-page .personal-flower-garden > .personal-flower-section.is-expanded { position: relative; z-index: 5; order: 1; }
