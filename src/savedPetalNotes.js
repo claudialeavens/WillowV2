@@ -1,6 +1,7 @@
 import { PETAL_NAMES, archiveRecommendations, classifyPetal } from './petalRecommendations.js';
 import { reviewedPetalActionId } from './archivePetalReview.js';
 import { applyPetalEdits, customPetalActions } from './customPetalActions.js';
+import { noteTitle } from './richNotes.js';
 
 const titleOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 const compareNoteTitles = (a, b) =>
@@ -24,7 +25,7 @@ export function groupPetalNotes(preferences, records, reviewCache, userId) {
     return {
       id, text: item?.text ?? record?.title ?? 'Saved note',
       petal: PETAL_NAMES.includes(item?.petal) ? item.petal : PETAL_NAMES.includes(selection) ? selection : classifyPetal(note),
-      note, preview: id.startsWith('note:') && item?.text?.trim() ? item.text.trim() : note.trim().split(/\r?\n/)[0],
+      note, preview: noteTitle(preferences, { id, text: item?.text }, note),
     };
   });
   return PETAL_NAMES.map(petal => ({ petal, items: notes.filter(item => item.petal === petal).sort(compareNoteTitles) })).filter(group => group.items.length);

@@ -5,7 +5,7 @@ import StarterKit from '@tiptap/starter-kit';
 import TaskList from '@tiptap/extension-task-list';
 import TaskItem from '@tiptap/extension-task-item';
 import { Bold, Italic, Underline, Strikethrough, Heading1, Heading2, List, ListOrdered, ListChecks, Quote, Link, Undo2, Redo2, Maximize2, Minimize2, X } from 'lucide-react';
-import { noteDocument, noteLink, saveRichNote } from './richNotes';
+import { customNoteTitle, noteDocument, noteLink, saveRichNote } from './richNotes';
 import { fitNoteWindow, moveNoteWindow, resizeNoteWindow } from './noteWindowSize';
 
 const extensions = [StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, defaultProtocol: 'https', isAllowedUri: value => !!noteLink(value), HTMLAttributes: { target: '_blank', rel: 'noopener noreferrer' } } }), TaskList, TaskItem.configure({ nested: true })];
@@ -67,7 +67,10 @@ export default function NoteWorkspace({ item, preferences, onSave, onClose, stat
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
   const [dirty, setDirty] = useState(false);
-  const [title, setTitle] = useState(item.text);
+  const [title, setTitle] = useState(() => customNoteTitle(preferences, item));
+  const [firstLine, setFirstLine] = useState(() => (preferences?.notes?.[item.id] ?? '').trim().split(/\r?\n/)[0]);
+  const titleRef = useRef(title);
+  const editorRef = useRef(null);
   const [linkDraft, setLinkDraft] = useState(null);
   const [linkError, setLinkError] = useState('');
   const initial = useRef(noteDocument(preferences?.notes?.[item.id], preferences?.noteDocuments?.[item.id]));
@@ -76,26 +79,38 @@ export default function NoteWorkspace({ item, preferences, onSave, onClose, stat
   const saveRef = useRef(onSave);
   saveRef.current = onSave;
   const itemRef = useRef(item);
-  itemRef.current = { ...item, text: title };
+  itemRef.current = item;
+  titleRef.current = title;
   const persist = useCallback((updateState = true) => {
     clearTimeout(timer.current);
     const content = pending.current;
     if (!content) return;
     pending.current = null;
-    saveRef.current(current => saveRichNote(current, itemRef.current, content.document, content.text));
+    saveRef.current(current => saveRichNote(current, itemRef.current, content.document, content.text, titleRef.current));
     if (updateState) setDirty(false);
   }, []);
   const queueSave = useCallback(editor => {
-    pending.current = { document: editor.getJSON(), text: editor.getText({ blockSeparator: '\n' }) };
+    const text = editor.getText({ blockSeparator: '\n' });
+    pending.current = { document: editor.getJSON(), text };
+    setFirstLine(text.trim().split(/\r?\n/)[0]);
     setDirty(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(persist, 700);
   }, [persist]);
   const editor = useEditor({
     extensions, content: initial.current, shouldRerenderOnTransaction: false,
-    editorProps: { attributes: { role: 'textbox', 'aria-label': 'Your note', 'aria-multiline': 'true', class: 'note-page-content', spellcheck: 'true' }, handleKeyDown: (_view, event) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') { event.preventDefault(); persist(); return true; } return false; } },
+    editorProps: { attributes: { role: 'textbox', 'aria-label': 'Your note', 'aria-multiline': 'true', class: 'note-page-content', spellcheck: 'true' }, handleKeyDown: (_view, event) => {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || event.isComposing) return false;
+      const key = event.key.toLowerCase();
+      if (key === 's') { event.preventDefault(); persist(); return true; }
+      const command = { b: 'toggleBold', u: 'toggleUnderline', i: 'toggleItalic' }[key];
+      if (!command || !editorRef.current) return false;
+      event.preventDefault();
+      return editorRef.current.commands[command]();
+    } },
     onUpdate: ({ editor }) => queueSave(editor),
   });
+  editorRef.current = editor;
   const tools = useEditorState({ editor, selector: ({ editor }) => editor ? {
     bold: editor.isActive('bold'), italic: editor.isActive('italic'), underline: editor.isActive('underline'), strike: editor.isActive('strike'),
     h1: editor.isActive('heading', { level: 1 }), h2: editor.isActive('heading', { level: 2 }), bullet: editor.isActive('bulletList'), ordered: editor.isActive('orderedList'), task: editor.isActive('taskList'), quote: editor.isActive('blockquote'), link: editor.isActive('link'), undo: editor.can().undo(), redo: editor.can().redo(),
@@ -117,8 +132,7 @@ export default function NoteWorkspace({ item, preferences, onSave, onClose, stat
   const button = (label, Icon, run, active, disabled = false) => <button type="button" key={label} aria-label={label} title={label} aria-pressed={active} disabled={!editor || disabled} onClick={run}><Icon aria-hidden="true" /></button>;
   return createPortal(<dialog ref={dialog} className={`note-workspace${fullPage ? ' is-full-page' : ''}${isMoving ? ' is-moving' : ''}`} style={windowRect ? { ...windowRect, right: 'auto', bottom: 'auto', margin: 0 } : undefined} aria-labelledby="note-workspace-heading" onClose={event => { event.stopPropagation(); persist(); onClose(); }} onCancel={event => { event.stopPropagation(); persist(); }}>
     {['nw', 'ne', 'sw', 'se'].map(corner => <span key={corner} className={`note-resize-corner note-resize-${corner}`} aria-hidden="true" title="Drag to resize notes window" onPointerDown={event => startResize(event, corner)} onPointerMove={resize} onPointerUp={endResize} onPointerCancel={endResize} onLostPointerCapture={() => { resizing.current = null; }} />)}
-    <header className="note-workspace-header" tabIndex={fullPage ? undefined : 0} title={fullPage ? undefined : 'Drag to move notes window; arrow keys also move it'} onPointerDown={startMove} onPointerMove={move} onPointerUp={endMove} onPointerCancel={endMove} onLostPointerCapture={() => { moving.current = null; setIsMoving(false); }} onKeyDown={moveWithKeys}><div><p>{item.petal}</p><h2 id="note-workspace-heading">My Notes</h2></div><div className="note-workspace-window-controls"><button type="button" aria-label={fullPage ? 'Reduce note window' : 'Expand note window'} title={fullPage ? 'Reduce window' : 'Expand window'} onClick={() => { setWindowRect(null); setFullPage(value => !value); }}>{fullPage ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}</button><button type="button" aria-label="Close notes editor" onClick={close}><X aria-hidden="true" /></button></div></header>
-    {item.id.startsWith('note:') ? <input className="note-page-title" aria-label="Note title" value={title} maxLength={150} onChange={event => { setTitle(event.target.value); if (editor) queueSave(editor); }} /> : <p className="note-workspace-context">{item.text}</p>}
+    <header className="note-workspace-header" tabIndex={fullPage ? undefined : 0} title={fullPage ? undefined : 'Drag to move notes window; arrow keys also move it'} onPointerDown={startMove} onPointerMove={move} onPointerUp={endMove} onPointerCancel={endMove} onLostPointerCapture={() => { moving.current = null; setIsMoving(false); }} onKeyDown={moveWithKeys}><div><p id="note-workspace-heading">My Notes - {item.petal.replace(/\b[a-z]/g, letter => letter.toUpperCase())}</p><h2><input className="note-page-title" aria-label="Note title" value={title} placeholder={firstLine || 'Title'} title={title || firstLine || 'Title'} maxLength={150} onChange={event => { titleRef.current = event.target.value; setTitle(event.target.value); if (editor) queueSave(editor); }} /></h2></div><div className="note-workspace-window-controls"><button type="button" aria-label={fullPage ? 'Reduce note window' : 'Expand note window'} title={fullPage ? 'Reduce window' : 'Expand window'} onClick={() => { setWindowRect(null); setFullPage(value => !value); }}>{fullPage ? <Minimize2 aria-hidden="true" /> : <Maximize2 aria-hidden="true" />}</button><button type="button" aria-label="Close notes editor" onClick={close}><X aria-hidden="true" /></button></div></header>
     <div className="note-editor-toolbar" role="toolbar" aria-label="Note formatting">
       {button('Bold', Bold, () => editor.chain().focus().toggleBold().run(), tools?.bold)}
       {button('Italic', Italic, () => editor.chain().focus().toggleItalic().run(), tools?.italic)}

@@ -57,3 +57,12 @@ test('note titles sort numbers first in numeric order, then alphabetically witho
   ]);
   assert.deepEqual(Object.keys(preferences.notes), [...titles.map((_, index) => `note:${index}`), 'action']);
 });
+
+test('menu notes use and sort custom action-note titles and automatic first-line titles', () => {
+  const preferences = { notes: { 'note:1': '2. Document heading\nBody', action: 'Original first line' },
+    noteTitles: { action: '1. Custom heading' },
+    noteItems: { 'note:1': { id: 'note:1', text: 'Personal note', petal: 'Meaning & purpose' }, action: { id: 'action', text: 'Original action', petal: 'Meaning & purpose' } } };
+  const [group] = groupPetalNotes(preferences, [], {}, null);
+  assert.deepEqual(group.items.map(item => item.preview), ['1. Custom heading', '2. Document heading']);
+  assert.equal(group.items[0].text, 'Original action');
+});

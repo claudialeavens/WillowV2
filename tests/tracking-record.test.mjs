@@ -368,12 +368,13 @@ test('formatted note documents and independent note categories survive account s
   const kind = 'petalRecommendations';
   first.render(kind, user.id, { dismissed: [] }); await settle();
   const document = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'A joyful moment', marks: [{ type: 'bold' }] }] }] };
-  first.render(kind, user.id, { dismissed: [] }).update({ dismissed: [], notes: { 'note:1': 'A joyful moment' }, noteDocuments: { 'note:1': document }, noteItems: { 'note:1': { id: 'note:1', text: 'My journal', petal: 'Joy & enjoyment' } } }); await settle();
+  first.render(kind, user.id, { dismissed: [] }).update({ dismissed: [], notes: { 'note:1': 'A joyful moment' }, noteTitles: { 'note:1': 'My joyful moments' }, noteDocuments: { 'note:1': document }, noteItems: { 'note:1': { id: 'note:1', text: 'My journal', petal: 'Joy & enjoyment' } } }); await settle();
   const second = device(user);
   second.render(kind, user.id, { dismissed: [] }); await settle();
   const restored = second.render(kind, user.id, { dismissed: [] }).value;
   assert.deepEqual(JSON.parse(JSON.stringify(restored.noteDocuments['note:1'])), document);
   assert.equal(restored.noteItems['note:1'].petal, 'Joy & enjoyment');
+  assert.equal(restored.noteTitles['note:1'], 'My joyful moments');
 });
 
 test('all pinned IDs and the primary pin restore across account sessions', async () => {

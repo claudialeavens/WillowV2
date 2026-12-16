@@ -3986,3 +3986,7 @@ button.matters-wheel-center:focus-visible { outline: 3px solid #536c4d; outline-
 .matters-page .personal-flower-garden > .personal-flower-section:not(.is-expanded)::before { display: none; }
 /* An open action window sits in front of the garden behind it. */
 .matters-page .personal-flower-garden > .personal-flower-section.is-expanded { position: relative; z-index: 5; order: 1; }
+
+.note-workspace-header > div:first-child { flex: 1; min-width: 0; }
+.note-workspace-header .note-page-title { width: 100%; margin: 0; padding: .15rem 0 .3rem; font: inherit; line-height: 1.2; }
+.note-workspace-header .note-page-title::placeholder { color: inherit; opacity: 1; }

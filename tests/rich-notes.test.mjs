@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isNoteDocument, noteDocument, noteLink, saveRichNote } from '../src/richNotes.js';
+import { customNoteTitle, isNoteDocument, noteDocument, noteLink, noteTitle, saveRichNote } from '../src/richNotes.js';
 
 test('plain notes migrate as literal text with blank lines and long content intact', () => {
   const text = 'My <script>literal text</script>\n\n' + 'Thoughts '.repeat(500);
@@ -31,4 +31,26 @@ test('note links and stored documents reject executable links and unknown node t
   assert.equal(noteLink(23), null);
   assert.equal(isNoteDocument({ type: 'doc', content: [{ type: 'script' }] }), false);
   assert.equal(isNoteDocument({ type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Link', marks: [{ type: 'link', attrs: { href: 'javascript:alert(1)' } }] }] }] }), false);
+});
+
+test('note headings use custom titles or the document first line, including legacy and cleared titles', () => {
+  const item = { id: 'note:1', text: 'Personal note', petal: 'Meaning & purpose' };
+  const preferences = { notes: { [item.id]: '  First line\nDetails' } };
+  assert.equal(customNoteTitle(preferences, item), '');
+  assert.equal(noteTitle(preferences, item), 'First line');
+  const legacy = { ...item, text: 'Existing custom title' };
+  assert.equal(noteTitle(preferences, legacy), legacy.text);
+  const saved = saveRichNote(preferences, legacy, noteDocument(preferences.notes[item.id]), preferences.notes[item.id], 'My project');
+  assert.equal(noteTitle(saved, legacy), 'My project');
+  const cleared = saveRichNote(saved, legacy, noteDocument('Updated first line'), 'Updated first line', '');
+  assert.equal(noteTitle(cleared, legacy), 'Updated first line');
+  assert.equal(cleared.noteTitles[item.id], '');
+});
+
+test('an action note title stays separate from its action and retains other saved note titles', () => {
+  const item = { id: 'action:1', text: 'Original action', petal: 'Joy & enjoyment' };
+  const saved = saveRichNote({ noteTitles: { other: 'Keep this title' } }, item, noteDocument('My ideas'), 'My ideas', 'A note title');
+  assert.equal(saved.noteItems[item.id].text, 'Original action');
+  assert.equal(noteTitle(saved, item), 'A note title');
+  assert.equal(saved.noteTitles.other, 'Keep this title');
 });

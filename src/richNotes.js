@@ -19,11 +19,21 @@ export function noteDocument(text, richDocument) {
   if (isNoteDocument(richDocument)) return richDocument;
   return { type: 'doc', content: String(text ?? '').split('\n').map(line => ({ type: 'paragraph', ...(line ? { content: [{ type: 'text', text: line }] } : {}) })) };
 }
-export function saveRichNote(preferences, item, document, text) {
+export function customNoteTitle(preferences, item) {
+  const saved = preferences?.noteTitles?.[item.id];
+  if (typeof saved === 'string') return saved.trim();
+  const legacy = item.text?.trim();
+  return item.id.startsWith('note:') && legacy !== 'Personal note' ? legacy || '' : '';
+}
+export function noteTitle(preferences, item, text = preferences?.notes?.[item.id] ?? '') {
+  return customNoteTitle(preferences, item) || text.trim().split(/\r?\n/)[0] || '';
+}
+export function saveRichNote(preferences, item, document, text, title) {
   const plain = text.trim();
   const documents = { ...(preferences?.noteDocuments ?? {}) };
   if (plain && isNoteDocument(document)) documents[item.id] = document;
   else delete documents[item.id];
   return { ...preferences, notes: { ...(preferences?.notes ?? {}), [item.id]: plain }, noteDocuments: documents,
-    noteItems: { ...(preferences?.noteItems ?? {}), [item.id]: { id: item.id, text: item.text, petal: item.petal } } };
+    ...(typeof title === 'string' ? { noteTitles: { ...(preferences?.noteTitles ?? {}), [item.id]: title.trim() } } : {}),
+    noteItems: { ...(preferences?.noteItems ?? {}), [item.id]: { id: item.id, text: item.id.startsWith('note:') && typeof title === 'string' ? title.trim() || 'Personal note' : item.text, petal: item.petal } } };
 }
