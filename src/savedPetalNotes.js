@@ -2,6 +2,10 @@ import { PETAL_NAMES, archiveRecommendations, classifyPetal } from './petalRecom
 import { reviewedPetalActionId } from './archivePetalReview.js';
 import { applyPetalEdits, customPetalActions } from './customPetalActions.js';
 
+const titleOrder = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+const compareNoteTitles = (a, b) =>
+  Number(/^\d/.test(b.preview)) - Number(/^\d/.test(a.preview)) || titleOrder.compare(a.preview, b.preview);
+
 export function groupPetalNotes(preferences, records, reviewCache, userId) {
   const owned = records.filter(record => record.user_id === (userId ?? null));
   const reviewed = owned.flatMap(record => {
@@ -23,5 +27,5 @@ export function groupPetalNotes(preferences, records, reviewCache, userId) {
       note, preview: id.startsWith('note:') && item?.text?.trim() ? item.text.trim() : note.trim().split(/\r?\n/)[0],
     };
   });
-  return PETAL_NAMES.map(petal => ({ petal, items: notes.filter(item => item.petal === petal) })).filter(group => group.items.length);
+  return PETAL_NAMES.map(petal => ({ petal, items: notes.filter(item => item.petal === petal).sort(compareNoteTitles) })).filter(group => group.items.length);
 }

@@ -39,3 +39,21 @@ test('independent note titles stay complete and action notes use their first lin
   assert.equal(groups[0].items[0].preview, 'A complete title longer than four words');
   assert.equal(groups[0].items[1].preview, 'App to do 4 go live:');
 });
+
+test('note titles sort numbers first in numeric order, then alphabetically without case differences', () => {
+  const titles = ['Zebra', '10. Later', 'App AND "whole" clinic', '2. Movement', 'aApp to do’s 4 go live', '1. Start', 'apple', '2. Breathing'];
+  const preferences = { notes: {}, noteItems: {} };
+  for (const [index, title] of titles.entries()) {
+    const id = `note:${index}`;
+    preferences.notes[id] = 'Note body';
+    preferences.noteItems[id] = { id, text: title, petal: 'Meaning & purpose' };
+  }
+  preferences.notes.action = '3. Action note\nFurther details';
+  preferences.noteItems.action = { id: 'action', text: 'An action', petal: 'Meaning & purpose' };
+  const [group] = groupPetalNotes(preferences, [], {}, null);
+  assert.deepEqual(group.items.map(item => item.preview), [
+    '1. Start', '2. Breathing', '2. Movement', '3. Action note', '10. Later',
+    'aApp to do’s 4 go live', 'App AND "whole" clinic', 'apple', 'Zebra',
+  ]);
+  assert.deepEqual(Object.keys(preferences.notes), [...titles.map((_, index) => `note:${index}`), 'action']);
+});
