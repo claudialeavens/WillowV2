@@ -1,6 +1,42 @@
 import { supabase } from './supabase';
 
 const STORAGE_KEY = 'willow_conversations_v1';
+const archiveLoads = new Map();
+const archiveVersions = new Map();
+const archiveQueues = new Map();
+const journalKey = userId => `willow-conversation-pending-v2:${userId}`;
+const readJournal = userId => {
+  try { return JSON.parse(window.localStorage.getItem(journalKey(userId)) ?? '{}'); } catch { return {}; }
+};
+const writeJournal = (userId, journal) => window.localStorage.setItem(journalKey(userId), JSON.stringify(journal));
+const notifyArchive = (userId, synced = false) => {
+  if (typeof window.dispatchEvent === 'function' && typeof CustomEvent !== 'undefined') window.dispatchEvent(new CustomEvent('willow-archive-updated', { detail: { userId, synced } }));
+};
+const queueArchive = (userId, id, operation) => {
+  const journal = readJournal(userId);
+  journal[id] = { ...operation, revision: createConversationId() };
+  writeJournal(userId, journal);
+};
+
+export const finishConversationSaves = () => Promise.allSettled([...archiveQueues.values()]);
+export const flushConversationSaves = userId => {
+  if (!userId) return Promise.resolve();
+  const next = (archiveQueues.get(userId) ?? Promise.resolve()).catch(() => {}).then(async () => {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || data.session?.user?.id !== userId) throw error ?? new Error('Account changed');
+    for (const [id, operation] of Object.entries(readJournal(userId))) {
+      const result = operation.type === 'delete'
+        ? await supabase.rpc('willow_delete_conversation', { p_user_id: userId, p_conversation_id: id })
+        : await supabase.rpc('willow_store_conversation', { p_record: operation.record });
+      if (result.error) throw result.error;
+      const journal = readJournal(userId);
+      if (journal[id]?.revision === operation.revision) { delete journal[id]; writeJournal(userId, journal); }
+    }
+    archiveVersions.delete(userId);
+  });
+  archiveQueues.set(userId, next);
+  return next;
+};
 
 const readLocalConversations = () => {
   try {
@@ -58,32 +94,63 @@ export const getLocalLatestConversation = userId => !userId ? null : getLocalArc
   .filter(record=>record.messages?.some(message=>message.role==='user'))
   .sort((a,b)=>String(b.updated_at ?? '').localeCompare(String(a.updated_at ?? '')))[0] ?? null;
 
-export const getArchive = async (userId) => {
-  const records = new Map(getLocalArchive(userId).map((record) => [record.id, record]));
-  if (!userId) return { records: [...records.values()], synced: false };
-  let offset = 0;
-  while (true) {
-    const { data, error } = await supabase.from('willow_conversations')
-      .select('*').eq('user_id', userId).order('created_at', { ascending: false })
-      .order('id').range(offset, offset + 99);
-    if (error) return { records: [...records.values()], synced: false };
-    for (const record of data ?? []) {
-      const local = records.get(record.id);
-      if (!local || record.updated_at >= local.updated_at) records.set(record.id, record);
-    }
-    if (!data || data.length < 100) break;
-    offset += 100;
-  }
-  const merged = [...records.values()];
-  try {
-    writeLocalConversations([
-      ...readLocalConversations().filter((record) => record.user_id !== userId), ...merged,
-    ].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)));
-  } catch (error) {
-    console.warn('Unable to cache account history on this device.', error);
-  }
-  return { records: merged, synced: true };
+export const getArchive = userId => {
+  if (!userId) return Promise.resolve({ records: getLocalArchive(userId), synced: false });
+  if (!archiveLoads.has(userId)) archiveLoads.set(userId, syncArchive(userId).finally(() => archiveLoads.delete(userId)));
+  return archiveLoads.get(userId);
 };
+
+const fetchArchiveRows = async (table, userId, columns) => {
+  const rows = [];
+  for (let offset = 0; ; offset += 100) {
+    const { data, error } = await supabase.from(table).select(columns).eq('user_id', userId).order(table === 'willow_conversations' ? 'id' : 'conversation_id').range(offset, offset + 99);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if (!data || data.length < 100) return rows;
+  }
+};
+
+async function syncArchive(userId) {
+  try {
+    const { data: revision, error: revisionError } = await supabase.rpc('willow_archive_version', { p_user_id: userId });
+    if (revisionError) throw revisionError;
+    if (archiveVersions.get(userId) === revision && !Object.keys(readJournal(userId)).length) return { records: getLocalArchive(userId), synced: true };
+    const [rows, tombstones] = await Promise.all([
+      fetchArchiveRows('willow_conversations', userId, '*'),
+      fetchArchiveRows('willow_conversation_deletions', userId, 'conversation_id'),
+    ]);
+    const deleted = new Set(tombstones.map(row => row.conversation_id));
+    const records = new Map(rows.filter(row => row.user_id === userId && !deleted.has(row.id)).map(row => [row.id, row]));
+    for (const local of getLocalArchive(userId)) {
+      if (deleted.has(local.id) || readJournal(userId)[local.id]?.type === 'delete') continue;
+      const remote = records.get(local.id);
+      if (!remote || local.updated_at > remote.updated_at) {
+        records.set(local.id, local);
+        if (!readJournal(userId)[local.id]) queueArchive(userId, local.id, { type: 'save', record: local });
+      }
+    }
+    const hadPending = Object.keys(readJournal(userId)).length > 0;
+    if (hadPending) {
+      await flushConversationSaves(userId);
+      const fresh = await fetchArchiveRows('willow_conversations', userId, '*');
+      for (const remote of fresh) if (remote.user_id === userId && !deleted.has(remote.id)) records.set(remote.id, remote);
+    }
+    // A save made while the fetch was in flight remains visible and pending.
+    for (const [id, operation] of Object.entries(readJournal(userId))) {
+      if (operation.type === 'delete') records.delete(id);
+      else if (!deleted.has(id)) records.set(id, operation.record);
+    }
+    for (const id of deleted) records.delete(id);
+    const merged = [...records.values()].sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at));
+    writeLocalConversations([...readLocalConversations().filter(record => record.user_id !== userId), ...merged]);
+    if (!hadPending) archiveVersions.set(userId, revision);
+    notifyArchive(userId, true);
+    return { records: merged, synced: true };
+  } catch (error) {
+    console.warn('Account history will retry when the connection returns.', error);
+    return { records: getLocalArchive(userId), synced: false };
+  }
+}
 
 export const recordActivity = (title, userId) => {
   const now = new Date().toISOString();
@@ -99,38 +166,25 @@ export const saveConversation = async (conversation, userId) => {
   saveLocalConversation(record);
   if (!userId) return record;
 
-  const { error } = await supabase.from('willow_conversations').upsert(record, { onConflict: 'id' });
-  if (error) {
-    console.warn('Conversation saved locally; Supabase sync was unavailable.', error);
-  }
+  queueArchive(userId, record.id, { type: 'save', record });
+  notifyArchive(userId);
+  try { await flushConversationSaves(userId); }
+  catch (error) { console.warn('Conversation saved locally; account sync will retry.', error); }
   return record;
 };
 
-export const getLatestConversation = async (userId) => {
+export const getLatestConversation = async userId => {
   if (!userId) return null;
-
-  const { data, error } = await supabase
-    .from('willow_conversations')
-    .select('*')
-    .eq('user_id', userId)
-    .not('messages', 'eq', '[]')
-    .order('updated_at', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (!error && data?.user_id === userId) {
-    saveLocalConversation(data);
-    return data;
-  }
-  if (error) console.warn('Using account-owned local history; Supabase load was unavailable.', error);
-
-  return readLocalConversations().find((conversation) => conversation.user_id === userId && conversation.messages?.length) ?? null;
+  const archive = await getArchive(userId);
+  return archive.records.filter(record => record.user_id === userId && record.messages?.some(message => message.role === 'user'))
+    .sort((a, b) => String(b.updated_at ?? '').localeCompare(String(a.updated_at ?? '')))[0] ?? null;
 };
 
 export const deleteConversation = async (conversationId, userId) => {
-  writeLocalConversations(
-    readLocalConversations().filter((conversation) => conversation.id !== conversationId),
-  );
+  writeLocalConversations(readLocalConversations().filter(conversation => !(conversation.id === conversationId && conversation.user_id === (userId ?? null))));
   if (!userId) return;
-  const { error } = await supabase.from('willow_conversations').delete().eq('id', conversationId);
-  if (error) console.warn('Conversation removed locally; Supabase deletion was unavailable.', error);
+  queueArchive(userId, conversationId, { type: 'delete' });
+  notifyArchive(userId);
+  try { await flushConversationSaves(userId); }
+  catch (error) { console.warn('Conversation deletion saved locally; account sync will retry.', error); }
 };

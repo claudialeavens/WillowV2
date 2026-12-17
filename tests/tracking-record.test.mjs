@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { mergeWellbeingReminders } from '../src/wellbeingReminder.js';
 import { isFavouritePractice } from '../src/savedPracticeData.js';
 import { isNoteDocument } from '../src/richNotes.js';
+import { snapshotTracking, trackingChanges, trackingValue, mergeTrackingEntries } from '../src/trackingSyncData.js';
 
 const source = (await readFile(new URL('../src/useTrackingRecord.js', import.meta.url), 'utf8'))
   .replace(/^import .*;\n/gm, '').replaceAll('export const ', 'const ')
@@ -21,11 +22,29 @@ function device(account, entries = {}) {
   const listeners = new Map();
   let cursor = 0;
   let mounted = false;
+  let logicalClock = 0;
   const context = {
     crypto: { randomUUID },
     mergeWellbeingReminders,
     isFavouritePractice,
     isNoteDocument,
+    snapshotTracking, trackingChanges,
+    accountTrackingClock: (_userId, kind) => (logicalClock = Math.max(Date.now(), logicalClock + 1, ...Object.values(account.entries?.[kind] ?? {}).map(entry => (entry.clock ?? 0) + 1))),
+    loadAccountTracking: async (userId, kind) => {
+      if (account.offline || account.id !== userId) throw new Error('Account unavailable');
+      const value = account.metadata[`willow_tracking_${kind}`];
+      return value === undefined ? null : { value: structuredClone(value), version: 1 };
+    },
+    saveAccountTracking: async (userId, kind, operations, options = {}) => {
+      if (account.offline || account.id !== userId) throw new Error('Account unavailable');
+      const key = `willow_tracking_${kind}`;
+      account.entries ??= {};
+      account.entries[kind] ??= snapshotTracking(account.metadata[key] ?? options.seedValue, kind, 0, 'seed');
+      account.entries[kind] = mergeTrackingEntries(account.entries[kind], operations);
+      account.metadata[key] = trackingValue(account.entries[kind]);
+      account.writes++;
+      return { value: structuredClone(account.metadata[key]), version: account.writes };
+    },
     localStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
     window: { addEventListener: (event, fn) => listeners.set(event, fn), removeEventListener: (event) => listeners.delete(event) },
     useRef: (initial) => { const i = cursor++; return slots[i] ??= { current: initial }; },

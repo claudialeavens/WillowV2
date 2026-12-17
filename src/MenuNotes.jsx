@@ -12,7 +12,9 @@ const NoteCategories = ({ userId, onSelect }) => {
   useEffect(() => {
     let active = true;
     void getArchive(userId).then(archive => { if (active) setRecords(archive.records); }).catch(() => {});
-    return () => { active = false; };
+    const onArchive = event => { if (active && event.detail?.userId === userId) setRecords(getLocalArchive(userId)); };
+    window.addEventListener('willow-archive-updated', onArchive);
+    return () => { active = false; window.removeEventListener('willow-archive-updated', onArchive); };
   }, [userId]);
   let cache = {};
   try { cache = JSON.parse(localStorage.getItem(`willow-petal-review-v1:${userId ?? 'guest'}`) ?? '{}'); } catch { /* Notes still resolve from saved action metadata. */ }

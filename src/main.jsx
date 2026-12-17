@@ -41,6 +41,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from './useAuth';
+import { DeviceSync } from './DeviceSync';
 import { useTrackingRecord } from './useTrackingRecord';
 import { FavouriteQuotesProvider, FavouriteQuotesWindow, QuoteHeart } from './FavouriteQuotes';
 import { useDailyLandingQuote } from './useDailyLandingQuote';
@@ -175,6 +176,7 @@ const AccountButton = ({ auth, onSignIn }) => {
       <summary aria-label="Open account menu"><User className="signed-in-person" aria-hidden="true" /></summary>
       <div className="account-popover">
         <p className="account-email">{auth.user.email}</p>
+        <DeviceSync userId={auth.user.id} />
         {checkInOpen && <AccountPetalInspiration key={`nourishing:${auth.user.id}`} userId={auth.user.id} />}
         {checkInOpen && <AccountDailyCheckIn key={auth.user.id} userId={auth.user.id} onOpenWeek={() => { if (menuRef.current) menuRef.current.open = false; openWeek(); }} />}
         {checkInOpen && <AccountReminders key={`reminders:${auth.user.id}`} userId={auth.user.id} />}

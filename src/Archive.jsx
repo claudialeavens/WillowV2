@@ -24,6 +24,14 @@ export const Archive = ({ userId, onClose }) => {
     searchRef.current?.focus();
     const handleEscape = (event) => { if (event.key === 'Escape') onClose(); };
     document.addEventListener('keydown', handleEscape);
+    const onArchive = event => {
+      if (event.detail?.userId !== userId) return;
+      const records = getLocalArchive(userId);
+      setEntries(records);
+      setSelected(current => current ? records.find(record => record.id === current.id) ?? null : null);
+      setSyncState(event.detail.synced ? 'synced' : 'local');
+    };
+    window.addEventListener('willow-archive-updated', onArchive);
     document.body.classList.add('modal-open');
     void getArchive(userId).then((result) => {
       if (!active) return;
@@ -33,6 +41,7 @@ export const Archive = ({ userId, onClose }) => {
     return () => {
       active = false;
       document.removeEventListener('keydown', handleEscape);
+      window.removeEventListener('willow-archive-updated', onArchive);
       document.body.classList.remove('modal-open');
       previousFocus?.focus();
     };

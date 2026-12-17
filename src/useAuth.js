@@ -3,6 +3,8 @@ import { supabase } from './supabase';
 import { finishTrackingSaves } from './useTrackingRecord';
 
 import { primeSessionTracking } from './sessionTrackingCache';
+import { finishConversationSaves } from './conversationStore';
+import { finishAccountSync, prepareAccountSession, startAccountSync } from './accountSync';
 
 const GUEST_SESSION_KEY = 'willow_guest_session';
 
@@ -16,27 +18,31 @@ export const useAuth = () => {
   useEffect(() => {
     let active = true;
 
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-      if (session?.user) {
-        window.localStorage.removeItem(GUEST_SESSION_KEY);
-        setIsGuest(false);
+    let generation = 0;
+    const restore = async session => {
+      const request = ++generation;
+      if (!session?.user) {
+        if (active) { setUser(null); setLoading(false); }
+        return;
       }
-      primeSessionTracking(session?.user);
-      setUser(session?.user ?? null);
+      let restored = session.user;
+      try { restored = await prepareAccountSession(session); }
+      catch (error) { console.warn('Using saved account data while account sync recovers.', error); }
+      if (!active || request !== generation) return;
+      window.localStorage.removeItem(GUEST_SESSION_KEY);
+      setIsGuest(false);
+      primeSessionTracking(restored);
+      setUser(restored);
       setLoading(false);
+    };
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      // Auth callbacks must return before making another asynchronous auth call.
+      window.setTimeout(() => { if (active) void restore(session); }, 0);
     });
-
     supabase.auth.getSession().then(({ data: sessionData, error }) => {
       if (!active) return;
       if (error) console.error('Unable to restore the Willow account session:', error);
-      if (sessionData?.session?.user) {
-        window.localStorage.removeItem(GUEST_SESSION_KEY);
-        setIsGuest(false);
-      }
-      primeSessionTracking(sessionData?.session?.user);
-      setUser(sessionData?.session?.user ?? null);
-      setLoading(false);
+      void restore(sessionData?.session);
     });
 
     return () => {
@@ -44,6 +50,8 @@ export const useAuth = () => {
       data.subscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => user?.id ? startAccountSync(user.id) : undefined, [user?.id]);
 
   const signIn = async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
@@ -53,9 +61,10 @@ export const useAuth = () => {
     }
     window.localStorage.removeItem(GUEST_SESSION_KEY);
     setIsGuest(false);
-    primeSessionTracking(data.user);
-    setUser(data.user);
-    return data.user;
+    const restored = await prepareAccountSession(data.session);
+    primeSessionTracking(restored);
+    setUser(restored);
+    return restored;
   };
 
   const signUp = async (email, password) => {
@@ -69,9 +78,10 @@ export const useAuth = () => {
     }
     window.localStorage.removeItem(GUEST_SESSION_KEY);
     setIsGuest(false);
-    primeSessionTracking(data.user);
-    setUser(data.user);
-    return data.user;
+    const restored = await prepareAccountSession(data.session);
+    primeSessionTracking(restored);
+    setUser(restored);
+    return restored;
   };
 
   const skipSignIn = () => {
@@ -81,7 +91,7 @@ export const useAuth = () => {
 
   const signOut = async () => {
     if (user) {
-      await finishTrackingSaves();
+      await Promise.allSettled([finishTrackingSaves(), finishConversationSaves(), finishAccountSync()]);
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
     }

@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { supabase } from './supabase';
 import { mergeWellbeingReminders } from './wellbeingReminder';
 import { isFavouritePractice } from './savedPracticeData';
 import { isNoteDocument } from './richNotes';
+import { accountTrackingClock, loadAccountTracking, saveAccountTracking } from './accountTrackingStore';
+import { snapshotTracking, trackingChanges } from './trackingSyncData';
 
 const queues = new Map();
 const subscribers = new Map();
@@ -57,16 +58,21 @@ export const useTrackingRecord = (kind, userId, initialValue, legacyKey) => {
   const saveCloud = (record) => enqueue(key, async () => {
     // Coalesce rapid reflection edits while retaining the latest pending value.
     if (cached.current !== record) return;
-    const { data: sessionData, error: sessionError } = await supabase.auth.getUser();
-    if (sessionError || sessionData.user?.id !== userId) throw sessionError ?? new Error('Account changed');
-    const { error } = await supabase.auth.updateUser({ data: { [`willow_tracking_${kind}`]: record.value } });
-    if (error) throw error;
+    let operations = record.operations;
+    if (!operations) {
+      const remote = await loadAccountTracking(userId, kind);
+      if (remote) {
+        // Older app versions did not date their pending edits. Keep a backup;
+        // never let an old phone cache replace the recovered desktop baseline.
+        localStorage.setItem(`willow-legacy-pending-backup:${userId}:${kind}:${Date.now()}`, JSON.stringify(record));
+        if (cached.current === record) cache({ value: remote.value, pending: false, syncVersion: 2, version: remote.version });
+        return;
+      }
+      operations = snapshotTracking(record.value, kind, accountTrackingClock(userId, kind), record.revision ?? crypto.randomUUID());
+    }
+    const saved = await saveAccountTracking(userId, kind, operations, { seedValue: record.value });
     if (cached.current === record) {
-      cached.current = { ...record, pending: false };
-      try {
-        const stored = JSON.parse(localStorage.getItem(key));
-        if (stored?.revision === record.revision) cache(cached.current);
-      } catch { /* The signed-in account remains the source of truth. */ }
+      cache({ value: saved.value, pending: false, syncVersion: 2, version: saved.version, operations: {} });
     }
   });
 
@@ -76,6 +82,7 @@ export const useTrackingRecord = (kind, userId, initialValue, legacyKey) => {
       cached.current = record;
       valueRef.current = record.value;
       setValue(record.value);
+      if (alive.current && !record.pending) setStatus(userId ? '' : 'Saved in this browser on this device.');
     };
     if (!subscribers.has(key)) subscribers.set(key, new Set());
     subscribers.get(key).add(receive);
@@ -86,30 +93,22 @@ export const useTrackingRecord = (kind, userId, initialValue, legacyKey) => {
       try {
         await (queues.get(key) ?? Promise.resolve()).catch(() => {});
         const beforeRead = cached.current;
-        const { data: account, error } = await supabase.auth.getUser();
-        if (error || account.user?.id !== userId) throw error ?? new Error('Account changed');
-        let remote = account.user.user_metadata?.[`willow_tracking_${kind}`];
+        let remote = await loadAccountTracking(userId, kind);
         if (cached.current !== beforeRead) return;
-        if (kind === 'wellbeing' && remote == null && (!cached.current.pending || cached.current.legacy)) {
-          const merged = mergeWellbeingReminders(account.user.user_metadata?.willow_tracking_focus, account.user.user_metadata?.willow_tracking_intention);
+        if (kind === 'wellbeing' && !remote && (!cached.current.pending || cached.current.legacy)) {
+          const [focus, intention] = await Promise.all([loadAccountTracking(userId, 'focus'), loadAccountTracking(userId, 'intention')]);
+          const merged = mergeWellbeingReminders(focus?.value, intention?.value);
           if (merged) {
-            valueRef.current = merged;
             cache({ value: merged, pending: true });
-            if (alive.current) setValue(merged);
           }
         }
-        if (remote != null && !valid(remote)) throw new Error('Invalid tracking data');
-        // Existing account data wins over a one-time import of old browser data.
-        const uploaded = cached.current.pending && (!cached.current.legacy || remote == null);
-        if (uploaded) await saveCloud(cached.current);
-        else if (cached.current.legacy && remote != null) cache({ value: remote, pending: false });
-        const data = remote == null ? null : { value: remote };
-        if (!alive.current) return;
-        if (data && !uploaded && !cached.current.pending) {
-          valueRef.current = data.value;
-          cache({ value: data.value, pending: false });
-          setValue(data.value);
+        if (remote?.value != null && !valid(remote.value)) throw new Error('Invalid tracking data');
+        if (cached.current.pending && (!cached.current.legacy || !remote)) {
+          await saveCloud(cached.current);
+        } else if (remote && (!cached.current.pending || cached.current.legacy)) {
+          cache({ value: remote.value, pending: false, syncVersion: 2, version: remote.version, operations: {} });
         }
+        if (!alive.current) return;
         setStatus('');
       } catch {
         if (alive.current) setStatus('Account sync unavailable. Your updates stay on this device and will retry when you return or reconnect.');
@@ -121,6 +120,18 @@ export const useTrackingRecord = (kind, userId, initialValue, legacyKey) => {
     void refresh();
     window.addEventListener('online', refresh);
     window.addEventListener('focus', refresh);
+    window.addEventListener('willow-account-sync', refresh);
+    const onVisibility = () => { if (!document.hidden) void refresh(); };
+    const onStorage = event => {
+      if (event.key !== key || !event.newValue) return;
+      try { const record = JSON.parse(event.newValue); if (valid(record.value)) receive(record); } catch { /* Ignore unrelated or invalid browser data. */ }
+      void refresh();
+    };
+    window.addEventListener('storage', onStorage);
+    if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
+    const poll = typeof window.setInterval === 'function' ? window.setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) void refresh();
+    }, 15000) : null;
     return () => {
       alive.current = false;
       const listeners = subscribers.get(key);
@@ -128,14 +139,21 @@ export const useTrackingRecord = (kind, userId, initialValue, legacyKey) => {
       if (!listeners?.size) subscribers.delete(key);
       window.removeEventListener('online', refresh);
       window.removeEventListener('focus', refresh);
+      window.removeEventListener('willow-account-sync', refresh);
+      window.removeEventListener('storage', onStorage);
+      if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
+      if (poll !== null) window.clearInterval(poll);
     };
   }, [key, userId, kind]);
 
   const update = useCallback((next) => {
-    const nextValue = typeof next === 'function' ? next(valueRef.current) : next;
+    const previousValue = valueRef.current;
+    const nextValue = typeof next === 'function' ? next(previousValue) : next;
+    const revision = crypto.randomUUID();
+    const operations = { ...(cached.current.operations ?? {}), ...trackingChanges(previousValue, nextValue, kind, userId ? accountTrackingClock(userId, kind) : Date.now(), revision) };
     valueRef.current = nextValue;
     setValue(nextValue);
-    const record = { value: nextValue, pending: !!userId, revision: crypto.randomUUID() };
+    const record = { value: nextValue, pending: !!userId, revision, syncVersion: 2, operations };
     cache(record);
     if (!userId) return;
     setStatus('Saving to your account…');

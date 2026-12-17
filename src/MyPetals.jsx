@@ -68,7 +68,13 @@ export const MyPetals = ({ userId, flower, exploration, exploringPetal, explorin
   useEffect(() => {
     let active = true;
     void getArchive(userId).then(result => { if (active) setArchive({ ...result, loading: false }); }).catch(() => { if (active) setArchive(current => ({ ...current, loading: false })); });
-    return () => { active = false; };
+    const onArchive = event => {
+      if (!active || event.detail?.userId !== userId) return;
+      const records = getLocalArchive(userId);
+      setArchive(current => ({ ...current, records, synced: event.detail.synced, loading: false }));
+    };
+    window.addEventListener('willow-archive-updated', onArchive);
+    return () => { active = false; window.removeEventListener('willow-archive-updated', onArchive); };
   }, [userId]);
   useEffect(() => {
     if (archive.loading) return undefined;
